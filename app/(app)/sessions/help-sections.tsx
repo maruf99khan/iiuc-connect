@@ -130,7 +130,7 @@ export function HelpSent({ rows, failed, verified, now }: { rows: HelpRow[]; fai
           Nothing yet.{" "}
           {verified ? (
             <>
-              For one question, such as about your CV, open a graduate’s page from the <Link href="/directory">Network page</Link>{" "}
+              For one question, such as about your CV, open a graduate’s page from <Link href="/directory">the member list</Link>{" "}
               and press Ask for help.
             </>
           ) : (
