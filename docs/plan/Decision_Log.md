@@ -872,3 +872,13 @@ Trade-offs accepted: An abusive text can only be judged from what the receiver r
 Source: Owner in chat, 5 December 2026; the counting rules were chosen while building.
 Status: Accepted; the two-a-month rule is not yet seen by the owner
 
+Decision #: D-075
+Date: 2026-12-05
+Module: Written help, safety
+Decision: (1) A member whose profile is set to "Only me" cannot send a request. (2) The two people in a written request can report each other even if one has hidden their profile since. (3) A request past its seven days is closed as expired when its sender sends the next one, without waiting for the hourly job.
+Rationale: The design said nobody asks without a name. The review found that a hidden sender or a hidden graduate could not be reported at all, and admins cannot read the request. The screens already treat a request past its time as ended.
+Alternatives considered: Showing a hidden sender's name to the graduate (would need a new way around the visibility rules); letting admins read requests.
+Trade-offs accepted: A student who hides their profile after asking appears to the graduate as "a verified member". The report holds the profile of the reported person and what the reporter writes, not the request itself.
+Source: The independent review of 5 December.
+Status: Accepted; not yet seen by the owner
+

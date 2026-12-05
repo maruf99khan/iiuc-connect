@@ -46,10 +46,15 @@ async function Ask({ params }: Pick<PageProps<"/members/[id]/ask">, "params">) {
       .eq("graduate_id", id)
       .gte("created_at", dhakaMonthStart(now)),
   ]);
+  // A failed read is not a reason to send a verified member to verify.
+  if (me.error) {
+    console.error("ask page: own profile failed:", me.error.code);
+    return <Alert tone="danger">We could not load this. Reload the page.</Alert>;
+  }
   if (!me.data || !isVerified(me.data.verification_status)) redirect("/verify");
   if (!graduate.data) notFound();
   const name = graduate.data.full_name || "this graduate";
-  const failed = me.error ?? state.error ?? mine.error ?? month.error;
+  const failed = state.error ?? mine.error ?? month.error;
   if (failed) console.error("ask page failed:", failed.code);
 
   const open = mine.data ?? [];

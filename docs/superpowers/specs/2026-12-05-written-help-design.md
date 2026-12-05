@@ -61,9 +61,9 @@ Stored for each request: kind, wish to talk, which answer, time to answer, usefu
 
 ## Task list
 - [x] B3 database: two migrations, test file 024
-- [ ] B4 `/members/[id]/ask`: the button, the form, its rules in `lib/help`
-- [ ] B5 Mentoring: the switch, both lists, `/sessions/help/[id]` to read and answer
-- [ ] B6 "was it useful?", email texts deployed at release
-- [ ] B7 Home: what waits for you, first
+- [x] B4 `/members/[id]/ask`: the button, the form, its rules in `lib/help`
+- [x] B5 Mentoring: the switch, both lists, `/sessions/help/[id]` to read and answer
+- [x] B6 "was it useful?", email texts deployed at release
+- [x] B7 Home: what waits for you, first
 - [ ] B8 browser script, review, QA, records; release only with the owner's yes
 

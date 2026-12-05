@@ -1,0 +1,28 @@
+Written help and Home's waiting list (tasks B3 to B7, checked for B8) — 5 December 2026
+Branch sprint-help. Not released: the hosted database and the live site are unchanged.
+
+Database
+  Local copy (PGlite with stand-ins): all test files 977/977; 024_written_help 79 assertions; 005 unchanged.
+  CI (real PostgreSQL in a throwaway Supabase): CI run 47524546748 passed on commit 1dbb7b5.
+
+Unit tests
+  459/459 locally; typecheck and build passed; lint: no errors (one warning in a file that is not in the repository).
+
+Browser
+  First full run 47523499864 (commit 6be60b0): 15 of 16 passed; uat failed because a second link named
+  "Network page" made its click ambiguous. Renamed.
+  Second full run 47524600908 (commit 1dbb7b5): all 16 passed, among them written_help (375, 320 and 1280 px,
+  control heights, axe) and ui_audit.
+
+Review (an agent that had not built it)
+  Round 1: failed. Blocking: a member hidden from others could not be reported by the person they had a
+  written request with. Also: a private member asked without a name; the insert trigger told unverified
+  callers whether a graduate was taking requests; the form offered what the database would refuse; read
+  errors looked like "no"; an offered time could link to a page that was gone.
+  Fixed, with the database rules seen failing first. Round 2: passed. Its one small finding (a failed read
+  on the form sent a member to /verify) was fixed afterwards; that last change was only type-checked and linted.
+
+Not tested
+  Independent QA in a running app: not run. The new tables exist only in throwaway databases.
+  No real phone, no person. "Answered from a phone in two minutes" (B5) was not timed with anyone.
+  Two requests arriving together; the hourly job on a real schedule; any email actually sent.
