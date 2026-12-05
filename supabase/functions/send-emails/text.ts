@@ -32,4 +32,11 @@ export const NOTIFICATION_TEXT = {
   report_waiting: "A report is waiting to be read.",
   report_closed: "An admin looked at your report. Thank you.",
   job_closed: "An admin closed your job. Open it to read why.",
+  help_received: "Someone sent you a request for written help.",
+  help_answered: "A graduate answered your request in writing.",
+  help_time_offered: "A graduate asked you to book one of their open times.",
+  help_suggested: "A graduate suggested someone else for your request.",
+  help_declined: "A graduate could not take your request this time.",
+  help_expired: "Your request for help ended with no answer.",
+  help_withdrawn: "A request for help was withdrawn.",
 } as const;

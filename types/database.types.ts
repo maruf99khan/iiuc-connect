@@ -205,6 +205,116 @@ export type Database = {
           },
         ]
       }
+      help_requests: {
+        Row: {
+          answer: string | null
+          closed_at: string | null
+          created_at: string
+          expires_at: string
+          graduate_id: string
+          id: string
+          kind: Database["public"]["Enums"]["help_kind"]
+          link: string | null
+          question_1: string
+          question_2: string | null
+          status: Database["public"]["Enums"]["help_status"]
+          student_id: string
+          suggested_id: string | null
+          useful: boolean | null
+          wants_talk: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          closed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          graduate_id: string
+          id?: string
+          kind: Database["public"]["Enums"]["help_kind"]
+          link?: string | null
+          question_1: string
+          question_2?: string | null
+          status?: Database["public"]["Enums"]["help_status"]
+          student_id?: string
+          suggested_id?: string | null
+          useful?: boolean | null
+          wants_talk?: boolean
+        }
+        Update: {
+          answer?: string | null
+          closed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          graduate_id?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["help_kind"]
+          link?: string | null
+          question_1?: string
+          question_2?: string | null
+          status?: Database["public"]["Enums"]["help_status"]
+          student_id?: string
+          suggested_id?: string | null
+          useful?: boolean | null
+          wants_talk?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_requests_graduate_id_fkey"
+            columns: ["graduate_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "help_requests_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "help_requests_suggested_id_fkey"
+            columns: ["suggested_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      help_settings: {
+        Row: {
+          accepting: boolean
+          created_at: string
+          id: string
+          per_month: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accepting?: boolean
+          created_at?: string
+          id?: string
+          per_month?: number
+          updated_at?: string
+        }
+        Update: {
+          accepting?: boolean
+          created_at?: string
+          id?: string
+          per_month?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_settings_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_applications: {
         Row: {
           applicant_id: string
@@ -1297,6 +1407,7 @@ export type Database = {
           reason: string
         }[]
       }
+      help_state: { Args: { p_graduate: string }; Returns: string }
       import_student_directory: { Args: { p_rows: Json }; Returns: Json }
       join_event: {
         Args: { p_event: string }
@@ -1430,6 +1541,21 @@ export type Database = {
         | "expired"
         | "cancelled"
       event_type: "gathering" | "workshop" | "other"
+      help_kind:
+        | "cv"
+        | "interview"
+        | "career"
+        | "higher_study"
+        | "project"
+        | "other"
+      help_status:
+        | "open"
+        | "answered"
+        | "time_offered"
+        | "suggested"
+        | "declined"
+        | "expired"
+        | "withdrawn"
       job_status: "active" | "closed"
       job_type: "full_time" | "part_time" | "internship" | "contract"
       notification_kind:
@@ -1462,6 +1588,13 @@ export type Database = {
         | "report_waiting"
         | "report_closed"
         | "job_closed"
+        | "help_received"
+        | "help_answered"
+        | "help_time_offered"
+        | "help_suggested"
+        | "help_declined"
+        | "help_expired"
+        | "help_withdrawn"
       placement_cause:
         | "approval"
         | "directory_import"
@@ -1632,6 +1765,23 @@ export const Constants = {
       document_kind: ["student_id_card", "certificate", "transcript", "other"],
       event_status: ["waiting", "approved", "rejected", "expired", "cancelled"],
       event_type: ["gathering", "workshop", "other"],
+      help_kind: [
+        "cv",
+        "interview",
+        "career",
+        "higher_study",
+        "project",
+        "other",
+      ],
+      help_status: [
+        "open",
+        "answered",
+        "time_offered",
+        "suggested",
+        "declined",
+        "expired",
+        "withdrawn",
+      ],
       job_status: ["active", "closed"],
       job_type: ["full_time", "part_time", "internship", "contract"],
       notification_kind: [
@@ -1664,6 +1814,13 @@ export const Constants = {
         "report_waiting",
         "report_closed",
         "job_closed",
+        "help_received",
+        "help_answered",
+        "help_time_offered",
+        "help_suggested",
+        "help_declined",
+        "help_expired",
+        "help_withdrawn",
       ],
       placement_cause: [
         "approval",
