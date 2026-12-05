@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { askerStatus, canRate, effectiveStatus, graduateStatus } from "@/lib/help/status";
+import { askerStatus, canRate, dhakaMonthStart, effectiveStatus, graduateStatus } from "@/lib/help/status";
 import { Constants } from "@/types/database.types";
 
 const now = Date.parse("2026-12-10T12:00:00Z");
@@ -31,5 +31,12 @@ describe("canRate", () => {
       expect(canRate(status, null)).toBe(["answered", "time_offered", "suggested"].includes(status));
     }
     expect(canRate("answered", false)).toBe(false);
+  });
+});
+
+describe("dhakaMonthStart", () => {
+  it("turns the month at midnight in Bangladesh", () => {
+    expect(dhakaMonthStart(Date.parse("2026-12-31T17:59:00Z"))).toBe("2026-11-30T18:00:00.000Z");
+    expect(dhakaMonthStart(Date.parse("2026-12-31T18:00:00Z"))).toBe("2026-12-31T18:00:00.000Z");
   });
 });

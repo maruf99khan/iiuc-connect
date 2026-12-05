@@ -63,6 +63,7 @@ export async function sendHelpRequest(_previous: HelpFormState, formData: FormDa
         "23505": "You already have an open request to this graduate.",
         "22023": "This graduate is not taking written requests now.",
         "42501": "Written help is for verified members.",
+        "55000": "Your profile is set to Only me. Graduates need to see who is asking: change that on your profile.",
       },
       values,
     );

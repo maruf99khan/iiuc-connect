@@ -514,7 +514,11 @@ async function Sessions({
               {LOAD_ERROR}
             </p>
           ) : (
-            <HelpSettingsForm settings={helpSettings.data} />
+            // A new key after a save: the form is reset after sending, to what it first showed.
+            <HelpSettingsForm
+              key={`${helpSettings.data?.accepting}-${helpSettings.data?.per_month}`}
+              settings={helpSettings.data}
+            />
           )}
         </section>
       ) : null}

@@ -49,8 +49,9 @@ async function HelpRequest({ params }: Pick<PageProps<"/sessions/help/[id]">, "p
   const name = r.student?.full_name || "a verified member";
 
   // Only what the four answers need, and only while there is something to answer.
-  let canOfferTime = false;
-  let candidates: Candidate[] = [];
+  // null: it could not be checked, which is not the same as "no".
+  let canOfferTime: boolean | null = false;
+  let candidates: Candidate[] | null = [];
   if (status === "open") {
     const [sessions, slots, others] = await Promise.all([
       supabase.from("mentor_profiles").select("accepting_requests").eq("id", user.id).maybeSingle(),
@@ -67,14 +68,17 @@ async function HelpRequest({ params }: Pick<PageProps<"/sessions/help/[id]">, "p
         .not("id", "in", `(${user.id},${r.student_id})`)
         .limit(50),
     ]);
-    if (others.error) console.error("help suggestions failed:", others.error.code);
-    canOfferTime = (sessions.data?.accepting_requests ?? false) && (slots.count ?? 0) > 0;
+    const timeError = sessions.error ?? slots.error;
+    if (timeError) console.error("help times failed:", timeError.code);
+    canOfferTime = timeError ? null : (sessions.data?.accepting_requests ?? false) && (slots.count ?? 0) > 0;
     // An admin reads private profiles, so they are left out here; the database refuses them too.
     const eligible = (others.data ?? []).filter(
       (o) => o.profile.affiliation === "alumni" && isVerified(o.profile.verification_status) && o.profile.visibility !== "private",
     );
     const states = await Promise.all(eligible.map((o) => supabase.rpc("help_state", { p_graduate: o.id })));
-    candidates = eligible
+    const peopleError = others.error ?? states.find((s) => s.error)?.error;
+    if (peopleError) console.error("help suggestions failed:", peopleError.code);
+    candidates = peopleError ? null : eligible
       .filter((_, i) => states[i]?.data === "open")
       .map((o) => ({ id: o.id, name: o.profile.full_name || "Name not given", headline: o.profile.headline }))
       .sort((a, b) => a.name.localeCompare(b.name));

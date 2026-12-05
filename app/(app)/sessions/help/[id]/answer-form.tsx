@@ -24,13 +24,23 @@ const CHOICES = [
 const SEND = { answer: "Send the answer", time: "Offer a time", suggest: "Send the suggestion", no: "Say not now" } as const;
 
 /** The graduate's one answer: four choices, and only the fields the choice needs. */
-export function AnswerForm({ requestId, canOfferTime, candidates }: { requestId: string; canOfferTime: boolean; candidates: Candidate[] }) {
+export function AnswerForm({
+  requestId,
+  canOfferTime,
+  candidates,
+}: {
+  requestId: string;
+  /** null when it could not be checked; the same for candidates. */
+  canOfferTime: boolean | null;
+  candidates: Candidate[] | null;
+}) {
   const [state, formAction, pending] = useActionState(answerHelpRequest, initialState);
   const id = useId();
   const err = (f: HelpField) => state.fieldErrors?.[f]?.[0];
   const [choice, setChoice] = useState<keyof typeof SEND>("answer");
   // What cannot be sent says why instead of failing after the press.
-  const stuck = (choice === "time" && !canOfferTime) || (choice === "suggest" && candidates.length === 0);
+  const unknown = (choice === "time" && canOfferTime === null) || (choice === "suggest" && candidates === null);
+  const stuck = (choice === "time" && !canOfferTime) || (choice === "suggest" && !candidates?.length);
 
   return (
     <form action={formAction} className="form-card">
@@ -78,7 +88,13 @@ export function AnswerForm({ requestId, canOfferTime, candidates }: { requestId:
           </Field>
         ) : null}
 
-        {choice === "time" ? (
+        {unknown ? (
+          <p role="alert" className="text-danger">
+            We could not check this. Reload the page.
+          </p>
+        ) : null}
+
+        {choice === "time" && !unknown ? (
           canOfferTime ? (
             <p className="text-muted">They are asked to book one of your open times. You still accept or decline it.</p>
           ) : (
@@ -89,8 +105,8 @@ export function AnswerForm({ requestId, canOfferTime, candidates }: { requestId:
           )
         ) : null}
 
-        {choice === "suggest" ? (
-          candidates.length > 0 ? (
+        {choice === "suggest" && !unknown ? (
+          candidates && candidates.length > 0 ? (
             <Field
               id={`${id}-who`}
               label="Who could help?"

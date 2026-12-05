@@ -139,6 +139,9 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Save written help").click()
         page.wait_for_url(re.compile(r"helpSaved=1"), timeout=30000)
         settle(page)
+        # Without reloading: a second press of Save must not bring the old number back.
+        shown = page.get_by_label("Most requests in a month").input_value()
+        check(f"the form still shows {number} after saving", shown == number and box.is_checked(), shown)
 
     def ask(page, member_page, question, kind="Look at my CV", link=""):
         goto(page, member_page + "/ask")
@@ -263,8 +266,8 @@ with sync_playwright() as p:
     sid.wait_for_url(re.compile(r"withdrawn=1"), timeout=30000)
     settle(sid)
     check("a request can be withdrawn", see(sid, "Request withdrawn."))
-    ask(sid, MIA_PAGE, "One more question about my CV, please.")
-    check("a third request to the same graduate in a month is refused, in words", see(sid, "You have reached a limit"))
+    goto(sid, MIA_PAGE + "/ask")
+    check("a third request to the same graduate in a month is not offered, in words", see(sid, "You asked them twice this month."))
     switch_on(pia, "1")
     goto(sue, PIA_PAGE)
     check("a graduate who reached their number reads as full",

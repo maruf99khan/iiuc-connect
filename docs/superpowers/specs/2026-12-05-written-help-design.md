@@ -48,8 +48,8 @@ Stored for each request: kind, wish to talk, which answer, time to answer, usefu
 1. A verified graduate switches written help on or off and sets 1 to 20 requests a month. It starts off, at 4.
 2. On that graduate's page another verified member sees "Ask for help", or "Full this month" when the number is reached, and nothing when it is off.
 3. The form takes a kind, the kind's two questions (the first required, 10 to 500 characters), an optional https link and "writing is enough" or "I would like to talk". A refused form keeps what was typed. It works at 375 px.
-4. The database refuses: an unverified sender, a graduate who is off, private or suspended, a fourth open request, a second open one to the same graduate, a third in a month to the same graduate, and one beyond the graduate's number.
-5. Only the two people read a request. An admin does not.
+4. The database refuses: an unverified sender, a sender whose profile is set to Only me, a graduate who is off, private or suspended, a fourth open request, a second open one to the same graduate, a third in a month to the same graduate, and one beyond the graduate's number.
+5. Only the two people read a request. An admin does not. Either can report the other, even one who has since hidden their profile.
 6. The graduate answers once: in writing (10 to 2,000 characters), a time (only while open to sessions), another graduate who takes written requests, or not now. "Not now" shows the student one fixed sentence and a link to others.
 7. Nothing leaves a final status, and neither the question nor the answer can be edited.
 8. An unanswered request ends after 7 days. Suspension closes the open ones of that member. Deleting an account removes its requests.

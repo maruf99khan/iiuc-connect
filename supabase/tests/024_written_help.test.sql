@@ -4,7 +4,8 @@
 -- account deletion. One rolled-back transaction. People:
 -- 1 Graduate A, 2 Student S, 3 Student T, 4 Admin, 5 Graduate (private),
 -- 6 someone with only a confirmed email, 7 Graduate B, 8 Graduate C (help off),
--- 9 Graduate D, 10 Graduate E (one request a month), 11 Student U.
+-- 9 Graduate D, 10 Graduate E (one request a month), 11 Student U, 12 Student V,
+-- 13 Graduate F.
 -- =============================================================================
 begin;
 
@@ -14,7 +15,7 @@ create temp table _tap_out (seq serial primary key, line text not null);
 grant all on _tap_out to public;
 grant all on sequence _tap_out_seq_seq to public;
 
-insert into _tap_out (line) select extensions.plan(72);
+insert into _tap_out (line) select extensions.plan(79);
 
 create function pg_temp.person(n int) returns uuid language sql as $$
   select ('a1200000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid;
@@ -61,19 +62,19 @@ $$;
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
 select pg_temp.person(n), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
        'help' || n || '@demo.invalid', now()
-  from generate_series(1, 11) n;
+  from generate_series(1, 13) n;
 update public.profiles set full_name = 'Helpcheck Person ' || right(id::text, 2), department = 'CSE', batch = '995',
        visibility = 'iiuc_community'
  where id::text like 'a1200000-%';
 update public.profiles set visibility = 'private' where id = pg_temp.person(5);
 update public.profiles set role = 'admin' where id = pg_temp.person(4);
-update public.profiles set affiliation = 'alumni' where id in (select pg_temp.person(n) from unnest(array[1, 4, 5, 7, 8, 9, 10]) n);
-update public.profiles set affiliation = 'student' where id in (select pg_temp.person(n) from unnest(array[2, 3, 11]) n);
+update public.profiles set affiliation = 'alumni' where id in (select pg_temp.person(n) from unnest(array[1, 4, 5, 7, 8, 9, 10, 13]) n);
+update public.profiles set affiliation = 'student' where id in (select pg_temp.person(n) from unnest(array[2, 3, 11, 12]) n);
 select private.transition_verification(pg_temp.person(n), 'affiliation_pending', null, 'test', null)
-  from unnest(array[1, 2, 3, 4, 5, 7, 8, 9, 10, 11]) n;
+  from unnest(array[1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13]) n;
 select private.transition_verification(pg_temp.person(n),
-       case when n in (2, 3, 11) then 'verified_student' else 'verified_alumni' end::public.verification_status, null, 'test', null)
-  from unnest(array[1, 2, 3, 4, 5, 7, 8, 9, 10, 11]) n;
+       case when n in (2, 3, 11, 12) then 'verified_student' else 'verified_alumni' end::public.verification_status, null, 'test', null)
+  from unnest(array[1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13]) n;
 
 -- Switching written help on ---------------------------------------------------
 set local role authenticated;
@@ -118,6 +119,8 @@ select pg_temp.act(6);
 insert into _tap_out (line) select extensions.is(public.help_state(pg_temp.person(1)), 'off', 'an unverified member learns nothing');
 insert into _tap_out (line) select extensions.throws_ok(
   $$ select pg_temp.ask(1) $$, '42501', null, 'an unverified member cannot ask');
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select pg_temp.ask(8) $$, '42501', null, 'nor learn from the refusal whether somebody has it on');
 
 set local role anon;
 select pg_temp.nobody();
@@ -283,6 +286,47 @@ insert into _tap_out (line) select extensions.is((pg_temp.req(11, 1)).status::te
 insert into _tap_out (line) select extensions.is(pg_temp.notices(11, 'help_expired'), 1, 'the student is told it ended');
 insert into _tap_out (line) select extensions.is(
   (select count(*)::int from cron.job where jobname = 'expire-help-requests'), 1, 'the job is scheduled');
+
+-- A sender is named; reports; a request that ran out ---------------------------
+create function pg_temp.seen_by(n int, who text) returns void language sql security definer as $$
+  update public.profiles set visibility = who::public.profile_visibility where id = pg_temp.person(n);
+$$;
+set local role authenticated;
+select pg_temp.act(13);
+insert into public.help_settings (accepting, per_month) values (true, 20);
+select pg_temp.seen_by(12, 'private');
+select pg_temp.act(12);
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select pg_temp.ask(13) $$, '55000', null, 'a member seen by nobody cannot ask without a name');
+select pg_temp.seen_by(12, 'iiuc_community');
+select pg_temp.ask(13);
+select pg_temp.seen_by(12, 'private');
+select pg_temp.act(13);
+insert into _tap_out (line) select extensions.lives_ok(
+  format($$ select public.send_report('member', %L, 'harassment') $$, pg_temp.person(12)),
+  'a graduate can report a sender who has since hidden');
+select pg_temp.seen_by(12, 'iiuc_community');
+select pg_temp.seen_by(13, 'private');
+select pg_temp.act(12);
+insert into _tap_out (line) select extensions.lives_ok(
+  format($$ select public.send_report('member', %L, 'offensive') $$, pg_temp.person(13)),
+  'a student can report a graduate who has since hidden');
+select pg_temp.act(2);
+insert into _tap_out (line) select extensions.throws_ok(
+  format($$ select public.send_report('member', %L, 'spam') $$, pg_temp.person(13)),
+  '42501', null, 'somebody who never wrote to them cannot');
+select pg_temp.seen_by(13, 'iiuc_community');
+reset role;
+alter table public.help_requests disable trigger help_requests_before_update;
+update public.help_requests set expires_at = now() - interval '1 minute' where id = (pg_temp.req(12, 13)).id;
+alter table public.help_requests enable trigger help_requests_before_update;
+set local role authenticated;
+select pg_temp.act(12);
+insert into _tap_out (line) select extensions.lives_ok(
+  $$ select pg_temp.ask(13) $$, 'a request that ran out does not block the next one before the job comes');
+insert into _tap_out (line) select extensions.is(
+  (select string_agg(status::text, ' ' order by created_at) from public.help_requests where graduate_id = pg_temp.person(13)),
+  'expired open', 'and the old one is closed as expired');
 
 -- Suspension -------------------------------------------------------------------
 set local role authenticated;

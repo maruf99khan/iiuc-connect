@@ -127,10 +127,12 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
     : { data: null };
 
   // Written help has its own switch, and its own count that only the database can see.
-  const helpState =
+  const help =
     alumni && !hidden && !own && me && isVerified(me.verification_status)
-      ? (await supabase.rpc("help_state", { p_graduate: id })).data
+      ? await supabase.rpc("help_state", { p_graduate: id })
       : null;
+  if (help?.error) console.error("member page: help state failed:", help.error.code);
+  const helpState = help?.data;
 
   const links = [
     linkedin && { href: linkedin, text: "LinkedIn profile (opens in a new tab)" },

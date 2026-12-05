@@ -36,3 +36,11 @@ export const NOT_NOW =
 /** "Was this useful?" is asked once, after help was given. */
 export const canRate = (status: HelpStatus, useful: boolean | null) =>
   useful === null && (status === "answered" || status === "time_offered" || status === "suggested");
+
+const DHAKA = 6 * 60 * 60 * 1000; // Bangladesh has no summer time.
+
+/** The first moment of the current month in Bangladesh, as the database counts requests. */
+export function dhakaMonthStart(now: number): string {
+  const there = new Date(now + DHAKA);
+  return new Date(Date.UTC(there.getUTCFullYear(), there.getUTCMonth(), 1) - DHAKA).toISOString();
+}

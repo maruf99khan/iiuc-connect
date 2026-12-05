@@ -64,6 +64,14 @@ export function HelpOutcome({ r, mine, now }: { r: HelpRow; mine: boolean; now: 
     );
   }
   if (status === "time_offered") {
+    // A hidden or suspended graduate comes back empty, and their page would not open.
+    if (mine && !r.graduate) {
+      return (
+        <p>
+          They offered a time, but their page is no longer available. <Link href="/directory">Find another graduate</Link>
+        </p>
+      );
+    }
     return mine ? (
       <>
         <p>{graduate} asks you to book one of their open times.</p>

@@ -232,7 +232,8 @@ export const faqGroups: FaqGroup[] = [
         a: (
           <p>
             You can have 3 open requests at a time, one to each graduate, and send the same graduate 2 in a month. Each
-            graduate sets how many they take in a month. A request with no answer ends after 7 days.
+            graduate sets how many they take in a month. A request with no answer ends after 7 days. Your profile has to be
+            visible to members, so the graduate sees who asks.
           </p>
         ),
       },

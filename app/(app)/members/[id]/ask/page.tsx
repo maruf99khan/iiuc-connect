@@ -8,6 +8,7 @@ import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { idSchema } from "@/lib/help/schemas";
+import { dhakaMonthStart } from "@/lib/help/status";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
@@ -30,23 +31,35 @@ async function Ask({ params }: Pick<PageProps<"/members/[id]/ask">, "params">) {
   if (id === user.id) redirect("/sessions");
 
   const supabase = await createClient();
-  const [me, graduate, state, mine] = await Promise.all([
-    supabase.from("profiles").select("verification_status").eq("id", user.id).maybeSingle(),
+  const now = new Date().getTime();
+  const [me, graduate, state, mine, month] = await Promise.all([
+    supabase.from("profiles").select("verification_status, visibility").eq("id", user.id).maybeSingle(),
     supabase.from("profiles").select("full_name").eq("id", id).maybeSingle(),
     supabase.rpc("help_state", { p_graduate: id }),
     // Row Level Security lets only the two people read a request, so this is your own.
     supabase.from("help_requests").select("graduate_id").eq("student_id", user.id).eq("status", "open")
-      .gt("expires_at", new Date().toISOString()),
+      .gt("expires_at", new Date(now).toISOString()),
+    supabase
+      .from("help_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("student_id", user.id)
+      .eq("graduate_id", id)
+      .gte("created_at", dhakaMonthStart(now)),
   ]);
   if (!me.data || !isVerified(me.data.verification_status)) redirect("/verify");
   if (!graduate.data) notFound();
   const name = graduate.data.full_name || "this graduate";
-  const failed = state.error ?? mine.error;
+  const failed = me.error ?? state.error ?? mine.error ?? month.error;
   if (failed) console.error("ask page failed:", failed.code);
 
   const open = mine.data ?? [];
-  const blocked = open.some((r) => r.graduate_id === id)
+  const hidden = me.data.visibility === "private";
+  const blocked = hidden
+    ? { title: "Graduates need to see who is asking.", description: "Your profile is set to Only me. Change who can see it, then ask." }
+    : open.some((r) => r.graduate_id === id)
     ? { title: "You already have an open request to them.", description: "You can ask again once it is answered or you withdraw it." }
+    : (month.count ?? 0) >= 2
+    ? { title: "You asked them twice this month.", description: "That is the most for one graduate. Try someone else, or come back next month." }
     : open.length >= 3
       ? { title: "You have 3 open requests.", description: "That is the most at one time. Wait for an answer, or withdraw one." }
       : state.data === "full"
@@ -71,7 +84,11 @@ async function Ask({ params }: Pick<PageProps<"/members/[id]/ask">, "params">) {
           description={blocked.description}
           action={
             <span className="flex flex-wrap justify-center gap-3">
-              <LinkButton href="/sessions#help-sent">Your requests</LinkButton>
+              {hidden ? (
+                <LinkButton href="/profile?edit=1">Edit your profile</LinkButton>
+              ) : (
+                <LinkButton href="/sessions#help-sent">Your requests</LinkButton>
+              )}
               <LinkButton href="/directory" variant="quiet">Find someone else</LinkButton>
             </span>
           }

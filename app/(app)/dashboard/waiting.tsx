@@ -93,7 +93,8 @@ export async function WaitingForYou({ userId, graduate }: { userId: string; grad
         duration_minutes: s.duration_minutes,
         with: (s.mentor_id === userId ? s.mentee?.full_name : s.mentor?.full_name) ?? null,
       })),
-      answered: (answered.data ?? []).map((a) => ({
+      // A time offered by someone whose page is gone leads nowhere.
+      answered: (answered.data ?? []).filter((a) => a.status !== "time_offered" || a.graduate).map((a) => ({
         id: a.id,
         status: a.status as "answered" | "time_offered" | "suggested",
         by: a.graduate?.full_name ?? null,
