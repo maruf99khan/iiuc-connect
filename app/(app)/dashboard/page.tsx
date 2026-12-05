@@ -27,6 +27,8 @@ import {
 import { MemberCard, type Member } from "../directory/member-card";
 import { EVENT_COLUMNS, EventCard } from "../events/event-card";
 
+import { WaitingForYou, WaitingSkeleton } from "./waiting";
+
 export const metadata: Metadata = { title: "Home" };
 
 export default function DashboardPage() {
@@ -275,7 +277,8 @@ async function AccountStatus() {
             {adminLink}
           </p>
         </div>
-        <div className="relative min-h-52 overflow-hidden lg:min-h-80">
+        {/* On a phone the picture gives way, so that what waits is near the top. */}
+        <div className="relative min-h-24 overflow-hidden sm:min-h-52 lg:min-h-80">
           <Image
             src="/brand/campus-aerial.webp"
             alt=""
@@ -287,6 +290,10 @@ async function AccountStatus() {
           <div aria-hidden="true" className="glow glow-accent" />
         </div>
       </section>
+
+      <Suspense fallback={<WaitingSkeleton />}>
+        <WaitingForYou userId={user.id} graduate={graduate} />
+      </Suspense>
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (

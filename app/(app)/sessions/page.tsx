@@ -358,7 +358,7 @@ async function Sessions({
       </section>
 
       <section aria-labelledby="sessions-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <h2 id="sessions-heading" className="text-xl font-semibold">
+        <h2 id="sessions-heading" className="scroll-mt-28 text-xl font-semibold">
           Your sessions
         </h2>
         {sessions.error ? (
@@ -451,7 +451,7 @@ async function Sessions({
 
       {isMentor || asMentor.length > 0 ? (
         <section aria-labelledby="incoming-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-          <h2 id="incoming-heading" className="text-xl font-semibold">
+          <h2 id="incoming-heading" className="scroll-mt-28 text-xl font-semibold">
             Requests to you
           </h2>
           {live.length === 0 ? (
@@ -522,7 +522,7 @@ async function Sessions({
       {/* Only verified graduates can mentor, so nobody else is shown the section. */}
       {isMentor ? (
       <section aria-labelledby="mentor-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <h2 id="mentor-heading" className="text-xl font-semibold">
+        <h2 id="mentor-heading" className="scroll-mt-28 text-xl font-semibold">
           Mentor settings
         </h2>
             {mentor.error ? (

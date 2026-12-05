@@ -77,7 +77,7 @@ On the site as it is now, with the made-up members.
 | [~] | B4 | Written help, the student's form on the member page | Clear request sent from a phone | B3 | |
 | [~] | B5 | Written help, the graduate's screen: answer, offer a time, suggest someone, not now | Answered from a phone in two minutes | B3 | |
 | [~] | B6 | Written help, notices and emails, "was this useful?" | Both sides told; the answer is stored for the thesis | B4, B5 | |
-| [ ] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | |
+| [~] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | |
 | [ ] | B8 | Check and release written help and Home | As A12 and A13, with the **owner's yes** | B3 to B7 | |
 
 ## C. Last features and second test (by 25 December)
