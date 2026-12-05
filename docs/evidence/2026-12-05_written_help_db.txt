@@ -1,0 +1,12 @@
+Written help, database (task B3) — 5 December 2026
+Local copy of the database (PGlite with stand-ins for auth, storage, vault, cron and net; not the hosted database).
+
+Before the migrations: 024_written_help.test.sql stopped with: type "public.help_requests" does not exist
+After: 024 72/72; all test files TOTAL 970 970; 005 unchanged. npm test 432/432.
+
+Faults planted one at a time, each noticed by 024:
+  admin may read; private graduate askable; withdrawn counted in the month; every month counted;
+  update trigger off; suspension trigger off; notice trigger off; whole-table update granted;
+  members may run the expiry job; no suspended-member policy; unverified reads the state.
+
+Not tested: two requests arriving together (the locks are not exercised); the hosted database.

@@ -861,3 +861,14 @@ Alternatives considered: Icons without words in the bar (loses the words for the
 Trade-offs accepted: Large titles grow to about 1.25 times, not 2 times, on a phone, which falls short of the 200% of WCAG 1.4.4 for those words only; body text grows in full. The two-row bar takes about a quarter of the screen. With large text a long form has to be scrolled to its end to save it.
 Source: The audit of 3 December; chosen while building.
 Status: Accepted by Claude under the owner's delegation; not yet seen by the owner.
+
+Decision #: D-074
+Date: 2026-12-05
+Module: Written help, database
+Decision: Written help is built before the ten talks, as designed in `docs/superpowers/specs/2026-12-05-written-help-design.md`. Only the two people can read a request; there is no admin policy. A graduate's number counts the requests created in the current calendar month of Bangladesh that were not withdrawn. One student may send one graduate at most two requests in such a month, withdrawn ones included. "Was it useful?" can be answered only after an answer, an offered time or a suggestion. Suspending either person withdraws the open requests. The mentoring tables are not changed.
+Rationale: The owner said "Yes, build it". Questions about work and study are private, and an admin can act on a report about the member without reading them. If withdrawn requests counted, one student could fill a graduate's month; if nothing stopped asking again, one student could send a graduate notice after notice.
+Alternatives considered: Admins reading requests, as in mentoring (D-052); a rolling 30 days instead of the calendar month (harder to explain on the screen); counting withdrawn requests; answering inside the mentoring tables (would change the booking rules that the thesis describes).
+Trade-offs accepted: An abusive text can only be judged from what the receiver reports. The talks have not shown that writing is wanted. The two-a-month rule was not on the design page the owner approved.
+Source: Owner in chat, 5 December 2026; the counting rules were chosen while building.
+Status: Accepted; the two-a-month rule is not yet seen by the owner
+
