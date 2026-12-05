@@ -198,6 +198,12 @@ with sync_playwright() as p:
     goto(mia, "/dashboard")
     waiting = mia.locator('section[aria-labelledby="waiting-heading"]').inner_text()
     check("Home lists the question that waits", "A written question from Sid Student" in waiting, waiting[:120].replace("\n", " "))
+    mia.evaluate("window.scrollTo({top: 0, behavior: 'instant'})")
+    first = mia.locator('section[aria-labelledby="waiting-heading"] li').first.bounding_box()
+    bar = mia.locator('nav[aria-label="Main"]:visible').last.bounding_box()
+    check("on a phone the first thing that waits is on the first screen", first["y"] + first["height"] <= bar["y"],
+          f"item ends {first['y'] + first['height']:.0f}, bar starts {bar['y']:.0f}")
+    mia.screenshot(path=str(OUT / "help-home-first-screen-375.png"))
     audit(mia, "home-waiting")
     open_question(mia, "Sid Student")
     check("the answer screen shows the question and the wish", QUESTION in text(mia) and "Wish: to talk." in text(mia))

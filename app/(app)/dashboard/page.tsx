@@ -258,7 +258,8 @@ async function AccountStatus() {
         <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
           {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
           <PageHeader motif="arc" title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
-          <p className="max-w-prose text-lg">
+          {/* On a phone this line and the picture give way, so that what waits is on the first screen. */}
+          <p className="max-w-prose text-lg max-sm:hidden">
             {graduate
               ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."
               : "Ask a graduate who has been where you are going. A short session is enough to start."}
@@ -277,8 +278,7 @@ async function AccountStatus() {
             {adminLink}
           </p>
         </div>
-        {/* On a phone the picture gives way, so that what waits is near the top. */}
-        <div className="relative min-h-24 overflow-hidden sm:min-h-52 lg:min-h-80">
+        <div className="relative min-h-52 overflow-hidden max-sm:hidden lg:min-h-80">
           <Image
             src="/brand/campus-aerial.webp"
             alt=""
