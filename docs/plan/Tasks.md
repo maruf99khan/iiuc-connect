@@ -75,8 +75,8 @@ On the site as it is now, with the made-up members.
 | [x] | B2 | Design written help on one page: kinds of request, the graduate's four answers, limits. Booking stays as it is | **Owner's yes**, including the database change | O3 | `docs/superpowers/specs/2026-12-05-written-help-design.md`; owner said "Yes, build it" on 5 December, before the talks (D-074) |
 | [x] | B3 | Written help, database | Limits, expiry and who may read are proven; mentoring file 005 unchanged and passing | B2  | `024_written_help` 72/72 and all 970 assertions on the local copy of the database, seen failing first; 005 unchanged. `docs/evidence/2026-12-05_written_help_db.txt`. Not live |
 | [~] | B4 | Written help, the student's form on the member page | Clear request sent from a phone | B3 | |
-| [ ] | B5 | Written help, the graduate's screen: answer, offer a time, suggest someone, not now | Answered from a phone in two minutes | B3 | |
-| [ ] | B6 | Written help, notices and emails, "was this useful?" | Both sides told; the answer is stored for the thesis | B4, B5 | |
+| [~] | B5 | Written help, the graduate's screen: answer, offer a time, suggest someone, not now | Answered from a phone in two minutes | B3 | |
+| [~] | B6 | Written help, notices and emails, "was this useful?" | Both sides told; the answer is stored for the thesis | B4, B5 | |
 | [ ] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | |
 | [ ] | B8 | Check and release written help and Home | As A12 and A13, with the **owner's yes** | B3 to B7 | |
 

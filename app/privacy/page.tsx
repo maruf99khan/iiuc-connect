@@ -24,11 +24,12 @@ const kept = [
   ["Verification", "The details you give (student ID, department, batch, section, graduation year), the document you attach, and the admin's decision. Every change of status is recorded in a log nobody can edit."],
   ["The student list", "The official list of CSE students: student ID, name, batch and section. It includes students who have not joined. We use it only to confirm sections."],
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
+  ["Written help", "Requests for written help: what they are about, the questions, any link, the answer or what was done instead, when, and whether the student said it was useful. For a graduate, also whether they take such requests and how many a month. They go with either person's account."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
   ["Events", "Events you create, which ones you join, and an admin's decision on each."],
   ["Suspensions", "When an admin suspends a member or lifts it: the reason, the date and which admin. It cannot be edited, and it goes when the account goes."],
   ["Reports", "When a member reports someone, a job or an event: who sent it, the reason, what they wrote, a copy of what it was about, and an admin's note. It is deleted 12 months after it was closed, or with the account it is about."],
-  ["Notifications", "A short record of what changed on your verification, sessions, jobs, events and reports. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
+  ["Notifications", "A short record of what changed on your verification, sessions, written help, jobs, events and reports. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
 ] as const;
 
 const seen = [
@@ -42,6 +43,7 @@ const seen = [
   ["A job application and its message", "You, the person who posted the job, and admins. The poster can open your profile."],
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
   ["Session requests and feedback", "You, the other person in the session, and admins."],
+  ["A written request and its answer", "The two of you only. Admins cannot open it. If you report a person, admins read what you write in the report."],
   ["An event", "The people it is for: all verified members, one batch or one section. Admins read every event, including a section's, because they approve it."],
   ["That you are going to an event", "The organiser and admins see your name. Others see only how many are going."],
   ["An event's online link", "People who are going, the organiser and admins."],
@@ -123,7 +125,7 @@ export default function PrivacyPage() {
           </h2>
           <ul className="mt-3 flex flex-col gap-2 leading-7 text-muted">
             <li>Change who sees your profile on <Link href="/profile">your profile</Link>.</li>
-            <li>Withdraw a verification request, an application, or cancel a session before it happens.</li>
+            <li>Withdraw a verification request, an application or an unanswered request for help, or cancel a session before it happens.</li>
             <li>Stop showing up under Network by choosing &quot;Only me&quot;.</li>
             <li>
               <Link href="/profile/delete">Delete your account</Link>. It goes at once, and your files within two days.

@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+
+import { askerStatus, canRate, effectiveStatus, graduateStatus } from "@/lib/help/status";
+import { Constants } from "@/types/database.types";
+
+const now = Date.parse("2026-12-10T12:00:00Z");
+
+describe("effectiveStatus", () => {
+  it("reads an overdue open request as ended", () => {
+    expect(effectiveStatus({ status: "open", expires_at: "2026-12-10T11:59:00Z" }, now)).toBe("expired");
+    expect(effectiveStatus({ status: "open", expires_at: "2026-12-11T00:00:00Z" }, now)).toBe("open");
+  });
+
+  it("leaves a closed one as it is", () => {
+    expect(effectiveStatus({ status: "answered", expires_at: "2026-12-01T00:00:00Z" }, now)).toBe("answered");
+  });
+});
+
+describe("status words", () => {
+  it("has a label for every status on both sides", () => {
+    for (const status of Constants.public.Enums.help_status) {
+      expect(askerStatus[status].length).toBeGreaterThan(3);
+      expect(graduateStatus[status].length).toBeGreaterThan(3);
+    }
+  });
+});
+
+describe("canRate", () => {
+  it("asks only after help was given, and only once", () => {
+    for (const status of Constants.public.Enums.help_status) {
+      expect(canRate(status, null)).toBe(["answered", "time_offered", "suggested"].includes(status));
+    }
+    expect(canRate("answered", false)).toBe(false);
+  });
+});

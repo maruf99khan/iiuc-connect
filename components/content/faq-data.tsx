@@ -211,6 +211,38 @@ export const faqGroups: FaqGroup[] = [
     ],
   },
   {
+    id: "written-help",
+    title: "Written help",
+    items: [
+      {
+        q: "What is it?",
+        a: (
+          <p>
+            One question to a graduate, answered once, without booking a time: for example about your CV, an interview or
+            your thesis. Press Ask for help on their page. Graduates who offer it switch it on themselves.
+          </p>
+        ),
+      },
+      {
+        q: "What can a graduate do with my request?",
+        a: <p>Answer in writing, offer one of their open times, suggest another graduate, or say not now.</p>,
+      },
+      {
+        q: "Are there limits?",
+        a: (
+          <p>
+            You can have 3 open requests at a time, one to each graduate, and send the same graduate 2 in a month. Each
+            graduate sets how many they take in a month. A request with no answer ends after 7 days.
+          </p>
+        ),
+      },
+      {
+        q: "Who can read it?",
+        a: <p>Only you and the graduate you asked.</p>,
+      },
+    ],
+  },
+  {
     id: "events",
     title: "Events",
     items: [
