@@ -77,7 +77,7 @@ On the site as it is now, with the made-up members.
 | [x] | B4 | Written help, the student's form on the member page | Clear request sent from a phone | B3 | `e2e/written_help.py` at 375 and 320 px, browser run 47524600908; `docs/evidence/2026-12-05_written_help_checks.txt`. Not live |
 | [~] | B5 | Written help, the graduate's screen: answer, offer a time, suggest someone, not now | Answered from a phone in two minutes | B3 | Built; same run: answered, suggested, not now at 375 px. Left: time it with a person (C5). Not live |
 | [x] | B6 | Written help, notices and emails, "was this useful?" | Both sides told; the answer is stored for the thesis | B4, B5 | `024_written_help` and the same run. Email texts reach mail only after the function is redeployed. Not live |
-| [~] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | `lib/home/waiting.test.ts`, seen failing first. The screenshots showed the first item behind the bar on a phone; being fixed. Not live |
+| [x] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | `lib/home/waiting.test.ts`, seen failing first. Run 47526367123 (all 16 passed) measures that the first waiting item is above the bar at 375 px; screenshot looked at. Not live |
 | [~] | B8 | Check and release written help and Home | As A12 and A13, with the **owner's yes** | B3 to B7 | Review passed on its second round; 16 browser scripts pass. Left: QA in a running app, the owner’s yes, the release |
 
 ## C. Last features and second test (by 25 December)

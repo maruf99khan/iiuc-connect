@@ -26,3 +26,10 @@ Not tested
   Independent QA in a running app: not run. The new tables exist only in throwaway databases.
   No real phone, no person. "Answered from a phone in two minutes" (B5) was not timed with anyone.
   Two requests arriving together; the hourly job on a real schedule; any email actually sent.
+
+Screenshots looked at (run 47524600908, 375 px and 1280 px): no broken words or clipped
+buttons seen. Found: on a phone the first item under 'Waiting for you' sat behind the
+bottom bar. Fixed in 6dc59db (intro line and picture hidden under 640 px).
+Run 47526367123 on 6dc59db: all 16 browser scripts passed, including the new check that
+the first waiting item ends above the bar; its first-screen screenshot was looked at.
+Not done: QA in a running app (hosted has no written-help tables), timing B5 with a person.
