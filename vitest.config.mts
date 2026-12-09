@@ -11,6 +11,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.ts", "**/*.test.tsx"],
-    exclude: ["node_modules/**", ".next/**"],
+    // "**/" so a worktree's own node_modules under .claude/ is skipped too.
+    exclude: ["**/node_modules/**", ".next/**", ".claude/**"],
   },
 });

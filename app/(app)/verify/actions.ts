@@ -145,10 +145,12 @@ export async function submitClaim(
       "claim: could not attach document:",
       uploadError?.message ?? documentError?.message,
     );
-    await supabase
+    const { error: cancelError } = await supabase
       .from("verification_requests")
       .update({ status: "cancelled" })
       .eq("id", request.id);
+    // A claim left pending with no file blocks a new one until the member withdraws it.
+    if (cancelError) console.error("claim: could not cancel the empty request:", cancelError.code);
     return failure(values);
   }
 

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   CV_BUCKET,
+  drain,
   EVIDENCE_BUCKET,
   purgeCvs,
   purgeEvidence,
@@ -79,4 +80,26 @@ describe("readLimit", () => {
       expect(readLimit(body)).toBe(100);
     },
   );
+});
+
+describe("drain", () => {
+  it("repeats while the batch is full and files go, then stops on a short batch", async () => {
+    const round = vi
+      .fn()
+      .mockResolvedValueOnce({ due: 5, removed: 5 })
+      .mockResolvedValueOnce({ due: 5, removed: 5 })
+      .mockResolvedValueOnce({ due: 2, removed: 2 });
+    expect(await drain(round, 5)).toEqual({ due: 2, removed: 2 });
+    expect(round).toHaveBeenCalledTimes(3);
+  });
+
+  it("stops when a full batch makes no progress, and at the cap", async () => {
+    const stuck = vi.fn().mockResolvedValue({ due: 5, removed: 0, marked: 0 });
+    await drain(stuck, 5);
+    expect(stuck).toHaveBeenCalledTimes(1);
+
+    const endless = vi.fn().mockResolvedValue({ due: 5, removed: 5 });
+    await drain(endless, 5, 4);
+    expect(endless).toHaveBeenCalledTimes(4);
+  });
 });
