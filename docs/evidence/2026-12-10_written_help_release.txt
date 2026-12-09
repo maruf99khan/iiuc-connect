@@ -1,0 +1,10 @@
+Written help release, 10 December 2026. Owner's yes in chat.
+Hosted project zhogqnudiosaqihzvkiq, applied in order: help_kinds, written_help, help_expiry_default.
+Security advisors afterwards: one new line, public.help_state executable by signed-in users (intended, same pattern as the other member functions). Nothing on the new tables.
+Hosted pgTAP (rolled back): 024_written_help 79/79, 020_reports 57/57. 005 and 023 not run on hosted (they pass on the local copy and touch nothing changed). Local copy, all files: 998/998.
+Generated types compared with the committed file after the third migration: identical.
+send-emails redeployed as version 3, verify_jwt false.
+QA in the app (three temporary accounts, deleted: 0 rows left): passed criteria 3, 9, 11, 12; others partly; two wordings failed and were fixed (79be13e). Not exercised: offering a time, three open at once, expiry, suspension, deletion, email.
+Browser runs: 48378716638 failed names (stale menu expectation, since main's navigation change; main alone fails it too, run 48381680388) and events (target-size, passed in the next run); 48385149629 failed groups (document-title, passed in the first run). Names updated in b45efff and passes locally.
+Merge 601b17b into main; CI and Vercel deploy green; https://iiuc-connect.vercel.app answers 200.
+Not done: nobody has used written help on the live site; the two-minute answer on a phone is not timed.

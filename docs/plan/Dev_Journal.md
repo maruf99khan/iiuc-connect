@@ -495,3 +495,7 @@ Asked to review and fix the whole frontend in one pass. The public pages were al
 ## 2026-12-06 — The admin overview and record
 
 The Master File's "audit trail" had no screen. Reading the triggers first changed the design: a verified student whose graduate claim is refused leaves no row in the status log, so the log alone would have hidden refusals. The new database test passed at once, because the rules already existed; it only counts because eighteen planted faults each stopped it. The browser script is written and has never run.
+
+## 2026-12-10 — Written help released
+
+The owner said yes to the release after the four changes to the design were named. Main had moved on (admin overview, frontend review, a new menu), so it was merged into the branch first; two decision numbers collided and mine became D-077 and D-078. Comparing generated types with my hand edit found one real fault: the end date had no default, so a regenerated type would have forced a made-up value in the app; a third, harmless migration fixed it. The database tests passed on hosted. QA with temporary accounts found two wordings and nothing else, but could not reach offering a time or the three-open limit. The full browser run failed twice, on a different single accessibility rule each time, passing in the other run; the menu check had been stale since the navigation change and was updated. Next: watch the first real use; try it with three graduates.

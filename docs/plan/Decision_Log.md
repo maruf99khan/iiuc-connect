@@ -890,7 +890,7 @@ Rationale: The owner said "Yes, build it". Questions about work and study are pr
 Alternatives considered: Admins reading requests, as in mentoring (D-052); a rolling 30 days instead of the calendar month (harder to explain on the screen); counting withdrawn requests; answering inside the mentoring tables (would change the booking rules that the thesis describes).
 Trade-offs accepted: An abusive text can only be judged from what the receiver reports. The talks have not shown that writing is wanted. The two-a-month rule was not on the design page the owner approved.
 Source: Owner in chat, 5 December 2026; the counting rules were chosen while building.
-Status: Accepted; the two-a-month rule is not yet seen by the owner
+Status: Accepted; released with the owner's yes on 10 December 2026 (the two-a-month rule was named in the release request)
 
 Decision #: D-078
 Date: 2026-12-05
@@ -900,4 +900,4 @@ Rationale: The design said nobody asks without a name. The review found that a h
 Alternatives considered: Showing a hidden sender's name to the graduate (would need a new way around the visibility rules); letting admins read requests.
 Trade-offs accepted: A student who hides their profile after asking appears to the graduate as "a verified member". The report holds the profile of the reported person and what the reporter writes, not the request itself.
 Source: The independent review of 5 December.
-Status: Accepted; not yet seen by the owner
+Status: Accepted; released with the owner's yes on 10 December 2026 (the four rule changes were named in the release request)
