@@ -4,12 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
-const links = [
-  { href: "/directory", label: "Network" },
-  { href: "/sessions", label: "Mentoring" },
-  { href: "/jobs", label: "Jobs" },
-] as const;
-
 /**
  * Top bar of the public landing page. Shapeless over the top of the hero; on scroll it gathers into
  * a rounded glass bar (`.glass-nav`, driven by --glass from 0 to 1). It offers only "Sign in": the
@@ -47,21 +41,12 @@ export function SiteHeader() {
       >
         <Link
           href="/"
-          className="flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
+          className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
         >
           <Image src="/brand/iiuc-crest.webp" alt="" width={36} height={38} priority className="h-9 w-auto" />
           IIUC Connect
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-8">
-          {links.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="hidden min-h-11 items-center text-sm font-semibold text-white no-underline hover:underline md:inline-flex"
-            >
-              {item.label}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="flex items-center">
           <Link
             href="/sign-in"
             className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline"

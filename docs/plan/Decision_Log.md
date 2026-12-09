@@ -862,7 +862,27 @@ Trade-offs accepted: Large titles grow to about 1.25 times, not 2 times, on a ph
 Source: The audit of 3 December; chosen while building.
 Status: Accepted by Claude under the owner's delegation; not yet seen by the owner.
 
-Decision #: D-074
+Decision #: D-075
+Date: 2026-12-06
+Module: Admin, security
+Decision: Admins get an overview at `/admin` and a read-only record at `/admin/audit` with five views: decisions (`verification_requests`), status log (`verification_events`), suspensions, sections and events. No database change. Event decisions are shown without who decided. Home keeps its five admin links and gains one to the overview.
+Rationale: The Master File makes "Admin console: verification queue, audit trail" a Must. Verification needs two views because a refused graduate claim of a verified student changes no status, so the log has no row for it, while decisions are deleted with the member's account. The database gives `event_decisions.actor_id` to no signed-in role; showing it would need a new admin-only function on the hosted database. Keeping the Home links leaves the browser scripts and the testing kit as they are before the first test.
+Alternatives considered: One merged timeline (needs a database function, or merging in the app with paging across tables); a log row for the refused upgrade (the table requires a status change); replacing the Home links with one.
+Trade-offs accepted: Who approved an event cannot be seen in the site. A decision about a member who deleted their account is no longer listed under Decisions.
+Source: Design `docs/superpowers/specs/2026-12-05-admin-overview-design.md`; owner in chat, 6 December 2026.
+Status: Accepted
+
+Decision #: D-076
+Date: 2026-12-06
+Module: Frontend
+Decision: The frontend review fixes faults only. Graduate badges are tinted green and category badges outlined white; the header's current icon gets a ring. The motion, the spacing and type scales, and the files the unmerged sprint-help branch changes are left as they are. D-074 and D-075 are used on the branches sprint-help and sprint-admin.
+Rationale: The two badge kinds looked identical. The public pages measured without overflow or contrast faults, so rewriting scales across every file would risk the pages for no fault seen. The motion is the owner's choice (D-041, D-043, task C3c).
+Alternatives considered: A new spacing and type scale in every file; reduced-motion rules; editing sprint-help's files and resolving the conflicts later.
+Trade-offs accepted: The signed-in pages were only read in source. Some pages were not reviewed until sprint-help merges.
+Source: Owner's request for an unsupervised review, 6 December 2026.
+Status: Accepted by Claude under that request; not yet seen by the owner.
+
+Decision #: D-077
 Date: 2026-12-05
 Module: Written help, database
 Decision: Written help is built before the ten talks, as designed in `docs/superpowers/specs/2026-12-05-written-help-design.md`. Only the two people can read a request; there is no admin policy. A graduate's number counts the requests created in the current calendar month of Bangladesh that were not withdrawn. One student may send one graduate at most two requests in such a month, withdrawn ones included. "Was it useful?" can be answered only after an answer, an offered time or a suggestion. Suspending either person withdraws the open requests. The mentoring tables are not changed.
@@ -872,7 +892,7 @@ Trade-offs accepted: An abusive text can only be judged from what the receiver r
 Source: Owner in chat, 5 December 2026; the counting rules were chosen while building.
 Status: Accepted; the two-a-month rule is not yet seen by the owner
 
-Decision #: D-075
+Decision #: D-078
 Date: 2026-12-05
 Module: Written help, safety
 Decision: (1) A member whose profile is set to "Only me" cannot send a request. (2) The two people in a written request can report each other even if one has hidden their profile since. (3) A request past its seven days is closed as expired when its sender sends the next one, without waiting for the hourly job.
@@ -881,4 +901,3 @@ Alternatives considered: Showing a hidden sender's name to the graduate (would n
 Trade-offs accepted: A student who hides their profile after asking appears to the graduate as "a verified member". The report holds the profile of the reported person and what the reporter writes, not the request itself.
 Source: The independent review of 5 December.
 Status: Accepted; not yet seen by the owner
-

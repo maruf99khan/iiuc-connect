@@ -3,8 +3,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Ambient } from "@/components/motion/ambient";
-import { Motif } from "@/components/ui/motif";
 import { RisingWords } from "@/components/ui/rising";
+
+import { SkipLink } from "./skip-link";
 
 /**
  * Sign-in, sign-up and password pages. From lg the campus photo takes the left half; below that
@@ -13,12 +14,14 @@ import { RisingWords } from "@/components/ui/rising";
 export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-full flex-1 lg:grid-cols-2">
+      <SkipLink />
       <aside className="relative hidden overflow-hidden bg-forest lg:block">
         <Image
           src="/brand/campus-aerial.webp"
           alt=""
           fill
-          priority
+          // Lazy, so a phone, where this half is not shown, does not download the photo.
+          fetchPriority="high"
           sizes="50vw"
           className="ken-burns object-cover opacity-55"
         />
@@ -31,7 +34,6 @@ export function AuthLayout({ children }: { children: ReactNode }) {
             <span className="text-xl font-extrabold tracking-tight">IIUC Connect</span>
           </Link>
           <div className="max-w-md">
-            <Motif name="orbit" className="mb-6" />
             <p className="text-3xl leading-tight font-extrabold">
               <RisingWords text="Students and graduates of IIUC," />{" "}
               <span className="text-accent">
@@ -59,12 +61,13 @@ export function AuthLayout({ children }: { children: ReactNode }) {
 
       <div className="page-glow relative isolate flex flex-col overflow-hidden bg-background px-4 py-8 sm:px-10">
         <Ambient contained />
-        <Link href="/" className="wordmark flex items-center gap-2.5 self-start lg:hidden">
-          <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
-          IIUC Connect
-        </Link>
-        <main className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
-          <Motif name="orbit" className="motif-orbit-small self-center lg:hidden" />
+        <header className="self-start lg:hidden">
+          <Link href="/" className="wordmark flex min-h-11 items-center gap-2.5">
+            <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
+            IIUC Connect
+          </Link>
+        </header>
+        <main id="main" className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
           {children}
         </main>
       </div>

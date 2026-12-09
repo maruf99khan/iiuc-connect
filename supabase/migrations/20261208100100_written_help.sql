@@ -1,5 +1,5 @@
 -- =============================================================================
--- IIUC Connect — written help (task B3, D-074)
+-- IIUC Connect — written help (task B3, D-077)
 -- A verified member sends one question to a graduate who switched this on. The
 -- graduate answers in writing, offers a time, suggests another graduate or says
 -- not now. Only the two people read a request: no admin policy, on purpose.
