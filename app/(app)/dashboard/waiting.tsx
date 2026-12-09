@@ -147,8 +147,8 @@ export async function WaitingForYou({ userId, graduate }: { userId: string; grad
           Nothing waits for your answer.{" "}
           {graduate ? (
             <>
-              To be asked, <Link href="/sessions#help-switch">switch written help on</Link> or{" "}
-              <Link href="/sessions#mentor-heading">set times for sessions</Link>.
+              Written help and times for sessions are set on{" "}
+              <Link href="/sessions#help-switch">Mentoring</Link>.
             </>
           ) : (
             <>

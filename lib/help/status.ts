@@ -15,7 +15,7 @@ export const askerStatus: Record<HelpStatus, string> = {
   suggested: "Someone is suggested",
   declined: "Not this time",
   expired: "Ended with no answer",
-  withdrawn: "Closed",
+  withdrawn: "Withdrawn",
 };
 
 /** The graduate's side. */
@@ -26,7 +26,7 @@ export const graduateStatus: Record<HelpStatus, string> = {
   suggested: "You suggested someone",
   declined: "You said not now",
   expired: "Ended with no answer",
-  withdrawn: "Closed",
+  withdrawn: "Withdrawn",
 };
 
 /** What a student reads after "not now". One fixed sentence, so no graduate has to word it. */

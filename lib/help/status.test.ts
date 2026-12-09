@@ -40,3 +40,10 @@ describe("dhakaMonthStart", () => {
     expect(dhakaMonthStart(Date.parse("2026-12-31T18:00:00Z"))).toBe("2026-12-31T18:00:00.000Z");
   });
 });
+
+describe("withdrawn", () => {
+  it("is said plainly to both people", () => {
+    expect(askerStatus.withdrawn).toBe("Withdrawn");
+    expect(graduateStatus.withdrawn).toBe("Withdrawn");
+  });
+});
