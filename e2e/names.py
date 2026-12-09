@@ -45,7 +45,8 @@ with sync_playwright() as p:
     page = browser.new_page(viewport={"width": 1280, "height": 900})
     goto(page, "/")
     header = page.locator("header").first.inner_text()
-    check("public header says Network and Mentoring", "Network" in header and "Mentoring" in header, " ".join(header.split()))
+    # The landing bar keeps only Sign in (the signed-in bar has the Explore menu).
+    check("public header offers only Sign in", "Sign in" in header and "Mentoring" not in header, " ".join(header.split()))
     for path in ("/", "/about", "/help", "/privacy", "/sign-up", "/sign-in"):
         goto(page, path)
         no_old_words(page, path)
@@ -58,14 +59,21 @@ with sync_playwright() as p:
     form.locator('button[type="submit"]').click()
     page.wait_for_url(re.compile(r"/dashboard"), timeout=30000)
 
-    wanted = ["Home", "Network", "Mentoring", "Events", "Jobs"]
+    wanted = ["Home", "About", "Help"]
     goto(page, "/dashboard")
     got = nav_names(page)
-    check("top menu reads Home, Network, Mentoring, Events, Jobs", got[:5] == wanted, ", ".join(got))
+    check("top menu reads Home, About, Help, beside the Explore button", got[:3] == wanted, ", ".join(got))
+    explore = page.locator("nav[aria-label='Main']:visible").first.get_by_role("button", name="Explore")
+    check("the Explore button is there", explore.count() == 1, str(explore.count()))
+    explore.click()
+    names = " ".join(page.locator("nav[aria-label='Main']:visible").first.inner_text().split())
+    check("and opens Network, Mentoring, Events and Jobs",
+          all(w in names for w in ("Network", "Mentoring", "Events", "Jobs")), names)
+    page.keyboard.press("Escape")
     page.set_viewport_size({"width": 768, "height": 900})
     goto(page, "/events")
     wide = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
-    check("the five-item menu fits at 768 px", wide <= 0, f"{wide}px over")
+    check("the menu fits at 768 px", wide <= 0, f"{wide}px over")
     page.set_viewport_size({"width": 1280, "height": 900})
     for path, title in (("/dashboard", "Home"), ("/directory", "Network"), ("/sessions", "Mentoring"), ("/events", "Events")):
         goto(page, path)

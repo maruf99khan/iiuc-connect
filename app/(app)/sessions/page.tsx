@@ -17,6 +17,8 @@ import { ReportLink } from "../report/report-link";
 
 import { cancelRequest, markOutcome, removeRule } from "./actions";
 import { FeedbackForm } from "./feedback-form";
+import { HELP_COLUMNS, HelpReceived, HelpSent, type HelpRow } from "./help-sections";
+import { HelpSettingsForm } from "./help-settings-form";
 import { MentorProfileForm } from "./mentor-profile-form";
 import { RespondForm } from "./respond-form";
 import { RuleForm } from "./rule-form";
@@ -35,6 +37,11 @@ const NOTICES = {
   saved: "Mentor profile saved.",
   rule: "Window added. Slots will appear in a moment.",
   ruleRemoved: "Window removed.",
+  asked: "Request sent. The graduate has 7 days to answer.",
+  helped: "Your answer was sent.",
+  withdrawn: "Request withdrawn.",
+  thanked: "Thank you for saying.",
+  helpSaved: "Written help saved.",
 } as const;
 
 const LOAD_ERROR = "We could not load this. Reload the page.";
@@ -115,7 +122,7 @@ async function Sessions({
   // Row Level Security lets an admin read every row, so "yours" has to be asked for (D-052).
   const myRequestsOrSessions = `mentor_id.eq.${user.id},mentee_id.eq.${user.id}`;
 
-  const [mentor, rules, requests, sessions, feedback, me] = await Promise.all([
+  const [mentor, rules, requests, sessions, feedback, me, help, helpSettings] = await Promise.all([
     supabase
       .from("mentor_profiles")
       .select("expertise_areas, bio, max_sessions_per_week, accepting_requests")
@@ -152,6 +159,13 @@ async function Sessions({
       .select("affiliation, verification_status")
       .eq("id", user.id)
       .maybeSingle(),
+    supabase
+      .from("help_requests")
+      .select(HELP_COLUMNS)
+      .or(`student_id.eq.${user.id},graduate_id.eq.${user.id}`)
+      .order("created_at", { ascending: false })
+      .limit(100),
+    supabase.from("help_settings").select("accepting, per_month").eq("id", user.id).maybeSingle(),
   ]);
 
   for (const [name, result] of Object.entries({
@@ -161,6 +175,8 @@ async function Sessions({
     sessions,
     feedback,
     me,
+    help,
+    helpSettings,
   })) {
     if (result.error) console.error(`sessions page: ${name} failed:`, result.error.code);
   }
@@ -193,6 +209,9 @@ async function Sessions({
   );
   const live = asMentor.filter((r) => r.status === "pending" || scheduled.has(r.id));
   const allFeedback = feedback.data ?? [];
+  const helpRows = (help.data ?? []) as HelpRow[];
+  const helpSent = helpRows.filter((r) => r.student_id === user.id);
+  const helpReceived = helpRows.filter((r) => r.graduate_id === user.id);
 
   const noticeKey = (Object.keys(NOTICES) as (keyof typeof NOTICES)[]).find(
     (key) => params[key] !== undefined,
@@ -213,6 +232,14 @@ async function Sessions({
 
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {problem ? <Alert tone="danger">That did not work. Reload the page and try again.</Alert> : null}
+
+      {isMentor || helpReceived.length > 0 ? (
+        <HelpReceived rows={helpReceived} failed={!!help.error} accepting={helpSettings.data?.accepting ?? false} now={nowMs} />
+      ) : null}
+      {/* A graduate may have asked too, as a student. */}
+      {!isMentor || helpSent.length > 0 ? (
+        <HelpSent rows={helpSent} failed={!!help.error} verified={verified} now={nowMs} />
+      ) : null}
 
       <section aria-labelledby="workshops-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
@@ -331,7 +358,7 @@ async function Sessions({
       </section>
 
       <section aria-labelledby="sessions-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <h2 id="sessions-heading" className="text-xl font-semibold">
+        <h2 id="sessions-heading" className="scroll-mt-28 text-xl font-semibold">
           Your sessions
         </h2>
         {sessions.error ? (
@@ -424,7 +451,7 @@ async function Sessions({
 
       {isMentor || asMentor.length > 0 ? (
         <section aria-labelledby="incoming-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-          <h2 id="incoming-heading" className="text-xl font-semibold">
+          <h2 id="incoming-heading" className="scroll-mt-28 text-xl font-semibold">
             Requests to you
           </h2>
           {live.length === 0 ? (
@@ -469,10 +496,37 @@ async function Sessions({
         </section>
       ) : null}
 
+      {isMentor ? (
+        <section
+          id="help-switch"
+          aria-labelledby="help-switch-heading"
+          className="flex scroll-mt-28 flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7"
+        >
+          <h2 id="help-switch-heading" className="text-xl font-semibold">
+            Written help settings
+          </h2>
+          <p className="leading-7 text-muted">
+            Switch this on and students can send you one question to answer when it suits you: in writing, with a time, by
+            suggesting someone else, or not now.
+          </p>
+          {helpSettings.error ? (
+            <p role="alert" className="text-danger">
+              {LOAD_ERROR}
+            </p>
+          ) : (
+            // A new key after a save: the form is reset after sending, to what it first showed.
+            <HelpSettingsForm
+              key={`${helpSettings.data?.accepting}-${helpSettings.data?.per_month}`}
+              settings={helpSettings.data}
+            />
+          )}
+        </section>
+      ) : null}
+
       {/* Only verified graduates can mentor, so nobody else is shown the section. */}
       {isMentor ? (
       <section aria-labelledby="mentor-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <h2 id="mentor-heading" className="text-xl font-semibold">
+        <h2 id="mentor-heading" className="scroll-mt-28 text-xl font-semibold">
           Mentor settings
         </h2>
             {mentor.error ? (

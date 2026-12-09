@@ -27,6 +27,8 @@ import {
 import { MemberCard, type Member } from "../directory/member-card";
 import { EVENT_COLUMNS, EventCard } from "../events/event-card";
 
+import { WaitingForYou, WaitingSkeleton } from "./waiting";
+
 export const metadata: Metadata = { title: "Home" };
 
 export default function DashboardPage() {
@@ -257,7 +259,8 @@ async function AccountStatus() {
         <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
           {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
           <PageHeader motif="arc" title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
-          <p className="max-w-prose text-lg">
+          {/* On a phone this line and the picture give way, so that what waits is on the first screen. */}
+          <p className="max-w-prose text-lg max-sm:hidden">
             {graduate
               ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."
               : "Ask a graduate who has been where you are going. A short session is enough to start."}
@@ -276,7 +279,7 @@ async function AccountStatus() {
             {adminLink}
           </p>
         </div>
-        <div className="relative min-h-52 overflow-hidden lg:min-h-80">
+        <div className="relative min-h-52 overflow-hidden max-sm:hidden lg:min-h-80">
           <Image
             src="/brand/campus-aerial.webp"
             alt=""
@@ -288,6 +291,10 @@ async function AccountStatus() {
           <div aria-hidden="true" className="glow glow-accent" />
         </div>
       </section>
+
+      <Suspense fallback={<WaitingSkeleton />}>
+        <WaitingForYou userId={user.id} graduate={graduate} />
+      </Suspense>
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (

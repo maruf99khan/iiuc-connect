@@ -4,6 +4,8 @@ Updated: 2026-12-05 · Features stop on 25 December (D-064) · Pre-defense: abou
 
 ## Today's position
 
+Written help and a "Waiting for you" list at the top of Home are built on the branch `sprint-help` (B3 to B7) and **not released**. A student sends one question to a graduate who switched it on; the graduate answers in writing, offers a time, suggests someone or says not now (D-077, D-078). CI and all 16 browser scripts pass on commit `6dc59db`; a second review round passed on the code before two small later fixes. **Waits for the owner:** the release (two migrations, the email function, QA against the hosted database, merge). Evidence: `docs/evidence/2026-12-05_written_help_checks.txt`.
+
 On 6 December the frontend was reviewed and fixed on the branch `sprint-polish` (task C3d): skip link and landmarks on the public pages, 44 px tap targets, distinct graduate badges, a marked current icon in the header, print styles and a few wordings. Public pages were measured in a browser; the signed-in pages were reviewed in source and then passed CI's browser scripts (run 47562053933), but no person has looked at them. Released on 6 December (owner's yes), merged with the admin pages. Evidence: `docs/evidence/2026-12-06_frontend_review.txt`.
 
 On 6 December the admin overview (`/admin`) and the admin record (`/admin/audit`) were built on branch `sprint-admin` (D-075). **Released on 6 December (owner's yes).** CI and all browser scripts passed at `52830a7`, `e2e/admin.py` among them (run 47562054256); no person has looked at the screens. `sprint-admin` and `sprint-help` both start from `536ee60`; expect small conflicts in the records and in `.github/workflows/browser.yml`. Evidence: `docs/evidence/2026-12-06_admin_overview.txt`.

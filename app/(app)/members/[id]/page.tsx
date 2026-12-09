@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { Portrait } from "@/components/ui/avatar";
 import { Badge, Chip } from "@/components/ui/badge";
+import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Motif } from "@/components/ui/motif";
@@ -124,6 +125,14 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
         .order("starts_at")
         .limit(40)
     : { data: null };
+
+  // Written help has its own switch, and its own count that only the database can see.
+  const help =
+    alumni && !hidden && !own && me && isVerified(me.verification_status)
+      ? await supabase.rpc("help_state", { p_graduate: id })
+      : null;
+  if (help?.error) console.error("member page: help state failed:", help.error.code);
+  const helpState = help?.data;
 
   const links = [
     linkedin && { href: linkedin, text: "LinkedIn profile (opens in a new tab)" },
@@ -274,6 +283,32 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
         </div>
         {!own && !hidden && me && isVerified(me.verification_status) ? <ReportLink kind="member" id={member.id} /> : null}
       </div>
+
+      {helpState === "open" || helpState === "full" ? (
+        <section
+          aria-labelledby="help-heading"
+          className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface p-6 sm:p-8 lg:col-start-2"
+        >
+          <h2 id="help-heading" className="text-2xl font-extrabold">
+            Written help
+          </h2>
+          {helpState === "open" ? (
+            <>
+              <p className="max-w-prose text-muted">
+                Send one question, such as about your CV or an interview. No time needs to be booked.
+              </p>
+              <LinkButton href={`/members/${member.id}/ask`} icon="arrow-right">
+                Ask for help
+              </LinkButton>
+            </>
+          ) : (
+            <p className="max-w-prose text-muted">
+              <span className="font-bold text-foreground">Full this month.</span> They take a set number of written
+              requests each month.
+            </p>
+          )}
+        </section>
+      ) : null}
 
       {mentor ? (
         <section

@@ -862,8 +862,6 @@ Trade-offs accepted: Large titles grow to about 1.25 times, not 2 times, on a ph
 Source: The audit of 3 December; chosen while building.
 Status: Accepted by Claude under the owner's delegation; not yet seen by the owner.
 
----
-
 Decision #: D-075
 Date: 2026-12-06
 Module: Admin, security
@@ -883,3 +881,23 @@ Alternatives considered: A new spacing and type scale in every file; reduced-mot
 Trade-offs accepted: The signed-in pages were only read in source. Some pages were not reviewed until sprint-help merges.
 Source: Owner's request for an unsupervised review, 6 December 2026.
 Status: Accepted by Claude under that request; not yet seen by the owner.
+
+Decision #: D-077
+Date: 2026-12-05
+Module: Written help, database
+Decision: Written help is built before the ten talks, as designed in `docs/superpowers/specs/2026-12-05-written-help-design.md`. Only the two people can read a request; there is no admin policy. A graduate's number counts the requests created in the current calendar month of Bangladesh that were not withdrawn. One student may send one graduate at most two requests in such a month, withdrawn ones included. "Was it useful?" can be answered only after an answer, an offered time or a suggestion. Suspending either person withdraws the open requests. The mentoring tables are not changed.
+Rationale: The owner said "Yes, build it". Questions about work and study are private, and an admin can act on a report about the member without reading them. If withdrawn requests counted, one student could fill a graduate's month; if nothing stopped asking again, one student could send a graduate notice after notice.
+Alternatives considered: Admins reading requests, as in mentoring (D-052); a rolling 30 days instead of the calendar month (harder to explain on the screen); counting withdrawn requests; answering inside the mentoring tables (would change the booking rules that the thesis describes).
+Trade-offs accepted: An abusive text can only be judged from what the receiver reports. The talks have not shown that writing is wanted. The two-a-month rule was not on the design page the owner approved.
+Source: Owner in chat, 5 December 2026; the counting rules were chosen while building.
+Status: Accepted; the two-a-month rule is not yet seen by the owner
+
+Decision #: D-078
+Date: 2026-12-05
+Module: Written help, safety
+Decision: (1) A member whose profile is set to "Only me" cannot send a request. (2) The two people in a written request can report each other even if one has hidden their profile since. (3) A request past its seven days is closed as expired when its sender sends the next one, without waiting for the hourly job.
+Rationale: The design said nobody asks without a name. The review found that a hidden sender or a hidden graduate could not be reported at all, and admins cannot read the request. The screens already treat a request past its time as ended.
+Alternatives considered: Showing a hidden sender's name to the graduate (would need a new way around the visibility rules); letting admins read requests.
+Trade-offs accepted: A student who hides their profile after asking appears to the graduate as "a verified member". The report holds the profile of the reported person and what the reporter writes, not the request itself.
+Source: The independent review of 5 December.
+Status: Accepted; not yet seen by the owner

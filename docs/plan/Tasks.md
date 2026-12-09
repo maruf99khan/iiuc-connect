@@ -21,7 +21,7 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 | Built before this list | 4 Dec | Live |
 | A. Safe basics | 11 Dec | Live since 4 December. Only the contact address (O7) is missing |
 | T1. First test with people | 11 Dec | Kit ready. Waits for the supervisor (O2) and five people |
-| B. Written help | 18 Dec | Design drafted, waits for the owner |
+| B. Written help | 18 Dec | B3 to B7 built and checked on `sprint-help`. Not live: the release waits for the owner |
 | C. Last features and second test | 25 Dec | C1 to C4 live since 5 December. The second test (C5) waits for people |
 | D. Evidence, report, defense | Pre-defense, about early January | Not started |
 
@@ -72,13 +72,13 @@ On the site as it is now, with the made-up members.
 | | # | Task | Finished when | Needs | Proof |
 |---|---|---|---|---|---|
 | [ ] | B1 | Fix what the first test and the ten talks showed (split into B1a, B1b and so on) | Every problem that stopped someone is fixed | T1.4, O3 | |
-| [!] | B2 | Design written help on one page: kinds of request, the graduate's four answers, limits. Booking stays as it is | **Owner's yes**, including the database change | O3 | Drafted on 5 December: `docs/superpowers/specs/2026-12-05-written-help-design.md`. Waits for the yes |
-| [ ] | B3 | Written help, database | Limits, expiry and who may read are proven; mentoring file 005 unchanged and passing | B2 | |
-| [ ] | B4 | Written help, the student's form on the member page | Clear request sent from a phone | B3 | |
-| [ ] | B5 | Written help, the graduate's screen: answer, offer a time, suggest someone, not now | Answered from a phone in two minutes | B3 | |
-| [ ] | B6 | Written help, notices and emails, "was this useful?" | Both sides told; the answer is stored for the thesis | B4, B5 | |
-| [ ] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | |
-| [ ] | B8 | Check and release written help and Home | As A12 and A13, with the **owner's yes** | B3 to B7 | |
+| [x] | B2 | Design written help on one page: kinds of request, the graduate's four answers, limits. Booking stays as it is | **Owner's yes**, including the database change | O3 | `docs/superpowers/specs/2026-12-05-written-help-design.md`; owner said "Yes, build it" on 5 December, before the talks (D-077) |
+| [x] | B3 | Written help, database | Limits, expiry and who may read are proven; mentoring file 005 unchanged and passing | B2  | `024_written_help` 72/72 and all 970 assertions on the local copy of the database, seen failing first; 005 unchanged. `docs/evidence/2026-12-05_written_help_db.txt`; CI run 47524546748. Not live |
+| [x] | B4 | Written help, the student's form on the member page | Clear request sent from a phone | B3 | `e2e/written_help.py` at 375 and 320 px, browser run 47524600908; `docs/evidence/2026-12-05_written_help_checks.txt`. Not live |
+| [~] | B5 | Written help, the graduate's screen: answer, offer a time, suggest someone, not now | Answered from a phone in two minutes | B3 | Built; same run: answered, suggested, not now at 375 px. Left: time it with a person (C5). Not live |
+| [x] | B6 | Written help, notices and emails, "was this useful?" | Both sides told; the answer is stored for the thesis | B4, B5 | `024_written_help` and the same run. Email texts reach mail only after the function is redeployed. Not live |
+| [x] | B7 | Home: what needs your answer comes first | One list from mentoring, help, jobs, events; empty state says what to do | B5 | `lib/home/waiting.test.ts`, seen failing first. Run 47526367123 (all 16 passed) measures that the first waiting item is above the bar at 375 px; screenshot looked at. Not live |
+| [~] | B8 | Check and release written help and Home | As A12 and A13, with the **owner's yes** | B3 to B7 | Review passed on its second round; 16 browser scripts pass. Left: QA in a running app, the owner’s yes, the release |
 
 ## C. Last features and second test (by 25 December)
 

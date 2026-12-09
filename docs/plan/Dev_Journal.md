@@ -484,6 +484,10 @@ Large text was worse than the audit said. After nothing ran off the screen any m
 
 The closing date, the later events and the large-text fixes went live on the owner's yes. The database change went first, because the new screens ask for the new column. Before the new tests ran on the shared database, one of them had to be narrowed: its setup rewrote every session and event there, harmless in a rolled-back run on an empty copy, not something to run beside other rows.
 
+## 2026-12-05 — Written help built
+
+The design got its yes before any of the ten talks, so whether students want writing is still a guess. The database came first. A reviewer that had not built it then found that a hidden member who wrote to you could not be reported: the report rule listed sessions and job applications as ways of dealing with someone, and nobody had added the new one. The tests had checked everything the design said and nothing it left out. A script made for testers also failed because a new sentence repeated the words of an old link. Nothing is live yet. Evidence: `docs/evidence/2026-12-05_written_help_checks.txt`.
+
 ## 2026-12-06 — A review of the frontend
 
 Asked to review and fix the whole frontend in one pass. The public pages were already in good shape: nothing overflowed at any width. What was left was small and real: no way to skip the header on public pages, a few links too narrow for a thumb, two kinds of badge that looked the same, and a landing page that printed mostly blank. The signed-in pages could not be seen without sending a password to the live database, so they were only read, and that is a gap to close in CI.

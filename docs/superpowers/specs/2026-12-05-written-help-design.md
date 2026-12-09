@@ -1,6 +1,6 @@
 # Written help: design on one page (task B2)
 
-**Status: proposed on 5 December 2026. Not approved, nothing built.** It rests on section 4 of the product blueprint, which is judgment and not research. The ten talks (O3) have not happened.
+**Status: approved by the owner on 5 December 2026, with the database change. Being built on branch `sprint-help`.** It rests on section 4 of the product blueprint, which is judgment and not research. The ten talks (O3) have not happened.
 
 ## Problem
 A student who needs ten minutes of advice can only book a session. A graduate with two minutes after work can only accept or decline it.
@@ -43,3 +43,27 @@ Stored for each request: kind, wish to talk, which answer, time to answer, usefu
 1. **Build before the talks?** The talks may show that calls are wanted more than writing. Then only the order on the form changes; the tables stay.
 2. **Who can read a request?** Proposed: only the two people. An admin acts on a report about the member and does not read the text.
 3. **Time.** My estimate is that B3 to B8 take most of the days left before the features stop on 25 December. Dropping it keeps those days for the user tests and the report.
+
+## Acceptance criteria
+1. A verified graduate switches written help on or off and sets 1 to 20 requests a month. It starts off, at 4.
+2. On that graduate's page another verified member sees "Ask for help", or "Full this month" when the number is reached, and nothing when it is off.
+3. The form takes a kind, the kind's two questions (the first required, 10 to 500 characters), an optional https link and "writing is enough" or "I would like to talk". A refused form keeps what was typed. It works at 375 px.
+4. The database refuses: an unverified sender, a sender whose profile is set to Only me, a graduate who is off, private or suspended, a fourth open request, a second open one to the same graduate, a third in a month to the same graduate, and one beyond the graduate's number.
+5. Only the two people read a request. An admin does not. Either can report the other, even one who has since hidden their profile.
+6. The graduate answers once: in writing (10 to 2,000 characters), a time (only while open to sessions), another graduate who takes written requests, or not now. "Not now" shows the student one fixed sentence and a link to others.
+7. Nothing leaves a final status, and neither the question nor the answer can be edited.
+8. An unanswered request ends after 7 days. Suspension closes the open ones of that member. Deleting an account removes its requests.
+9. Both sides see their requests on Mentoring, with loading, error and empty states. A student can withdraw an open one.
+10. Both sides are told in the app and by email. No notice names a person or repeats what they wrote.
+11. A student says once whether it was useful, after an answer, an offered time or a suggestion.
+12. Home shows first what waits for the member's answer, and says what to do when nothing does.
+13. The mentoring tables and test file 005 are unchanged, and 005 passes.
+
+## Task list
+- [x] B3 database: two migrations, test file 024
+- [x] B4 `/members/[id]/ask`: the button, the form, its rules in `lib/help`
+- [x] B5 Mentoring: the switch, both lists, `/sessions/help/[id]` to read and answer
+- [x] B6 "was it useful?", email texts deployed at release
+- [x] B7 Home: what waits for you, first
+- [ ] B8 browser script, review, QA, records; release only with the owner's yes
+
