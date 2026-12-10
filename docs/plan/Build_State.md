@@ -1,8 +1,10 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-05 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
+Updated: 2026-12-10 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
+
+On 10 December an audit of the whole repository found one real fault and four small ones; all are fixed on `sprint-help` (task C3e, D-079). The fault: a member could upload as many ID documents or CVs as they liked through the Storage API and fill the free quota. Each member is now capped (15 and 40 files), the purge clears a backlog in one run, and old notices are deleted nightly. **Already applied to the hosted database** (migration, then the redeployed `purge-files`), ahead of the release, so at the release only the two migrations listed above are still to apply; this third one is already there. Seen: the cap in a rolled-back test, 494 unit tests, 17 of 17 browser scripts on throwaway databases. Not seen: a real upload refused at the limit, and the first scheduled purge with the new loop (20:30 UTC on 10 December). Evidence: `docs/evidence/2026-12-10_audit_fixes.txt`.
 
 Written help and a "Waiting for you" list at the top of Home are built on the branch `sprint-help` (B3 to B7) and **not released**. A student sends one question to a graduate who switched it on; the graduate answers in writing, offers a time, suggests someone or says not now (D-077, D-078). CI and all 16 browser scripts pass on commit `6dc59db`; a second review round passed on the code before two small later fixes. **Waits for the owner:** the release (two migrations, the email function, QA against the hosted database, merge). Evidence: `docs/evidence/2026-12-05_written_help_checks.txt`.
 

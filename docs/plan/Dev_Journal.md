@@ -495,3 +495,7 @@ Asked to review and fix the whole frontend in one pass. The public pages were al
 ## 2026-12-06 — The admin overview and record
 
 The Master File's "audit trail" had no screen. Reading the triggers first changed the design: a verified student whose graduate claim is refused leaves no row in the status log, so the log alone would have hidden refusals. The new database test passed at once, because the rules already existed; it only counts because eighteen planted faults each stopped it. The browser script is written and has never run.
+
+## 2026-12-10 — An audit of the whole repository
+
+Asked for a read-only audit like a developer who inherited the code. The database was in better shape than expected: nothing let a member reach what was not theirs. The one real fault was in the buckets: the rules limited how big a file was and not how many a member could add, and the nightly clean-up takes 100 a day. A throwaway rolled-back block on the hosted database was enough to see the cap work. The other finding was an accident of the folder: a leftover worktree made `npm test` fail 13 files on this machine, which CI never sees, so "run the checks" had quietly stopped meaning anything locally. The migration and the function went to the hosted database before the branch is released; all 17 browser scripts passed on throwaway copies. Two findings were left: a notice can be sent twice if the sender stops at the wrong moment, and an unused column. Evidence: `docs/evidence/2026-12-10_audit_fixes.txt`.

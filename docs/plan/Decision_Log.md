@@ -901,3 +901,13 @@ Alternatives considered: Showing a hidden sender's name to the graduate (would n
 Trade-offs accepted: A student who hides their profile after asking appears to the graduate as "a verified member". The report holds the profile of the reported person and what the reporter writes, not the request itself.
 Source: The independent review of 5 December.
 Status: Accepted; not yet seen by the owner
+
+Decision #: D-079
+Date: 2026-12-10
+Module: Files and notices, database
+Decision: A member may hold at most 15 files in the ID-document bucket and 40 in the CV bucket; the insert rules ask `private.may_upload`. The purge function repeats while its batches are full (at most 10 rounds). Notices older than 90 days are deleted every night. Applied to the hosted database and the function redeployed on 10 December, ahead of the release of `sprint-help`.
+Rationale: An audit found that the buckets limited the size of a file and not how many a member could add. The free quota is 1 GB and the purge removed 100 files a day, so one confirmed account could fill it and stop every real upload, including ID documents. Real use needs one document per claim and one CV per application.
+Alternatives considered: Counting inside the policy (it selects from the table it guards and loops); a limit in the app only (the Storage API is open to the member directly); a bigger purge batch alone (does not stop the filling).
+Trade-offs accepted: The limit counts files, not bytes, so 15 files of 5 MB is still 75 MB per account. A member with many old rejected claims within the 30 days of keeping could reach 15. The cap was seen in a rolled-back test, not through the Storage API, and has no pgTAP file. The two changes went to the hosted database before the branch merged.
+Source: The audit of 10 December and the owner's yes to apply it in chat.
+Status: Accepted by the owner for applying; not yet seen in a real upload
