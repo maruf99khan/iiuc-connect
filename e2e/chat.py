@@ -91,14 +91,16 @@ with sync_playwright() as p:
     faults = []
 
     def open_as(who):
-        page = browser.new_context(viewport={"width": 375, "height": 812}).new_page()
+        page = browser.new_context(viewport={"width": 375, "height": 812}, reduced_motion="reduce").new_page()
         page.on("pageerror", lambda e: faults.append(str(e)))
         page.on("console", lambda m: faults.append(m.text) if m.type == "error" and "ERR_INTERNET_DISCONNECTED" not in m.text else None)
         if who:
             page.goto(BASE + "/sign-in")
-            page.locator("input[name=email]").fill(who[0])
-            page.locator("input[name=password]").fill(who[1])
-            page.locator("form button[type=submit]").first.click()
+            page.wait_for_timeout(2000)
+            form = page.locator("main form:visible").first
+            form.locator('input[type="email"]').fill(who[0])
+            form.locator('input[name="password"]').fill(who[1])
+            form.locator('button[type="submit"]').click()
             page.wait_for_url(re.compile("/dashboard"), timeout=60000)
             page.wait_for_timeout(2000)
         return page
