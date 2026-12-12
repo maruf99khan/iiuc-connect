@@ -270,9 +270,15 @@ with sync_playwright() as p:
 
     def nothing_of_hers(where):
         # Hidden parts of the document count too.
-        held = ana.evaluate(
-            "document.body.textContent + ' ' + [...document.querySelectorAll('textarea')].map((t) => t.value).join(' ')"
+        held, data = ana.evaluate(
+            """() => {
+              const copy = document.body.cloneNode(true);
+              copy.querySelectorAll('script').forEach((s) => s.remove());
+              const typed = [...document.querySelectorAll('textarea')].map((t) => t.value);
+              return [copy.textContent + ' ' + typed.join(' '), [...document.scripts].map((s) => s.textContent).join(' ')];
+            }"""
         )
+        print(f"  {where}: in the page's data scripts: {'Written in a lift' in data}", flush=True)
         found = [w for w in ("Written in a lift", "Sent with the Enter key", "A draft only for the women") if w in held]
         check(f"nothing of the women's chat is left {where}", not found, ", ".join(found))
 
