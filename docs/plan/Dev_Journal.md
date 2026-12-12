@@ -503,3 +503,8 @@ The owner said yes to the release after the four changes to the design were name
 ## 2026-12-10 — An audit of the whole repository
 
 Asked for a read-only audit like a developer who inherited the code. The database was in better shape than expected: nothing let a member reach what was not theirs. The one real fault was in the buckets: the rules limited how big a file was and not how many a member could add, and the nightly clean-up takes 100 a day. A throwaway rolled-back block on the hosted database was enough to see the cap work. The other finding was an accident of the folder: a leftover worktree made `npm test` fail 13 files on this machine, which CI never sees, so "run the checks" had quietly stopped meaning anything locally. The migration and the function went to the hosted database before the branch is released; all 17 browser scripts passed on throwaway copies. Two findings were left: a notice can be sent twice if the sender stops at the wrong moment, and an unused column. Evidence: `docs/evidence/2026-12-10_audit_fixes.txt`.
+
+## 2026-12-13 — A speed checklist
+
+The owner asked for 33 common speed measures to be applied. Most were already there, from the platform or from earlier work, and several would have hurt: a shared cache next to row security, or a speed tracker on a site that promises none. Five small gaps were real. Two of them, the repeated database call on the written-question page and a missing index, need a migration and were left for a yes. Nothing was timed before and after.
+

@@ -75,6 +75,7 @@ async function HelpRequest({ params }: Pick<PageProps<"/sessions/help/[id]">, "p
     const eligible = (others.data ?? []).filter(
       (o) => o.profile.affiliation === "alumni" && isVerified(o.profile.verification_status) && o.profile.visibility !== "private",
     );
+    // shortcut: one database call for each graduate, up to 50; ask for all their states in one function when more than a few take written help.
     const states = await Promise.all(eligible.map((o) => supabase.rpc("help_state", { p_graduate: o.id })));
     const peopleError = others.error ?? states.find((s) => s.error)?.error;
     if (peopleError) console.error("help suggestions failed:", peopleError.code);

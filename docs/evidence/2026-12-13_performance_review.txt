@@ -1,0 +1,50 @@
+Performance review, 13 December 2026 (task C3f, D-080). Branch sprint-chat.
+
+ALREADY IN PLACE (read in the code, the build output or the live site's headers)
+  Skeletons            Suspense fallbacks on the signed-in pages
+  WebP images          public/brand is WebP; next/image serves it
+  Duplicate submits    pending buttons on the client forms
+  Pagination           directory paged; other lists capped
+  CDN, Brotli          Vercel; live site answered Content-Encoding: br
+  Static file caching  /_next/static: max-age=31536000, immutable (live)
+  Background work      pg_cron with Edge Functions; after() for search summaries
+  Server rendering     build output: pages static or partial prerender
+  Code splitting       per route, by Next.js
+  Third-party scripts  none
+  Fonts                next/font, self-hosted, one variable font
+  Lazy images          next/image default; priority only on header crests
+  Columns              no select("*") or bare select() on a read found
+  Indexes              present for the common filters; advisor: one missing (below)
+  Server near database Vercel sin1, Supabase Singapore
+  Pooling, load balancing  managed by Supabase and Vercel
+
+FIXED IN THIS CHANGE
+  getCurrentUser, getCurrentAdmin   once per request (React cache)
+  /members/[id]                     mentor, help state and related members together
+  /admin/verifications              signed links, student list, purge check together
+  /brand, /icons                    max-age=86400 (before: max-age=0, seen live)
+  Database queries                  time out after 15 s (server and browser)
+  Search-summary refresh            times out after 20 s
+
+NOT APPLIED
+  Redis, OpenTelemetry, real-user speed tracking, debounce, AI streaming,
+  virtualised lists, optimistic chat, AVIF. Reasons in D-080.
+
+OPEN, WAIT FOR THE OWNER (database changes)
+  /sessions/help/[id] calls help_state once per graduate, up to 50.
+  session_feedback_reviewer_id_fkey has no covering index (advisor, INFO).
+
+TESTS ON A SLOW PHONE AND NETWORK: task D3, not run here.
+
+CHECKS
+  npm run lint        0 errors, 1 warning in thesis/ (not part of this change)
+  npm run typecheck   passed
+  npm test            500 passed, 38 files
+  npm run build       passed
+  Local production server: /brand, /icons and /_next/image answered max-age=86400
+
+NOT CHECKED
+  No page was timed before and after.
+  The new cache header on Vercel (seen on a local server only).
+  A query actually timing out.
+  Browser scripts: see the run named in Tasks.md.

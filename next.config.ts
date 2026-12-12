@@ -15,7 +15,14 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    // Files under public/ are otherwise asked for again on every visit, and the image
+    // optimiser passes the same header on. Replacing one means up to a day of the old one.
+    const aDay = [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/brand/:path*", headers: aDay },
+      { source: "/icons/:path*", headers: aDay },
+    ];
   },
   turbopack: {
     rules: {

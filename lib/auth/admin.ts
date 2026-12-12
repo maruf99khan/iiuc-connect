@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { getCurrentUser, type CurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -8,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
  * what to show; it is not what protects the data. Row Level Security refuses
  * a non-admin's reads and writes on its own.
  */
-export async function getCurrentAdmin(): Promise<CurrentUser | null> {
+export const getCurrentAdmin = cache(async (): Promise<CurrentUser | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
 
@@ -20,4 +22,4 @@ export async function getCurrentAdmin(): Promise<CurrentUser | null> {
     .maybeSingle();
 
   return data?.role === "admin" ? user : null;
-}
+});
