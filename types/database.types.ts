@@ -1486,6 +1486,7 @@ export type Database = {
           reason: string
         }[]
       }
+      help_open: { Args: { p_graduates: string[] }; Returns: string[] }
       help_state: { Args: { p_graduate: string }; Returns: string }
       import_student_directory: { Args: { p_rows: Json }; Returns: Json }
       join_event: {

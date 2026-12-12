@@ -30,9 +30,14 @@ NOT APPLIED
   Redis, OpenTelemetry, real-user speed tracking, debounce, AI streaming,
   virtualised lists, optimistic chat, AVIF. Reasons in D-080.
 
-OPEN, WAIT FOR THE OWNER (database changes)
-  /sessions/help/[id] calls help_state once per graduate, up to 50.
-  session_feedback_reviewer_id_fkey has no covering index (advisor, INFO).
+DATABASE CHANGES (owner: "Yes, apply it"), migration 20261213110000_help_open
+  /sessions/help/[id]               help_open(uuid[]) once, instead of help_state up to 50 times
+  session_feedback(reviewer_id)     index added
+  027_help_open on the hosted database, rolled back: before the migration the function and
+  index checks failed (2 of 2 not ok); after it, 6 of 6 ok.
+  Advisors after: the unindexed foreign key is gone; nothing new for security (help_open
+  runs with the caller's rights). The new index shows as unused, as expected.
+  024_written_help not re-run on the hosted database; help_state is unchanged.
 
 TESTS ON A SLOW PHONE AND NETWORK: task D3, not run here.
 
@@ -47,4 +52,5 @@ NOT CHECKED
   No page was timed before and after.
   The new cache header on Vercel (seen on a local server only).
   A query actually timing out.
+  help_open in the app with real graduates (e2e/written_help.py, run on GitHub).
   Browser scripts: see the run named in Tasks.md.
