@@ -251,6 +251,38 @@ with sync_playwright() as p:
     ana.get_by_label("Your message").press("Enter")
     check("Enter sends at a computer", see(ana, "Sent with the Enter key") and ana.get_by_label("Your message").input_value() == "")
 
+    # A shared computer: a woman signs out and a man signs in, in the same tab and without a reload.
+    ana.get_by_label("Your message").fill("A draft only for the women")
+    ana.evaluate("window.sameDocument = true")
+    ana.locator("button:visible", has_text=re.compile("Sign out")).or_(ana.get_by_role("button", name="Sign out")).first.click()
+    ana.wait_for_url(BASE + "/", timeout=30000)
+    ana.locator("a[href^='/sign-in']:visible").first.click()
+    ana.wait_for_url(re.compile("/sign-in"), timeout=30000)
+    ana.wait_for_timeout(2000)
+    form = ana.locator("main form:visible").first
+    form.locator('input[type="email"]').fill(MAN[0])
+    form.locator('input[name="password"]').fill(MAN[1])
+    form.locator('button[type="submit"]').click()
+    ana.wait_for_url(re.compile("/dashboard"), timeout=60000)
+    ana.locator("main:visible a[href^='/chat']").first.click()
+    ana.wait_for_url(re.compile("/chat"), timeout=30000)
+    check("the man gets his own chat", see(ana, "Anyone for football?"))
+
+    def nothing_of_hers(where):
+        # Hidden parts of the document count too.
+        held = ana.evaluate(
+            "document.body.textContent + ' ' + [...document.querySelectorAll('textarea')].map((t) => t.value).join(' ')"
+        )
+        found = [w for w in ("Written in a lift", "Sent with the Enter key", "A draft only for the women") if w in held]
+        check(f"nothing of the women's chat is left {where}", not found, ", ".join(found))
+
+    nothing_of_hers("on the man's page")
+    print("same document after signing in again:", ana.evaluate("!!window.sameDocument"), flush=True)
+    for step in range(1, 7):
+        ana.go_back()
+        ana.wait_for_timeout(1500)
+        nothing_of_hers(f"after pressing Back {step} time(s)")
+
     check("no errors in the browser console", not faults, " | ".join(faults)[:600])
     browser.close()
 
