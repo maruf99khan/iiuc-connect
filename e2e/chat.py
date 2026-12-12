@@ -264,7 +264,7 @@ with sync_playwright() as p:
     form.locator('input[name="password"]').fill(MAN[1])
     form.locator('button[type="submit"]').click()
     ana.wait_for_url(re.compile("/dashboard"), timeout=60000)
-    ana.locator("main:visible a[href^='/chat']").first.click()
+    ana.locator("main a[href^='/chat']:visible").first.click()
     ana.wait_for_url(re.compile("/chat"), timeout=30000)
     check("the man gets his own chat", see(ana, "Anyone for football?"))
 
