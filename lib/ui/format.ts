@@ -40,3 +40,6 @@ const clock = new Intl.DateTimeFormat("en-GB", {
 
 /** "4 December 2026 at 2:05 pm", in Bangladesh time. */
 export const formatMoment = (iso: string) => `${formatDay(iso)} at ${clock.format(new Date(iso))}`;
+
+/** "2:05 pm", in Bangladesh time. */
+export const formatClock = (iso: string) => clock.format(new Date(iso));

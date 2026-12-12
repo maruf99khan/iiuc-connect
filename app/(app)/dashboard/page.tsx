@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { CountUp, Headline, Reveal } from "@/components/motion/primitives";
+import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { chatHref } from "@/lib/chat/chat";
 import { audienceFilter } from "@/lib/events/audience";
 import { dhakaToday, notPastClosing } from "@/lib/jobs/closing";
 import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
@@ -154,7 +156,7 @@ async function AccountStatus() {
 
   // A verified member's home: who can be asked for time, and what is new. Every query runs as
   // the member, so Row Level Security decides what comes back.
-  const [people, jobs, mentors, slots, mine, upcoming, recent, groups, places] = await Promise.all([
+  const [people, jobs, mentors, slots, mine, upcoming, recent, groups, places, unread] = await Promise.all([
     supabase.rpc("search_members", { p_query: "", p_limit: 4, p_offset: 0 }),
     supabase
       .from("jobs")
@@ -200,7 +202,9 @@ async function AccountStatus() {
       .limit(3),
     supabase.rpc("my_groups").maybeSingle(),
     supabase.from("event_attendees").select("event_id, state").eq("user_id", user.id),
+    supabase.rpc("chat_unread").maybeSingle(),
   ]);
+  if (unread.error) console.error("home chat failed:", unread.error.code);
   const events = await supabase
     .from("events")
     .select(EVENT_COLUMNS)
@@ -295,6 +299,27 @@ async function AccountStatus() {
       <Suspense fallback={<WaitingSkeleton />}>
         <WaitingForYou userId={user.id} graduate={graduate} />
       </Suspense>
+
+      {groups.data?.section_letter ? (
+        <Card as="section" interactive className="flex items-center gap-4">
+          <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on-brand">
+            <Icon name="chat" className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-extrabold">
+              <Link
+                // Straight to the batch when only that has something new.
+                href={chatHref(unread.data?.batch_new && !unread.data.section_new ? "batch" : "section")}
+                className="text-foreground no-underline after:absolute after:inset-0"
+              >
+                Chat
+              </Link>
+            </h2>
+            <p className="text-sm text-muted">Your section and your batch, men and women apart</p>
+          </div>
+          {unread.data?.section_new || unread.data?.batch_new ? <Badge tone="brand">New messages</Badge> : null}
+        </Card>
+      ) : null}
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (

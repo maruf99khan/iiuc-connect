@@ -14,7 +14,7 @@ import { formatDay } from "@/lib/ui/format";
 
 import { NoteForm } from "../../note-form";
 
-import { closeReport } from "./actions";
+import { closeReport, removeMessage } from "./actions";
 
 export const metadata: Metadata = { title: "Reports" };
 
@@ -94,7 +94,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
                     {formatDay(r.created_at)}
                   </p>
                   {text ? (
-                    <details>
+                    <details open={r.kind === "message"}>
                       <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold underline underline-offset-4">
                         What it said when it was reported
                       </summary>
@@ -102,7 +102,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
                     </details>
                   ) : null}
                   <div className="flex flex-wrap gap-x-6 gap-y-2">
-                    {r.kind === "member" ? null : deleted(r) ? (
+                    {r.kind === "member" || r.kind === "message" ? null : deleted(r) ? (
                       <span className="text-muted">The job was deleted.</span>
                     ) : (
                       <Link href={`/${r.kind}s/${r.target_id}`}>Open the {r.kind}</Link>
@@ -113,14 +113,27 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
                     {r.reporter_id === admin.id ? (
                       <p className="text-muted">You sent this one, so another admin closes it.</p>
                     ) : (
-                      <NoteForm
-                        action={closeReport}
-                        id={r.id}
-                        label="What you did about it"
-                        hint="Only admins read this."
-                        button="Close this report"
-                        about={title}
-                      />
+                      <div className="flex flex-col gap-8">
+                        {r.kind === "message" ? (
+                          <NoteForm
+                            action={removeMessage}
+                            id={r.id}
+                            label="Why you are removing the message"
+                            hint="Only admins read this. The group sees “Removed by an admin”. It cannot be undone."
+                            button="Remove the message and close"
+                            about={title}
+                            danger
+                          />
+                        ) : null}
+                        <NoteForm
+                          action={closeReport}
+                          id={r.id}
+                          label={r.kind === "message" ? "Or leave it, and say why" : "What you did about it"}
+                          hint="Only admins read this."
+                          button="Close this report"
+                          about={title}
+                        />
+                      </div>
                     )}
                   </div>
                 </Card>

@@ -6,15 +6,17 @@ import { z } from "zod";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
+import { chatHref } from "@/lib/chat/chat";
 import type { ReportKind } from "@/lib/moderation/report";
 import { createClient } from "@/lib/supabase/server";
+import { Constants } from "@/types/database.types";
 import { isVerified } from "@/lib/verification/status";
 
 import { ReportForm } from "../../report-form";
 
 export const metadata: Metadata = { title: "Report" };
 
-const paramsSchema = z.object({ kind: z.enum(["member", "job", "event"]), id: z.uuid() });
+const paramsSchema = z.object({ kind: z.enum(Constants.public.Enums.report_kind), id: z.uuid() });
 
 export default function ReportPage({ params }: PageProps<"/report/[kind]/[id]">) {
   return (
@@ -50,23 +52,51 @@ async function Report({ params }: Pick<PageProps<"/report/[kind]/[id]">, "params
     ? { href: "/dashboard", text: "Back to Home" }
     : kind === "member"
       ? { href: `/members/${id}`, text: "Back to the member" }
-      : { href: `/${kind}s/${id}`, text: `Back to the ${kind}` };
+      : kind === "message"
+        ? { href: chatHref(thing.batchChat ? "batch" : "section"), text: "Back to the chat" }
+        : { href: `/${kind}s/${id}`, text: `Back to the ${kind}` };
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <PageHeader
         motif="underline"
         title={`Report this ${kind}`}
-        description="Only admins read it. The person is not told that you reported them."
+        description={
+          kind === "message"
+            ? "An admin reads this message and who wrote it, not the rest of the chat. The admin may be a man or a woman. The person is not told that you reported them."
+            : "Only admins read it. The person is not told that you reported them."
+        }
       />
       {thing.name ? <p className="text-lg font-bold break-words">{thing.name}</p> : null}
+      {thing.text ? (
+        <p className="rounded-xl bg-surface p-4 break-words whitespace-pre-wrap">{thing.text}</p>
+      ) : null}
       <ReportForm kind={kind} targetId={id} back={back} />
     </div>
   );
 }
 
 /** What it is called and whose it is, if this member can see it. */
-async function find(supabase: Awaited<ReturnType<typeof createClient>>, kind: ReportKind, id: string) {
+async function find(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  kind: ReportKind,
+  id: string,
+): Promise<{ name?: string; owner?: string | null; text?: string; batchChat?: boolean; error: { code: string } | null }> {
+  if (kind === "message") {
+    const { data, error } = await supabase
+      .from("chat_messages")
+      .select("body, sender_id, section_letter, sender:profiles!chat_messages_sender_id_fkey(full_name)")
+      .eq("id", id)
+      .is("removed_at", null)
+      .maybeSingle();
+    return {
+      name: data ? data.sender?.full_name || "A member" : undefined,
+      owner: data?.sender_id,
+      text: data?.body,
+      batchChat: data?.section_letter === null,
+      error,
+    };
+  }
   if (kind === "member") {
     const { data, error } = await supabase.from("profiles").select("id, full_name").eq("id", id).maybeSingle();
     return { name: data ? data.full_name || "Name not given" : undefined, owner: data?.id, error };

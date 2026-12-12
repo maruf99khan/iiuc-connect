@@ -21,6 +21,11 @@ if [ "$step" = seed ]; then
   sql -v password="$FORMS_PASSWORD" -f e2e/ci_seed_all.sql
   case $script in
     groups | verify) block "-- BEFORE e2e/groups.py" ;;
+    chat)
+      block "-- BEFORE e2e/chat.py"
+      # More than one page of older messages for the women of the batch.
+      sql -c "insert into public.chat_messages (sender_id, department, batch, section_gender, body, created_at) select 'e2ef4000-0000-4000-8000-000000000003', 'CSE', '999', 'F', 'Older message ' || n, now() - interval '3 days' + n * interval '1 minute' from generate_series(1, 60) n"
+      ;;
     events) block "-- BEFORE e2e/events.py" ;;
     loop) block "-- BEFORE e2e/loop.py" ;;
     ui_audit)

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Database } from "@/types/database.types";
+import { Constants, type Database } from "@/types/database.types";
 
 export type ReportKind = Database["public"]["Enums"]["report_kind"];
 export type ReportReason = Database["public"]["Enums"]["report_reason"];
@@ -17,7 +17,7 @@ const REASON_KEYS = Object.keys(REASONS) as [ReportReason, ...ReportReason[]];
 /** The same limits as send_report in the database. */
 export const reportSchema = z
   .object({
-    kind: z.enum(["member", "job", "event"]),
+    kind: z.enum(Constants.public.Enums.report_kind),
     targetId: z.uuid(),
     reason: z.enum(REASON_KEYS, { error: "Choose a reason." }),
     note: z

@@ -18,6 +18,7 @@ describe("reportSchema", () => {
 
   it("refuses no reason, an unknown thing and more than 1,000 characters", () => {
     expect(reportSchema.safeParse({ ...good, reason: null }).error?.issues[0]?.path).toEqual(["reason"]);
+    expect(reportSchema.safeParse({ ...good, kind: "message" }).success).toBe(true);
     expect(reportSchema.safeParse({ ...good, kind: "group" }).success).toBe(false);
     expect(reportSchema.safeParse({ ...good, note: "x".repeat(1001) }).success).toBe(false);
     expect(reportSchema.safeParse({ ...good, note: "x".repeat(1000) }).success).toBe(true);

@@ -28,6 +28,7 @@ const explore: { href: string; label: string; icon: IconName; text: string; matc
   { href: "/sessions", label: "Mentoring", icon: "clock", text: "Book or offer short sessions", match: ["/sessions"] },
   { href: "/events", label: "Events", icon: "calendar", text: "Workshops and meetings for your batch", match: ["/events"] },
   { href: "/jobs", label: "Jobs", icon: "briefcase", text: "Jobs posted by graduates", match: ["/jobs"] },
+  { href: "/chat", label: "Chat", icon: "chat", text: "Your section and batch, men and women apart", match: ["/chat"] },
   { href: "/notifications", label: "Notifications", icon: "bell", text: "What happened to your requests", match: ["/notifications"] },
   { href: "/profile", label: "Profile", icon: "user", text: "Your details, groups and privacy", match: ["/profile"] },
   { href: "/verify", label: "Verification", icon: "check", text: "Send proof of your IIUC affiliation", match: ["/verify"] },
