@@ -53,4 +53,5 @@ NOT CHECKED
   The new cache header on Vercel (seen on a local server only).
   A query actually timing out.
   help_open in the app with real graduates (e2e/written_help.py, run on GitHub).
-  Browser scripts: see the run named in Tasks.md.
+  Browser scripts: all 18 passed in run 49030454038 (9d11d69) and again in run 49031563588
+  (3c6c0e3, with the migration); CI 49031559141 passed at 3c6c0e3.
