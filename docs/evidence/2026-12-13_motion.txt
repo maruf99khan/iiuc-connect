@@ -1,6 +1,6 @@
 One motion language (task C3f, D-081), branch motion-refine. 13 December.
 
-Local: npm run lint, npm run typecheck, npm test (37 files, 494 tests): passed at cd32edc+. npm run build
+Local: npm run lint, npm run typecheck, npm test (37 files, 494 tests): passed at 811bfd6, the last code commit. npm run build
 passed at the first commit; CI builds every run.
 
 GitHub browser run 49032268441 (check/motion-all, throwaway database): all 19 jobs passed
@@ -15,3 +15,5 @@ Not tested: a real phone or a slowed processor (frame rate); Safari and Firefox;
 slow network; how the motion feels, since nobody has watched the videos; the admin tiles' count;
 the member and event cards growing (only the job card is checked); group chat; no database change,
 so no database checks; the impeccable motion reviewer was not run.
+
+The first commit (4f92b5e) says D-080 in its message; the decision is D-081, since sprint-chat already uses D-080.

@@ -88,7 +88,14 @@ SQL
     cat mentorship.log
     exit "$code"
     ;;
-  motion) FORMS_PASSWORD="$FORMS_PASSWORD" python e2e/motion.py ;;
+  motion)
+    python e2e/motion.py
+    # Filmstrips of the two videos, so the moves can be looked at frame by frame.
+    command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+    for size in phone desktop; do
+      ffmpeg -v error -i e2e/shots/motion/$size/*.webm -vf "fps=10,scale=200:-1,tile=8x5" "e2e/shots/motion/film-$size-%02d.png"
+    done
+    ;;
   ui_audit) python e2e/ui_audit.py --admin ;;
   uat)
     python e2e/uat.py
