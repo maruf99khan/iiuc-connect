@@ -11,6 +11,7 @@
   /* D-081: one motion language. A press lands fast and lets go with a small spring; a thing that
      changes place takes --dur-layout; a thing that leaves takes --dur-exit. */
   --dur-press: 100ms;
+  --dur-state: 300ms;
   --dur-release: 450ms;
   --dur-exit: 200ms;
   --dur-layout: 350ms;
@@ -66,7 +67,7 @@
     "Noto Sans", "Noto Sans Bengali", "Nirmala UI", "Helvetica Neue", Arial,
     sans-serif;
   /* Every `transition` class glides on the same curve and takes long enough to be seen (D-049). */
-  --default-transition-duration: 300ms;
+  --default-transition-duration: var(--dur-state);
   --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -124,11 +125,11 @@ html {
   button,
   summary {
     transition:
-      color 300ms var(--ease-out),
-      background-color 300ms var(--ease-out),
-      border-color 300ms var(--ease-out),
-      opacity 300ms var(--ease-out),
-      text-decoration-thickness 300ms var(--ease-out);
+      color var(--dur-state) var(--ease-out),
+      background-color var(--dur-state) var(--ease-out),
+      border-color var(--dur-state) var(--ease-out),
+      opacity var(--dur-state) var(--ease-out),
+      text-decoration-thickness var(--dur-state) var(--ease-out);
   }
 
   /* Inside the app the sticky header and, on phones, the tab bar cover the edges: what the keyboard
@@ -1049,9 +1050,9 @@ html {
   /* Filter and topic pills answer the pointer. */
   .pill {
     transition:
-      translate 300ms var(--ease-out),
-      background-color 300ms var(--ease-out),
-      border-color 300ms var(--ease-out);
+      translate var(--dur-state) var(--ease-out),
+      background-color var(--dur-state) var(--ease-out),
+      border-color var(--dur-state) var(--ease-out);
   }
   .pill:hover {
     translate: 0 -2px;
@@ -1060,7 +1061,7 @@ html {
 
   /* A row that leans toward where it leads. */
   .row-link > * {
-    transition: translate 350ms var(--ease-out), color 300ms var(--ease-out);
+    transition: translate 350ms var(--ease-out), color var(--dur-state) var(--ease-out);
   }
   .row-link:hover > :first-child {
     translate: 0.5rem 0;
@@ -1320,12 +1321,12 @@ html {
 .pill,
 .press {
   transition:
-    color 300ms var(--ease-out),
-    background-color 300ms var(--ease-out),
-    border-color 300ms var(--ease-out),
-    box-shadow 300ms var(--ease-out),
-    opacity 300ms var(--ease-out),
-    transform 300ms var(--ease-out),
+    color var(--dur-state) var(--ease-out),
+    background-color var(--dur-state) var(--ease-out),
+    border-color var(--dur-state) var(--ease-out),
+    box-shadow var(--dur-state) var(--ease-out),
+    opacity var(--dur-state) var(--ease-out),
+    transform var(--dur-state) var(--ease-out),
     translate var(--dur-layout) var(--ease-out),
     scale var(--press-time, var(--dur-release)) var(--press-ease, var(--spring));
 }

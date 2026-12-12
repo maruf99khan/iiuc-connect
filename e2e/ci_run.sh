@@ -21,7 +21,7 @@ if [ "$step" = seed ]; then
   sql -v password="$FORMS_PASSWORD" -f e2e/ci_seed_all.sql
   case $script in
     groups | verify) block "-- BEFORE e2e/groups.py" ;;
-    motion)
+    motion | zoom)
       for f in demo_data demo_data_more demo_directory demo_events; do sql -f "supabase/demo/$f.sql"; done
       sql <<'SQL'
 insert into public.notifications (user_id, kind, link)

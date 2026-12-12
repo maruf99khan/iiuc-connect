@@ -225,7 +225,49 @@ def run(browser, size, width, height, touch):
         check(f"{size}: 2 with large text the line is still over its tab", max(off) < 3, off)
         shot("large-text")
 
-    extra = [("large text", large_text)] if touch else []
+    def keyboard():
+        go("/events", "Events")
+        before = slider_x("nav.pills")
+        page.locator("nav.pills").get_by_role("link").nth(2).focus()
+        page.keyboard.press("Enter")
+        page.wait_for_url(re.compile(r"show="))
+        settle(1200)
+        check(f"{size}: 2 Enter moves the highlight", slider_x("nav.pills") != before, f"{before} to {slider_x('nav.pills')}")
+        page.keyboard.press("Shift+Tab")
+        bell = page.locator('header a[href="/notifications"]')
+        bell.focus()
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        settle(600)
+        check(f"{size}: 8 the label appears for the keyboard", bell.locator(".tip").evaluate("e => getComputedStyle(e).opacity") == "1")
+
+    def joining():
+        go("/events", "Events")
+        join = page.get_by_role("button", name="Going", exact=True)
+        links = page.locator('main li h3 a[href^="/events/"]')
+        for n in range(links.count()):
+            links.nth(n).click()
+            page.locator("a.back-link").wait_for(timeout=30000)
+            settle()
+            if join.count():
+                break
+            go("/events", "Events")
+        number = page.locator("#going-heading ~ p [aria-hidden]")
+        before = int(number.inner_text())
+        page.evaluate("window.__count = document.querySelector('#going-heading ~ p [aria-hidden]')")
+        join.click()
+        page.get_by_role("button", name="I cannot go").wait_for(timeout=30000)
+        settle(1500)
+        same = page.evaluate("window.__count === document.querySelector('#going-heading ~ p [aria-hidden]')")
+        check(f"{size}: 3 the seats count goes from the old number", same and int(number.inner_text()) == before + 1,
+              f"{before} to {number.inner_text()}, same element {same}")
+        check(f"{size}: 9 an answer to a form has no direction", page.evaluate("document.documentElement.dataset.nav") is None)
+        # Leave again, so the other size finds the same event.
+        page.get_by_role("button", name="I cannot go").click()
+        settle(2000)
+
+    extra = [("large text", large_text)] if touch else [("keyboard", keyboard)]
+    extra.append(("joining", joining))
     for name, fn in [("landing", landing), ("sign in", sign_in), ("home", home), ("tabs", tabs), ("pills", pills),
                      ("grow", grow), ("paging", paging), ("removal", removal), ("header", header),
                      ("time window", window_removed), *extra]:

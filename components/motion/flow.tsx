@@ -40,9 +40,12 @@ export function NavDirection() {
       pressed = null;
       delete root.dataset.nav;
     };
+    // A form's answer (deleted, saved) is not "forward" or "back", whatever was clicked before it.
+    document.addEventListener("submit", back, true);
     document.addEventListener("click", click, true);
     window.addEventListener("popstate", back);
     return () => {
+      document.removeEventListener("submit", back, true);
       document.removeEventListener("click", click, true);
       window.removeEventListener("popstate", back);
     };
