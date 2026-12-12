@@ -22,3 +22,12 @@ list and placed again. No messages were added. Not released: main is unchanged.
 
 Not tested: the section-correction path in a browser, two people sending at the same moment, speed with
 many messages, a real phone.
+
+Added later the same night: the shared computer
+- Signing out now loads a new document, and a signed-in page loads again when another member is signed in,
+  so nothing of the last member's chat stays in the tab. e2e/chat.py checks both, with Back pressed six times.
+- A second review failed the first version (sign-in after an expired session and account deletion kept the
+  old pages); the one-member-per-tab guard is the fix. It was not reviewed again.
+- All browser scripts passed on 49c5cd8 (run 49030058347; ui_audit on a second try, its database did not
+  start the first time). Commits added to the branch after that are another task (C3f).
+Still not tested: Back after sign-out in a real Chrome, Safari or Firefox; account deletion with the guard.
