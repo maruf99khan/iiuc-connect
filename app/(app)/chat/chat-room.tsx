@@ -147,25 +147,27 @@ export function ChatRoom({
       {messages.length === 0 ? (
         <EmptyState icon="chat" title="No messages yet" description={canWrite ? "Write the first one." : undefined} />
       ) : (
-        <>
-          {/* Outside the log, so what it adds is not read out as new. */}
+        <div
+          ref={list}
+          role="group"
+          aria-label="Messages"
+          tabIndex={0}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            markSeen(newest);
+          }}
+          className="max-h-[38dvh] min-h-48 sm:max-h-[56dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-3 sm:p-5"
+        >
           {earlier ? (
-            <button type="button" onClick={showEarlier} disabled={loadingEarlier} className="button button-quiet self-center text-sm">
-              {loadingEarlier ? "Loading…" : "Show earlier"}
-            </button>
+            <div className="mb-4 flex justify-center">
+              <button type="button" onClick={showEarlier} disabled={loadingEarlier} className="button button-quiet text-sm">
+                {loadingEarlier ? "Loading…" : "Show earlier"}
+              </button>
+            </div>
           ) : null}
-          <div
-            ref={list}
-            role="log"
-            aria-label="Messages"
-            tabIndex={0}
-            onScroll={(e) => {
-              const el = e.currentTarget;
-              atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-              markSeen(newest);
-            }}
-            className="max-h-[38dvh] min-h-48 sm:max-h-[56dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-3 sm:p-5"
-          >
+          {/* Only the list is a log, so the button and what it says are not read out as messages. */}
+          <div role="log">
             <ul className="flex flex-col gap-3">
               {messages.map((m, i) => {
                 const day = formatDay(m.created_at);
@@ -180,7 +182,7 @@ export function ChatRoom({
               })}
             </ul>
           </div>
-        </>
+        </div>
       )}
       {canWrite ? (
         <Composer kind={kind} onSent={onSent} moved={moved} />
