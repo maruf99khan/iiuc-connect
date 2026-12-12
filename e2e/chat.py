@@ -41,7 +41,8 @@ def text(page):
 
 def see(page, words, timeout=20000):
     try:
-        page.locator("main:visible").get_by_text(words).first.wait_for(timeout=timeout)
+        # Not what is still in the box.
+        page.locator("main:visible").get_by_text(words).and_(page.locator(":not(textarea)")).first.wait_for(timeout=timeout)
         return True
     except Exception:  # noqa: BLE001
         return False
@@ -126,7 +127,7 @@ with sync_playwright() as p:
     audit(ana, "empty")
 
     send(ana, "Salam! The notes are at https://example.com/notes, check page 2.")
-    check("a sent message appears", see(ana, "The notes are at"))
+    check("a sent message appears", see(ana, "The notes are at"), " | ".join(faults)[:400])
     check("the box is empty again", ana.get_by_label("Your message").input_value() == "")
     link = ana.get_by_role("log").get_by_role("link", name="https://example.com/notes")
     check("an https link can be opened, without the comma", link.get_attribute("href") == "https://example.com/notes")

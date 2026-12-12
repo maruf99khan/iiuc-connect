@@ -9,6 +9,8 @@
  */
 const csp = [
   "default-src 'self' https: data: blob: 'unsafe-inline' 'unsafe-eval'",
+  // The chat page asks the database from the browser. Named because a local one is not https.
+  `connect-src 'self' https: data: blob: ${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}`.trim(),
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
