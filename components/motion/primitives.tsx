@@ -298,29 +298,39 @@ export function Live({ className, children }: { className?: string; children: Re
   );
 }
 
-/** A number that counts up once when it first appears. The real value is always in the text. */
-export function CountUp({ value, duration = 900 }: { value: number; duration?: number }) {
+/**
+ * A number that counts to its value: from zero when first seen (unless `fromZero` is off), and from
+ * the old number when it changes, also halfway through a count. The real value is always in the text.
+ */
+export function CountUp({ value, duration = 900, fromZero = true }: { value: number; duration?: number; fromZero?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const shown = useRef(fromZero ? 0 : value);
   const reduced = useReducedMotion();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduced) return;
+    if (!el) return;
+    const from = shown.current;
     let frame = 0;
-    const run = () => {
-      const start = performance.now();
-      const tick = (now: number) => {
-        const t = clamp((now - start) / duration);
-        el.textContent = String(Math.round(value * (1 - Math.pow(1 - t, 4))));
-        if (t < 1) frame = requestAnimationFrame(tick);
-      };
-      el.textContent = "0";
-      frame = requestAnimationFrame(tick);
+    const write = (n: number) => {
+      shown.current = n;
+      el.textContent = String(n);
     };
+    if (reduced || from === value) {
+      write(value);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        run();
+        const start = performance.now();
+        const tick = (now: number) => {
+          const t = clamp((now - start) / duration);
+          write(Math.round(from + (value - from) * (1 - Math.pow(1 - t, 4))));
+          if (t < 1) frame = requestAnimationFrame(tick);
+        };
+        write(from);
+        frame = requestAnimationFrame(tick);
       },
       { threshold: 0.6 },
     );
@@ -328,7 +338,6 @@ export function CountUp({ value, duration = 900 }: { value: number; duration?: n
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
-      el.textContent = String(value);
     };
   }, [value, duration, reduced]);
   return (
@@ -343,15 +352,29 @@ export function CountUp({ value, duration = 900 }: { value: number; duration?: n
 
 /**
  * One listener for the whole site: any element marked `data-glow` gets `--mx` and `--my`, the
- * pointer position inside it, which `.glow-card` turns into a soft spotlight. Mouse only.
+ * pointer position inside it, which `.glow-card` turns into a soft spotlight. Mouse only, as is the
+ * lean of the large buttons.
  */
 export function PointerGlow() {
   useEffect(() => {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let frame = 0;
     let last: PointerEvent | null = null;
+    // The large buttons also lean a few pixels toward the pointer (D-080, the `translate` transition).
+    let magnet: HTMLElement | null = null;
+    const lean = () => {
+      const next = (last?.target as Element | null)?.closest<HTMLElement>(".button-lg") ?? null;
+      if (magnet && magnet !== next) magnet.style.translate = "";
+      magnet = next;
+      if (!magnet || !last) return;
+      const box = magnet.getBoundingClientRect();
+      const x = (last.clientX - box.left) / box.width - 0.5;
+      const y = (last.clientY - box.top) / box.height - 0.5;
+      magnet.style.translate = `${(x * 8).toFixed(1)}px ${(y * 6).toFixed(1)}px`;
+    };
     const apply = () => {
       frame = 0;
+      lean();
       const card = (last?.target as Element | null)?.closest<HTMLElement>("[data-glow]");
       if (!card || !last) return;
       const box = card.getBoundingClientRect();

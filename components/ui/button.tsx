@@ -27,9 +27,10 @@ export function LinkButton({
   icon,
   className,
   children,
-}: Common & { href: string }) {
+  nav,
+}: Common & { href: string; /** Which side the next page comes from. */ nav?: "forward" | "back" }) {
   return (
-    <Link href={href} className={classes(variant, size, className)}>
+    <Link href={href} data-nav={nav} className={classes(variant, size, className)}>
       {children}
       {icon ? <Icon name={icon} /> : null}
     </Link>

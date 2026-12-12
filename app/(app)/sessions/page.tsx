@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { MovingList } from "@/components/motion/flow";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -546,7 +547,7 @@ async function Sessions({
                 You have no weekly windows. Add one so members can request you.
               </p>
             ) : (
-              <ul className="flex flex-col gap-3">
+              <MovingList className="flex flex-col gap-3">
                 {(rules.data ?? []).map((rule) => (
                   <li
                     key={rule.id}
@@ -564,7 +565,7 @@ async function Sessions({
                     </form>
                   </li>
                 ))}
-              </ul>
+              </MovingList>
             )}
             <h3 className="text-lg font-semibold">Add a window</h3>
             <RuleForm />

@@ -350,7 +350,7 @@ async function AccountStatus() {
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-2xl font-extrabold">Your profile</h2>
             <p className="text-sm font-semibold text-muted tabular-nums">
-              {filledCount} of {strength.length} added
+              <CountUp value={filledCount} fromZero={false} /> of {strength.length} added
             </p>
           </div>
           <div

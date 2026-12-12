@@ -11,7 +11,7 @@ import { IconLink, TabBar, TopNav } from "./nav-links";
 import { SkipLink } from "./skip-link";
 
 const iconLink =
-  "relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-300 hover:bg-white/10";
+  "press relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-300 hover:bg-white/10";
 
 /**
  * The frame of every signed-in page: sticky top bar, bottom tab bar on phones, one wide
@@ -43,13 +43,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               fallback={
                 <Link href="/notifications" className={`${iconLink} bell`}>
                   <Icon name="bell" className="size-6" />
-                  <span className="sr-only">Notifications</span>
+                  <span className="tip">Notifications</span>
                 </Link>
               }
             >
               <IconLink href="/notifications" className={`${iconLink} bell`}>
                 <Icon name="bell" className="size-6" />
-                <span className="sr-only">Notifications</span>
+                <span className="tip">Notifications</span>
                 <Suspense fallback={null}>
                   <UnreadCount />
                 </Suspense>
@@ -59,13 +59,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               fallback={
                 <Link href="/profile" className={`${iconLink} max-md:hidden`}>
                   <Icon name="user" className="size-6" />
-                  <span className="sr-only">Profile</span>
+                  <span className="tip">Profile</span>
                 </Link>
               }
             >
               <IconLink href="/profile" className={`${iconLink} max-md:hidden`}>
                 <Icon name="user" className="size-6" />
-                <span className="sr-only">Profile</span>
+                <span className="tip">Profile</span>
               </IconLink>
             </Suspense>
             <form action={signOut}>

@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Pills } from "@/components/motion/pills";
 import { PageHeader } from "@/components/ui/page-header";
 import { PAGE_SIZE, VIEWS, type View, parsePosition, parseView, recordHref } from "@/lib/admin/trail";
 import { getCurrentAdmin } from "@/lib/auth/admin";
@@ -59,7 +60,7 @@ async function AdminRecord({ searchParams }: Pick<PageProps<"/admin/audit">, "se
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <PageHeader motif="check" title="Admin record" description="What was decided, newest first. Nothing can be changed here." />
 
-      <nav aria-label="Parts of the record">
+      <Pills label="Parts of the record">
         <ul className="flex flex-wrap gap-2">
           {(Object.keys(VIEWS) as View[]).map((key) => (
             <li key={key}>
@@ -76,7 +77,7 @@ async function AdminRecord({ searchParams }: Pick<PageProps<"/admin/audit">, "se
             </li>
           ))}
         </ul>
-      </nav>
+      </Pills>
 
       <section aria-labelledby="view-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
@@ -90,16 +91,18 @@ async function AdminRecord({ searchParams }: Pick<PageProps<"/admin/audit">, "se
         ) : record.lines.length === 0 ? (
           <EmptyState icon="shield-check" title={before ? "There is nothing older." : ABOUT[view].empty} />
         ) : (
-          <RecordList lines={record.lines} level="h3" />
+          <div key={String(query.before ?? "")} className="page-turn">
+            <RecordList lines={record.lines} level="h3" />
+          </div>
         )}
         <div className="flex flex-wrap items-center gap-3">
           {record?.older ? (
-            <LinkButton href={recordHref(view, record.older)} variant="quiet" icon="arrow-right">
+            <LinkButton href={recordHref(view, record.older)} variant="quiet" icon="arrow-right" nav="forward">
               Older
             </LinkButton>
           ) : null}
           {before ? (
-            <Link href={recordHref(view)} className="inline-flex min-h-11 items-center">
+            <Link href={recordHref(view)} data-nav="back" className="inline-flex min-h-11 items-center">
               Back to the newest
             </Link>
           ) : null}

@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
+import { Grow } from "@/components/motion/flow";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { SidePanelLayout } from "@/components/ui/browse";
@@ -123,6 +124,7 @@ async function Job({
   const limitProblem = query.problem === "limit";
 
   const header = (
+    <Grow path={`/jobs/${job.id}`}>
     <Card className="flex flex-col gap-5 sm:flex-row sm:items-start">
       <Avatar id={job.company} name={job.company} size={96} />
       <div className="flex min-w-0 flex-col gap-3">
@@ -149,6 +151,7 @@ async function Job({
         </div>
       </div>
     </Card>
+    </Grow>
   );
 
   const about = (

@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
+import { Grow } from "@/components/motion/flow";
+import { CountUp } from "@/components/motion/primitives";
 import { Badge } from "@/components/ui/badge";
 import { SidePanelLayout } from "@/components/ui/browse";
 import { LinkButton } from "@/components/ui/button";
@@ -112,7 +114,13 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
         <h2 id="going-heading" className="text-lg font-bold">
           {organiser ? "Your event" : "Are you going?"}
         </h2>
-        <p className="font-semibold tabular-nums">{seatsLabel(event.going_count, event.seats)}</p>
+        <p className="font-semibold tabular-nums">
+          {/* The number counts from the old one when someone joins or leaves. */}
+          {event.seats === null && event.going_count === 0 ? null : <CountUp value={event.going_count} fromZero={false} />}
+          {event.seats === null && event.going_count === 0
+            ? seatsLabel(0, null)
+            : seatsLabel(event.going_count, event.seats).slice(String(event.going_count).length)}
+        </p>
         {event.status !== "approved" ? (
           <p className="text-muted">
             {event.status === "waiting" ? "It is not open yet." : "It is not open."}
@@ -196,14 +204,16 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
 
   return (
     <>
-      <PageHeader motif="orbit" title={event.title} />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone="ink">{EVENT_TYPE_LABEL[event.type]}</Badge>
-        <Badge>{audienceLabel(event)}</Badge>
-        {event.status === "approved" && !organiser ? null : (
-          <Badge tone={EVENT_STATUS[event.status].tone}>{EVENT_STATUS[event.status].text}</Badge>
-        )}
-      </div>
+      <Grow path={`/events/${event.id}`} className="flex flex-col gap-8">
+        <PageHeader motif="orbit" title={event.title} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="ink">{EVENT_TYPE_LABEL[event.type]}</Badge>
+          <Badge>{audienceLabel(event)}</Badge>
+          {event.status === "approved" && !organiser ? null : (
+            <Badge tone={EVENT_STATUS[event.status].tone}>{EVENT_STATUS[event.status].text}</Badge>
+          )}
+        </div>
+      </Grow>
 
       {created || noticeKey ? <Alert tone="success">{created ?? (noticeKey ? NOTICES[noticeKey] : null)}</Alert> : null}
       {query.problem !== undefined ? (

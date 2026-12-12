@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
+import { Grow } from "@/components/motion/flow";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge, Chip } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -202,6 +203,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
           </Alert>
         ) : null}
 
+        <Grow path={`/members/${member.id}`}>
         <header className="flex flex-col gap-3">
           <h1 className="text-4xl leading-[1.05] font-extrabold break-words text-ink sm:text-6xl">
             <span className="slide-title block">{name}</span>
@@ -229,6 +231,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
           ) : null}
           {member.industry ? <p className="text-sm text-muted">{member.industry}</p> : null}
         </header>
+        </Grow>
 
         {member.bio ? (
           <section aria-labelledby="about-heading" className="flex flex-col gap-3 border-t border-border pt-6">
