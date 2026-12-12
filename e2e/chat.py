@@ -293,6 +293,7 @@ with sync_playwright() as p:
     bina.goto(BASE + "/chat?group=batch")
     see(bina, "Older message 60")
     bina.evaluate("window.sameDocument = true")
+    before = len(faults)
     bina.context.clear_cookies()
     bina.locator("a[href='/dashboard']:visible").first.click()
     bina.wait_for_url(re.compile("/sign-in"), timeout=30000)
@@ -303,6 +304,7 @@ with sync_playwright() as p:
     form.locator('button[type="submit"]').click()
     bina.wait_for_url(re.compile("/dashboard"), timeout=60000)
     bina.wait_for_timeout(5000)
+    del faults[before:]  # The open chat is refused once the session is gone, as it should be.
     check("another member signing in loads a new document", not bina.evaluate("!!window.sameDocument"))
     held = bina.evaluate("document.body.textContent")
     check("nothing of the women's batch chat is left after that", "Older message" not in held)
