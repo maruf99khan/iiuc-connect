@@ -42,3 +42,20 @@ export async function purgeCvs(deps: PurgeDeps, limit: number) {
   if (due.length === 0) return { due: 0, removed: 0 };
   return { due: due.length, removed: await deps.remove(CV_BUCKET, due.map((d) => d.path)) };
 }
+
+/**
+ * Repeats a purge while it keeps filling its batch and getting somewhere, so a backlog bigger than
+ * one batch is cleared in one run instead of 100 files a day. Capped, so a file that cannot be
+ * removed cannot keep the job running.
+ */
+export async function drain<T extends { due: number; removed: number; marked?: number }>(
+  round: () => Promise<T>,
+  limit: number,
+  maxRounds = 10,
+): Promise<T> {
+  let last = await round();
+  for (let i = 1; i < maxRounds && last.due >= limit && (last.removed > 0 || (last.marked ?? 0) > 0); i++) {
+    last = await round();
+  }
+  return last;
+}

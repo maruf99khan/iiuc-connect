@@ -1,8 +1,10 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-05 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
+Updated: 2026-12-13 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
+
+On 10 December an audit of the whole repository found one real fault and four small ones; all are fixed and merged to `main` on 13 December (task C3e, D-079). The fault: a member could upload as many ID documents or CVs as they liked through the Storage API and fill the free quota. Each member is now capped (15 and 40 files), the purge clears a backlog in one run, and old notices are deleted nightly. **Already applied to the hosted database** (migration, then the redeployed `purge-files`), three days ahead of the merge. Seen: the cap in a rolled-back test, 494 unit tests, 17 of 17 browser scripts on throwaway databases. Not seen: a real upload refused at the limit, and the first scheduled purge with the new loop (20:30 UTC on 10 December). Evidence: `docs/evidence/2026-12-10_audit_fixes.txt`.
 
 Written help and a "Waiting for you" list at the top of Home are **released** (10 December, owner's yes; merge `601b17b`; D-077, D-078). A student sends one question to a graduate who switched it on; the graduate answers in writing, offers a time, suggests someone or says not now. Hosted database: three migrations applied before the merge (`help_kinds`, `written_help`, `help_expiry_default`), the `send-emails` function redeployed (v3), Vercel deploy and CI green. Written help starts **off** for every graduate; nobody has used it on the live site yet. QA in a running app (three temporary accounts, deleted afterwards) found two wordings, both fixed; offering a time, the three-open limit, expiry, suspension and email were not exercised in the app (the database tests cover the first four). Two browser runs each had one different accessibility failure that passed in the other run (`events` target size, `groups` page title), judged timing flakes, not proven. Evidence: `docs/evidence/2026-12-10_written_help_release.txt`.
 

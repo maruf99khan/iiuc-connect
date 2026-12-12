@@ -1,0 +1,34 @@
+Audit fixes, 10 December 2026
+==============================
+
+Source: a read-only audit of the whole repository on 10 December (ponytail-audit). Four findings were
+fixed, two left. Commit e5542d4 on sprint-help.
+
+1. Files per member (the one "must fix")
+   Fault: any signed-in member could call the Storage API and upload without limit into
+   verification-documents (5 MB, no verified status asked) and application-cvs (2 MB). The free quota is
+   1 GB and the nightly purge removes at most 100 files of each kind a day, so one account could fill it
+   and make real uploads fail.
+   Fix: migration 20261210100000_upload_cap_notification_cleanup.sql. private.may_upload(bucket, max)
+   counts the caller's files; the two insert rules ask it (15 ID documents, 40 CVs). A function, because a
+   rule that selects from storage.objects while guarding it loops on itself.
+   Seen: applied to the hosted database (zhogqnudiosaqihzvkiq). A rolled-back block on the hosted database:
+   14 files -> allowed, 15 files -> refused, other bucket unaffected. pg_policies shows both new checks.
+   Not seen: a real upload refused at the limit through the API; no pgTAP file covers the cap.
+2. purge-files now repeats while a batch is full and files are going (drain, at most 10 rounds), so a
+   backlog is cleared in one run. lib/evidence/purge.test.ts: two new tests. Function redeployed (version 2,
+   verify_jwt off as before). Not called since; the first run is the 20:30 UTC job on 10 December.
+3. Notifications older than 90 days are deleted nightly (cron delete-old-notifications, 21:40 UTC).
+4. submitClaim logs a failed cancel of the empty claim instead of ignoring it.
+5. vitest and eslint skip a leftover .claude worktree (npm test failed 13 files there; CI never saw it).
+
+Checks
+  npm test: 37 files, 494 tests pass. npm run typecheck passes. eslint on app, lib, components: clean.
+  Supabase security advisors after the change: nothing new (3 INFO and 22 WARN existed before, all
+  intended RPCs; leaked-password protection off, dashboard setting).
+  Browser: workflow run 48391288877 on check/all, 17 of 17 scripts succeeded, each on its own throwaway
+  database built from the commit's migrations. The branch was deleted afterwards.
+
+Left alone
+  - The email function can send a notice twice if it stops between sending and marking (at-least-once).
+  - profiles.avatar_path is unused; dropping it is a schema change during the feature freeze.

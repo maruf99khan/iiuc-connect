@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // A leftover worktree carries its own node_modules and generated files.
+    ".claude/**",
     "out/**",
     "build/**",
     "next-env.d.ts",

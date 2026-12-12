@@ -5,7 +5,7 @@
 // through the Storage API, which is why this exists. A failure leaves them due the next day.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-import { purgeCvs, purgeEvidence, readLimit, type PurgeDeps } from "./purge.ts";
+import { drain, purgeCvs, purgeEvidence, readLimit, type PurgeDeps } from "./purge.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -42,7 +42,10 @@ Deno.serve(async (req) => {
 
   const limit = readLimit(await req.json().catch(() => null));
   // One kind failing must not keep the other from being deleted.
-  const [evidence, cvs] = await Promise.allSettled([purgeEvidence(deps, limit), purgeCvs(deps, limit)]);
+  const [evidence, cvs] = await Promise.allSettled([
+    drain(() => purgeEvidence(deps, limit), limit),
+    drain(() => purgeCvs(deps, limit), limit),
+  ]);
   for (const r of [evidence, cvs]) if (r.status === "rejected") console.error("purge failed:", r.reason?.message);
   const show = (r: PromiseSettledResult<unknown>) => (r.status === "fulfilled" ? r.value : "failed");
   const result = { evidence: show(evidence), cvs: show(cvs) };
