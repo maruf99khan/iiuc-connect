@@ -7,7 +7,8 @@ Group chat lives on the unreleased `sprint-chat`, so chat screens are not covere
 
 - Tokens in `app/globals.css`: press (100 ms), state (300 ms, the D-049 pace), exit (200 ms), layout (350 ms), `--ease-out`, one spring curve.
 - Primitives: CSS classes plus `components/motion/`. No motion library (D-038). Page and list
-  transitions use React 19.3 `<ViewTransition>`; browsers without it change at once, as today.
+  moves are CSS and the Web Animations API (`components/motion/flow.tsx`), not React's
+  `<ViewTransition>`: member data arrives after the navigation, so it would not pair card and page.
 - Only transform and opacity move. Nothing new loops.
 
 ## The 13

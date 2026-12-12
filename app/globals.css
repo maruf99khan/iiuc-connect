@@ -505,6 +505,13 @@ html {
   .page-enter > * :is(ul, ol) > li:nth-child(5) { animation-delay: 250ms; }
   .page-enter > * :is(ul, ol) > li:nth-child(n + 6) { animation-delay: 280ms; }
 
+  /* Data that replaced a placeholder (NavDirection marks the page) is simply there. */
+  .page-enter[data-entered] > *,
+  .page-enter[data-entered] > * :is(ul, ol) > li,
+  .page-enter[data-entered] :is(.rise-words .w > span, .slide-title, .cascade > *, .motif *) {
+    animation: none;
+  }
+
   /* Scroll reveal. Script sets data-reveal="pending" only on things below the fold, so the default
      is visible. Each element names the direction it arrives from. */
   [data-reveal] {

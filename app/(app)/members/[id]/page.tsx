@@ -43,14 +43,16 @@ export default function MemberPage({ params, searchParams }: PageProps<"/members
 
 function MemberSkeleton() {
   return (
-    <div className="grid gap-10 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <Skeleton className="aspect-[10/11] max-w-56 rounded-tr-[2.75rem] lg:max-w-none" />
-      <div className="flex flex-col gap-4">
-        <Skeleton className="h-14 w-3/4" />
-        <Skeleton className="h-6 w-1/2" />
-        <Skeleton className="h-40" />
+    <Grow>
+      <div className="grid gap-10 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <Skeleton className="aspect-[10/11] max-w-56 rounded-tr-[2.75rem] lg:max-w-none" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-14 w-3/4" />
+          <Skeleton className="h-6 w-1/2" />
+          <Skeleton className="h-40" />
+        </div>
       </div>
-    </div>
+    </Grow>
   );
 }
 

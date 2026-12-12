@@ -220,7 +220,9 @@ def run(browser, size, width, height, touch):
           const bar = document.querySelector('nav:has(> .slider-line)');
           const line = bar.querySelector('.slider-line').getBoundingClientRect();
           const tab = bar.querySelector('[aria-current=page]').getBoundingClientRect();
-          return [Math.abs((line.left + line.right) - (tab.left + tab.right)) / 2, Math.abs(line.top - tab.top)];
+          // One row: the line is on the tab's top edge. Two rows (large text): on its bottom edge.
+          const edge = Math.min(Math.abs(line.top - tab.top), Math.abs(line.bottom - tab.bottom));
+          return [Math.abs((line.left + line.right) - (tab.left + tab.right)) / 2, edge];
         })()""")
         check(f"{size}: 2 with large text the line is still over its tab", max(off) < 3, off)
         shot("large-text")

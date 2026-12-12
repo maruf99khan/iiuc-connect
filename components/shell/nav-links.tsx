@@ -172,7 +172,7 @@ export function TabBar() {
       aria-label="Main"
       className="@container fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
-      <span aria-hidden="true" className="slider slider-line" />
+      <span aria-hidden="true" className="slider slider-line @max-[19rem]:[translate:0_calc(var(--pill-h)-2px)]" />
       {/* With large text the five labels cannot share a row: two rows, words without icons. */}
       <ul className="mx-auto grid max-w-lg grid-cols-5 @max-[19rem]:grid-cols-3">
         {[...items.filter((item) => item.href !== "/events"), profile].map((item) => {

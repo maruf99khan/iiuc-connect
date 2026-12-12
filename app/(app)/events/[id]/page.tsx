@@ -44,7 +44,9 @@ export default function EventPage({ params, searchParams }: PageProps<"/events/[
 function EventSkeleton() {
   return (
     <>
-      <Skeleton className="h-28 rounded-2xl" />
+      <Grow>
+        <Skeleton className="h-28 rounded-2xl" />
+      </Grow>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
         <Skeleton className="h-64 rounded-2xl" />
         <Skeleton className="h-48 rounded-2xl" />

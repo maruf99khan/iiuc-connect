@@ -54,7 +54,9 @@ export default function JobPage({ params, searchParams }: PageProps<"/jobs/[id]"
 function JobSkeleton() {
   return (
     <>
-      <Skeleton className="h-36 rounded-2xl" />
+      <Grow>
+        <Skeleton className="h-36 rounded-2xl" />
+      </Grow>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
         <Skeleton className="h-64 rounded-2xl" />
         <Skeleton className="h-48 rounded-2xl" />

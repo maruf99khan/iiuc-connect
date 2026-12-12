@@ -36,6 +36,17 @@ export function NavDirection() {
       if (way) root.dataset.nav = way;
       else delete root.dataset.nav;
     };
+    // When data takes a placeholder's place the page has already come in once, so it does not again.
+    const swapped = new MutationObserver((changes) => {
+      for (const change of changes) {
+        const page = change.target instanceof Element ? change.target.closest<HTMLElement>(".page-enter") : null;
+        if (!page) continue;
+        for (const node of change.removedNodes) {
+          if (node instanceof Element && (node.matches(".skeleton") || node.querySelector(".skeleton"))) page.dataset.entered = "";
+        }
+      }
+    });
+    swapped.observe(document.body, { childList: true, subtree: true });
     const back = () => {
       pressed = null;
       delete root.dataset.nav;
@@ -45,6 +56,7 @@ export function NavDirection() {
     document.addEventListener("click", click, true);
     window.addEventListener("popstate", back);
     return () => {
+      swapped.disconnect();
       document.removeEventListener("submit", back, true);
       document.removeEventListener("click", click, true);
       window.removeEventListener("popstate", back);
@@ -53,13 +65,19 @@ export function NavDirection() {
   return null;
 }
 
-/** The head of a detail page: when it was opened from a card, it starts where the card was. */
-export function Grow({ path, className, children }: { path: string; className?: string; children: ReactNode }) {
+/**
+ * The head of a detail page, or of its placeholder (no `path`): when it was opened from a card, it
+ * starts where the card was. It happens once, on whichever shows first, so data arriving later swaps
+ * in without moving.
+ */
+export function Grow({ path, className, children }: { path?: string; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     const from = pressed;
-    if (!el || from?.path !== path || Date.now() - from.at > GROW_WITHIN_MS) return;
+    if (!el || !from || (path && from.path !== path) || Date.now() - from.at > GROW_WITHIN_MS) return;
+    // Later, not now: a second run of this effect (development) must still find it.
+    const used = setTimeout(() => (pressed = null));
     // Its own entrance would move it while it is being measured.
     el.style.animation = "none";
     const to = el.getBoundingClientRect();
@@ -76,7 +94,10 @@ export function Grow({ path, className, children }: { path: string; className?: 
       ],
       { duration: LAYOUT_MS + 50, easing: EASE },
     );
-    return () => animation.cancel();
+    return () => {
+      clearTimeout(used);
+      animation.cancel();
+    };
   }, [path]);
   return (
     <div ref={ref} className={className}>
@@ -122,7 +143,7 @@ export function MovingList({ className, children, ...rest }: HTMLAttributes<HTML
           { transform: `translate(${was.left - at.left + now.m41}px, ${was.top - at.top + now.m42}px)` },
           { transform: "none" },
         ],
-        { duration: LAYOUT_MS, delay: leaving ? EXIT_MS / 2 : 0, fill: "backwards", easing: EASE, id: "move" },
+        { duration: LAYOUT_MS, delay: leaving ? EXIT_MS : 0, fill: "backwards", easing: EASE, id: "move" },
       );
     }
     for (const [el, was] of spots.current) {
