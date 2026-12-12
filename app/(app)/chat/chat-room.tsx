@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 import { Alert, EmptyState } from "@/components/ui/feedback";
@@ -43,20 +44,58 @@ export function ChatRoom({
   const asked = useRef(0);
   const atBottom = useRef(true);
   const heightBefore = useRef<number | null>(null);
+  const waiting = useRef(false);
+  const marked = useRef<string | undefined>(undefined);
+  const root = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  // A section can be corrected while the page is open. Then the page has to start again, before a
+  // message goes to a group other than the one it names.
+  const moved = useCallback(async () => {
+    const { data, error } = await supabase.rpc("my_groups").maybeSingle();
+    if (error || !data) return false;
+    const same =
+      data.department === group.department &&
+      data.batch === group.batch &&
+      data.section_letter === group.section_letter &&
+      data.section_gender === group.section_gender;
+    if (!same) router.refresh();
+    return !same;
+  }, [supabase, group, router]);
+
+  // Home calls a message new until the reader has had it in front of them.
+  const markSeen = useCallback(
+    (id: string | undefined) => {
+      if (!id || id === marked.current || !atBottom.current || document.visibilityState !== "visible") return;
+      marked.current = id;
+      void supabase.rpc("mark_chat_seen", { p_kind: kind }).then(({ error }) => {
+        if (error) console.error("mark chat seen failed:", error.code);
+      });
+    },
+    [supabase, kind],
+  );
 
   const refresh = useCallback(async () => {
     const turn = ++asked.current;
-    const next = await loadMessages(supabase, kind, group, count.current);
+    waiting.current = true;
+    const [next, gone] = await Promise.all([loadMessages(supabase, kind, group, count.current), moved()]);
     // A slow answer must not undo a newer one.
     if (turn !== asked.current) return;
+    waiting.current = false;
+    if (gone) return;
     setOffline(!!next.error);
-    if (!next.error) setShown({ messages: next.messages, earlier: next.earlier });
-  }, [supabase, kind, group]);
+    if (next.error) return;
+    setShown({ messages: next.messages, earlier: next.earlier });
+    markSeen(next.messages.at(-1)?.id);
+  }, [supabase, kind, group, moved, markSeen]);
 
   useEffect(() => {
     const ask = () => {
-      if (document.visibilityState === "visible") void refresh();
+      // Not while the last question is unanswered: on a slow line no answer would ever be the latest.
+      if (document.visibilityState === "visible" && !waiting.current) void refresh();
     };
+    // Also at once: a page that is come back to still holds what it showed before.
+    ask();
     const timer = setInterval(ask, EVERY_MS);
     document.addEventListener("visibilitychange", ask);
     return () => {
@@ -65,14 +104,7 @@ export function ChatRoom({
     };
   }, [refresh]);
 
-  // What is on screen has been seen, so Home stops calling it new.
   const newest = messages.at(-1)?.id;
-  useEffect(() => {
-    if (document.visibilityState !== "visible") return;
-    void supabase.rpc("mark_chat_seen", { p_kind: kind }).then(({ error }) => {
-      if (error) console.error("mark chat seen failed:", error.code);
-    });
-  }, [supabase, kind, newest]);
 
   // New messages keep a reader at the bottom there; earlier ones appear above without moving the text.
   useLayoutEffect(() => {
@@ -102,53 +134,56 @@ export function ChatRoom({
 
   const onDeleted = async () => {
     await refresh();
-    // The button that was pressed is gone, so the keyboard goes on from the list.
-    list.current?.focus();
+    // The button that was pressed is gone, so the keyboard goes on from the list, or from the top of
+    // the page's part when that was the last message.
+    requestAnimationFrame(() => (list.current ?? root.current)?.focus());
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={root} tabIndex={-1} className="flex flex-col gap-4">
       {offline ? (
         <Alert tone="warn">New messages cannot be loaded right now. We keep trying; if this stays, reload the page.</Alert>
       ) : null}
       {messages.length === 0 ? (
         <EmptyState icon="chat" title="No messages yet" description={canWrite ? "Write the first one." : undefined} />
       ) : (
-        <div
-          ref={list}
-          role="log"
-          aria-label="Messages"
-          tabIndex={0}
-          onScroll={(e) => {
-            const el = e.currentTarget;
-            atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-          }}
-          className="max-h-[38dvh] min-h-48 sm:max-h-[56dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-3 sm:p-5"
-        >
+        <>
+          {/* Outside the log, so what it adds is not read out as new. */}
           {earlier ? (
-            <div className="mb-4 flex justify-center">
-              <button type="button" onClick={showEarlier} disabled={loadingEarlier} className="button button-quiet text-sm">
-                {loadingEarlier ? "Loading…" : "Show earlier"}
-              </button>
-            </div>
+            <button type="button" onClick={showEarlier} disabled={loadingEarlier} className="button button-quiet self-center text-sm">
+              {loadingEarlier ? "Loading…" : "Show earlier"}
+            </button>
           ) : null}
-          <ul className="flex flex-col gap-3">
-            {messages.map((m, i) => {
-              const day = formatDay(m.created_at);
-              const before = messages[i - 1];
-              const newDay = !before || formatDay(before.created_at) !== day;
-              return (
-                <li key={m.id} className="flex flex-col gap-3">
-                  {newDay ? <p className="text-center text-sm font-semibold text-muted">{day}</p> : null}
-                  <Bubble message={m} mine={m.sender_id === me} onDeleted={onDeleted} />
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+          <div
+            ref={list}
+            role="log"
+            aria-label="Messages"
+            tabIndex={0}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+              markSeen(newest);
+            }}
+            className="max-h-[38dvh] min-h-48 sm:max-h-[56dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-3 sm:p-5"
+          >
+            <ul className="flex flex-col gap-3">
+              {messages.map((m, i) => {
+                const day = formatDay(m.created_at);
+                const before = messages[i - 1];
+                const newDay = !before || formatDay(before.created_at) !== day;
+                return (
+                  <li key={m.id} className="flex flex-col gap-3">
+                    {newDay ? <p className="text-center text-sm font-semibold text-muted">{day}</p> : null}
+                    <Bubble message={m} mine={m.sender_id === me} onDeleted={onDeleted} />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </>
       )}
       {canWrite ? (
-        <Composer kind={kind} onSent={onSent} />
+        <Composer kind={kind} onSent={onSent} moved={moved} />
       ) : (
         <Alert tone="info" title="You can read, but not write">
           Your profile is set to &quot;Only me&quot;, and others have to see who writes.{" "}
@@ -241,7 +276,15 @@ function Bubble({ message: m, mine, onDeleted }: { message: Message; mine: boole
   );
 }
 
-function Composer({ kind, onSent }: { kind: ChatKind; onSent: () => Promise<void> }) {
+function Composer({
+  kind,
+  onSent,
+  moved,
+}: {
+  kind: ChatKind;
+  onSent: () => Promise<void>;
+  moved: () => Promise<boolean>;
+}) {
   const [supabase] = useState(createClient);
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
@@ -258,11 +301,20 @@ function Composer({ kind, onSent }: { kind: ChatKind; onSent: () => Promise<void
     }
     setSending(true);
     setError(undefined);
+    if (await moved()) {
+      setSending(false);
+      return;
+    }
     const { error: refused } = await supabase.rpc("send_chat_message", { p_kind: kind, p_body: body });
     if (refused) {
       const known = chatMessage(refused.message);
       if (!known) console.error("send message failed:", refused.code);
-      setError(known ?? "It was not sent. Check your connection and try again.");
+      setError(
+        known ??
+          (refused.code === "42501"
+            ? "It was not sent. Sign in again, then send it."
+            : "It was not sent. Check your connection and try again."),
+      );
     } else {
       setBody("");
       await onSent();

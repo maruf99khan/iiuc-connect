@@ -93,7 +93,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
         <Alert tone="danger">We could not load the messages. Refresh the page to try again.</Alert>
       ) : (
         <ChatRoom
-          key={`${kind}-${batch}-${section_letter}-${section_gender}`}
+          key={`${user.id}-${kind}-${batch}-${section_letter}-${section_gender}`}
           kind={kind}
           group={group}
           me={user.id}

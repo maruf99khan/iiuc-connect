@@ -25,7 +25,7 @@ const kept = [
   ["The student list", "The official list of CSE students: student ID, name, batch and section. It includes students who have not joined. We use it only to confirm sections."],
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
   ["Written help", "Requests for written help: what they are about, the questions, any link, the answer or what was done instead, when, and whether the student said it was useful. For a graduate, also whether they take such requests and how many a month. They go with either person's account."],
-  ["Chat", "What you write to your section or to the men or women of your batch, when, and when you last opened each chat. For a day we also keep the times you sent something, for the limits. Messages are deleted after 180 days, when you delete them, or with your account."],
+  ["Chat", "What you write to your section or to the men or women of your batch, when, and when you last opened each chat. For up to two days we also keep the times you sent something, for the limits. Messages are deleted after 180 days, when you delete them (only while you are still in that chat), or with your account."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
   ["Events", "Events you create, which ones you join, and an admin's decision on each."],
   ["Suspensions", "When an admin suspends a member or lifts it: the reason, the date and which admin. It cannot be edited, and it goes when the account goes."],

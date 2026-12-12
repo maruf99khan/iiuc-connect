@@ -309,7 +309,7 @@ export const faqGroups: FaqGroup[] = [
       },
       {
         q: "Can I delete a message?",
-        a: <p>Yes, your own, for everyone. A message cannot be edited. If it was reported, the report keeps a copy.</p>,
+        a: <p>Yes, your own, for everyone, while you are still in that chat. A message cannot be edited. If it was reported, the report keeps a copy.</p>,
       },
       {
         q: "Are there limits?",

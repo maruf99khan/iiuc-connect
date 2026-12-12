@@ -29,7 +29,7 @@ insert into public.student_directory (student_id, full_name, batch, section_lett
 select s.code, p.full_name, p.batch, s.letter, s.gender
   from s join public.profiles p on p.id = s.id
  where s.letter is not null
-on conflict (student_id) do nothing;
+on conflict (student_id) do update set section_letter = excluded.section_letter, section_gender = excluded.section_gender;
 
 select count(*) filter (where private.place_from_directory(pp.user_id, null, 'directory_import')) as confirmed
   from public.profile_private pp where pp.student_id like 'DEMO-%';
