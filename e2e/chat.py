@@ -289,6 +289,24 @@ with sync_playwright() as p:
         ana.wait_for_timeout(1500)
         nothing_of_hers(f"after pressing Back {step} time(s)")
 
+    # The session ends without the Sign out button, and the next person signs in on the same tab.
+    bina.goto(BASE + "/chat?group=batch")
+    see(bina, "Older message 60")
+    bina.evaluate("window.sameDocument = true")
+    bina.context.clear_cookies()
+    bina.locator("a[href='/dashboard']:visible").first.click()
+    bina.wait_for_url(re.compile("/sign-in"), timeout=30000)
+    bina.wait_for_timeout(2000)
+    form = bina.locator("main form:visible").first
+    form.locator('input[type="email"]').fill(MAN[0])
+    form.locator('input[name="password"]').fill(MAN[1])
+    form.locator('button[type="submit"]').click()
+    bina.wait_for_url(re.compile("/dashboard"), timeout=60000)
+    bina.wait_for_timeout(5000)
+    check("another member signing in loads a new document", not bina.evaluate("!!window.sameDocument"))
+    held = bina.evaluate("document.body.textContent")
+    check("nothing of the women's batch chat is left after that", "Older message" not in held)
+
     check("no errors in the browser console", not faults, " | ".join(faults)[:600])
     browser.close()
 

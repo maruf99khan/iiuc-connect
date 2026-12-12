@@ -5,8 +5,10 @@ import { Suspense, type ReactNode } from "react";
 import { UnreadCount } from "@/app/(app)/unread-count";
 import { Ambient } from "@/components/motion/ambient";
 import { Icon } from "@/components/ui/icons";
+import { getCurrentUser } from "@/lib/auth/session";
 
 import { IconLink, TabBar, TopNav } from "./nav-links";
+import { OneMemberPerTab } from "./one-member-per-tab";
 import { SignOutButton } from "./sign-out-button";
 import { SkipLink } from "./skip-link";
 
@@ -69,6 +71,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </IconLink>
             </Suspense>
             <SignOutButton />
+            <Suspense fallback={null}>
+              <Member />
+            </Suspense>
           </div>
         </div>
       </header>
@@ -85,4 +90,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Suspense>
     </div>
   );
+}
+
+async function Member() {
+  const user = await getCurrentUser();
+  return user ? <OneMemberPerTab id={user.id} /> : null;
 }
