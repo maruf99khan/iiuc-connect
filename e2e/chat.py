@@ -187,6 +187,7 @@ with sync_playwright() as p:
     check("for the others too", gone(bina, "A mistake, sorry", 15000))
 
     # No connection.
+    before = len(faults)
     ana.context.set_offline(True)
     send(ana, "Written in a lift")
     check("a message that fails says so", see(ana, "It was not sent."))
@@ -194,6 +195,7 @@ with sync_playwright() as p:
     check("the page says that it cannot load new ones", see(ana, "New messages cannot be loaded right now", 25000))
     ana.screenshot(path=str(OUT / "chat-offline-375.png"))
     ana.context.set_offline(False)
+    del faults[before:]  # What failed while there was no connection.
     check("it recovers by itself", gone(ana, "New messages cannot be loaded right now", 25000))
     ana.get_by_role("button", name="Send").click()
     check("and the message can be sent then", see(ana, "Written in a lift"))
