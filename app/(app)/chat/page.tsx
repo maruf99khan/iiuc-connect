@@ -74,10 +74,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
 
   return (
     <div className={FRAME}>
-      <PageHeader
-        title="Chat"
-        description={`Only ${readers(kind, group)} can read this. An admin reads a message only when someone reports it.`}
-      />
+      <PageHeader title="Chat" />
       <Segmented
         label="Your groups"
         options={[
@@ -89,6 +86,9 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
           },
         ]}
       />
+      <p className="-mt-1 text-sm text-muted">
+        Only {readers(kind, group)} can read this. An admin reads a message only when someone reports it.
+      </p>
       {first.error ? (
         <Alert tone="danger">We could not load the messages. Refresh the page to try again.</Alert>
       ) : (

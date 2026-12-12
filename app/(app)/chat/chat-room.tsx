@@ -123,7 +123,7 @@ export function ChatRoom({
             const el = e.currentTarget;
             atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
           }}
-          className="max-h-[58dvh] min-h-60 overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-3 sm:p-5"
+          className="max-h-[38dvh] min-h-48 sm:max-h-[56dvh] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-surface p-3 sm:p-5"
         >
           {earlier ? (
             <div className="mb-4 flex justify-center">
@@ -231,7 +231,7 @@ function Bubble({ message: m, mine, onDeleted }: { message: Message; mine: boole
               ) : null}
             </div>
           ) : (
-            <button type="button" autoFocus={kept} onClick={() => setAsking(true)} className={cn(small, "font-normal text-muted")}>
+            <button type="button" autoFocus={kept} onClick={() => setAsking(true)} className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4">
               Delete<span className="sr-only">: your message, {time}</span>
             </button>
           )}
@@ -290,26 +290,29 @@ function Composer({ kind, onSent }: { kind: ChatKind; onSent: () => Promise<void
           ) : undefined
         }
       >
-        <textarea
-          id={id}
-          rows={2}
-          maxLength={MAX_LENGTH}
-          value={body}
-          readOnly={sending}
-          onChange={(e) => setBody(e.target.value)}
-          onKeyDown={onKeyDown}
-          {...aria(id, error, false)}
-          className="field py-3"
-        />
+        {/* Beside the box, so both are above the tab bar on a phone. */}
+        <div className="flex items-end gap-2">
+          <textarea
+            id={id}
+            rows={2}
+            maxLength={MAX_LENGTH}
+            value={body}
+            readOnly={sending}
+            onChange={(e) => setBody(e.target.value)}
+            onKeyDown={onKeyDown}
+            {...aria(id, error, false)}
+            className="field min-w-0 flex-1 py-3"
+          />
+          <button type="submit" disabled={sending} className="button button-primary shrink-0">
+            {sending ? "Sending…" : "Send"}
+          </button>
+        </div>
       </Field>
       {error ? (
         <p role="alert" className="sr-only">
           {error}
         </p>
       ) : null}
-      <button type="submit" disabled={sending} className="button button-primary self-start">
-        {sending ? "Sending…" : "Send"}
-      </button>
     </form>
   );
 }

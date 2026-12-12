@@ -15,7 +15,7 @@ export const chatHref = (kind: ChatKind) => (kind === "batch" ? "/chat?group=bat
 /** Who can read a chat, as words inside a sentence. */
 export const readers = (kind: ChatKind, g: Omit<ChatGroup, "department">) =>
   kind === "section"
-    ? `Batch ${g.batch}, ${sectionLabel(g.section_letter, g.section_gender)}`
+    ? `${sectionLabel(g.section_letter, g.section_gender)} of batch ${g.batch}`
     : `the ${g.section_gender === "F" ? "women" : "men"} of batch ${g.batch}`;
 
 /** Splits a message into plain text and https links. Put together again, the parts are the message. */

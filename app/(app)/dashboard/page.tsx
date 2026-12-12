@@ -306,18 +306,18 @@ async function AccountStatus() {
             <Icon name="chat" className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-xl font-extrabold">
+            <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xl">
               <Link
                 // Straight to the batch when only that has something new.
                 href={chatHref(unread.data?.batch_new && !unread.data.section_new ? "batch" : "section")}
-                className="text-foreground no-underline after:absolute after:inset-0"
+                className="font-extrabold text-foreground no-underline after:absolute after:inset-0"
               >
                 Chat
               </Link>
+              {unread.data?.section_new || unread.data?.batch_new ? <Badge tone="brand">New messages</Badge> : null}
             </h2>
             <p className="text-sm text-muted">Your section and your batch, men and women apart</p>
           </div>
-          {unread.data?.section_new || unread.data?.batch_new ? <Badge tone="brand">New messages</Badge> : null}
         </Card>
       ) : null}
 

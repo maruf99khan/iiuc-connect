@@ -12,7 +12,7 @@ describe("parseKind", () => {
 describe("readers", () => {
   const group = { batch: "55", section_letter: "D", section_gender: "F" };
   it("names who can read, men and women apart", () => {
-    expect(readers("section", group)).toBe("Batch 55, Section D (female)");
+    expect(readers("section", group)).toBe("Section D (female) of batch 55");
     expect(readers("batch", group)).toBe("the women of batch 55");
     expect(readers("batch", { ...group, section_gender: "M" })).toBe("the men of batch 55");
   });

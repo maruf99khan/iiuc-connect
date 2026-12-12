@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ana, bina, man = open_as(ANA), open_as(BINA), open_as(MAN)
     goto(ana, "/chat")
     check("an empty chat says so", "No messages yet" in text(ana))
-    check("it says who can read", "Only Batch 999, Section Z (female) can read this" in text(ana), text(ana)[:200])
+    check("it says who can read", "Only Section Z (female) of batch 999 can read this" in text(ana), text(ana)[:200])
     ana.get_by_role("button", name="Send").click()
     check("an empty message is refused in words", see(ana, "Write something first."))
     audit(ana, "empty")
@@ -152,6 +152,8 @@ with sync_playwright() as p:
     check("the women do not see what the man wrote", "football" not in text(ana) and "football" not in text(bina))
 
     audit(bina, "messages")
+    button = bina.get_by_role("button", name="Send").bounding_box()
+    check("Send is above the tab bar on a phone", button["y"] + button["height"] < 812 - 64, str(button))
 
     goto(bina, "/dashboard")
     check("the batch chat is still new", see(bina, "New messages"))
@@ -226,7 +228,7 @@ with sync_playwright() as p:
 
     # Seen by nobody: reads, does not write.
     goto(bina, "/profile?edit=1")
-    bina.get_by_label("Only me").check()
+    bina.locator("main:visible").get_by_role("radio", name=re.compile("^Only me")).check()
     bina.get_by_role("button", name=re.compile("^Save")).first.click()
     bina.wait_for_url(re.compile("saved=1"), timeout=30000)
     goto(bina, "/chat")
