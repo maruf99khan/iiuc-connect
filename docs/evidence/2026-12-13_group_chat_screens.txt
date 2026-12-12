@@ -1,0 +1,24 @@
+Group chat, screens (task E4). Branch sprint-chat.
+
+Checks on the final code
+- npm test: 500 passed. npm run typecheck: clean. npm run lint: 0 errors, 1 warning that was there before.
+- e2e/chat.py in a throwaway Supabase on GitHub (run 49024317922): 0 failed. Two women, a man who is an
+  admin and someone without a section: sending, reading, apart by gender in both chats, unread on Home,
+  Show earlier (60 messages), delete, no connection, report, removal by the admin, a hidden profile,
+  375/320/1280 px with axe, controls at least 44 px, no errors in the console.
+- All 16 browser scripts (run 49023373234) and the testing kit walk (run 49023373480) passed on
+  commit cc49176, before the review fixes below. Those touch only the chat screens, two text lines and
+  one sample data file.
+
+Independent review: pass, nothing blocking. Fixed: messages marked seen while out of view or scrolled up;
+old list shown on coming back to the page; a section corrected while the page is open; answers slower than
+10 s never shown; keyboard focus after deleting the last message; delete and privacy wording; sample data
+file not updating an existing row; "Show earlier" read out as new messages.
+Left: sender_id can be read by group members, also for hidden members (database contract); a send that
+never answers stays on "Sending…".
+
+Hosted database: one made-up student (DEMO-B56, batch 53) moved from section E to D in the official
+list and placed again. No messages were added. Not released: main is unchanged.
+
+Not tested: the section-correction path in a browser, two people sending at the same moment, speed with
+many messages, a real phone.
