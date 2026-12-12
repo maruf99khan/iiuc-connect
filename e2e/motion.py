@@ -1,4 +1,4 @@
-"""The motion language (D-080) in a real browser, at phone and desktop size, with a video of each run.
+"""The motion language (D-081) in a real browser, at phone and desktop size, with a video of each run.
 
 Runs in the throwaway database of .github/workflows/browser.yml (e2e/ci_run.sh seeds it). Screenshots
 and videos go to e2e/shots/motion/. Needs FORMS_EMAIL (default tmp-forms-1) and FORMS_PASSWORD.
@@ -211,9 +211,24 @@ def run(browser, size, width, height, touch):
         shot("sessions")
         overflow("Mentoring")
 
+    def large_text():
+        go("/jobs", "Jobs")
+        page.add_style_tag(content="html { font-size: 32px }")
+        page.evaluate("window.dispatchEvent(new Event('resize'))")
+        settle()
+        off = page.evaluate("""(() => {
+          const bar = document.querySelector('nav:has(> .slider-line)');
+          const line = bar.querySelector('.slider-line').getBoundingClientRect();
+          const tab = bar.querySelector('[aria-current=page]').getBoundingClientRect();
+          return [Math.abs((line.left + line.right) - (tab.left + tab.right)) / 2, Math.abs(line.top - tab.top)];
+        })()""")
+        check(f"{size}: 2 with large text the line is still over its tab", max(off) < 3, off)
+        shot("large-text")
+
+    extra = [("large text", large_text)] if touch else []
     for name, fn in [("landing", landing), ("sign in", sign_in), ("home", home), ("tabs", tabs), ("pills", pills),
                      ("grow", grow), ("paging", paging), ("removal", removal), ("header", header),
-                     ("time window", window_removed)]:
+                     ("time window", window_removed), *extra]:
         step(f"{size}: {name}", fn)
     check(f"{size}: no page errors", not errors, errors[:3])
     context.close()

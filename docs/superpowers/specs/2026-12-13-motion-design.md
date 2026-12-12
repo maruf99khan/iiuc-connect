@@ -18,10 +18,10 @@ Group chat lives on the unreleased `sprint-chat`, so chat screens are not covere
 | 2 | Tab indicator | Top nav pill (exists), phone tab bar (one sliding line), segmented filters | Explore menu: a list, not tabs |
 | 3 | Number counter | Home counts, admin overview tiles, profile "x of y", event seats. Counts from the old number to the new | Dates, page numbers, characters-left (it follows typing) |
 | 4 | Expanding cards | Job, event and member card grows into its page title; `<details>` already grows in place | Admin queues and forms: nothing opens elsewhere |
-| 5 | Magnetic buttons | Large primary buttons (`.button-lg.button-primary`), mouse only, a few pixels (owner, 13 Dec; narrows D-038) | Small and secondary buttons, touch, keyboard: nothing to lean toward |
+| 5 | Magnetic buttons | Large buttons (`.button-lg`), which today are the two landing hero buttons; mouse only, a few pixels (owner, 13 Dec; narrows D-038) | Small and secondary buttons, touch, keyboard: nothing to lean toward |
 | 6 | Spotlight | Already on interactive cards (mouse only); add to any clickable card that lacks it | Forms, reading pages, plain panels: nothing to point at |
 | 7 | Icon morph | Every disclosure chevron turns; success tick draws | Other icons never change meaning |
-| 8 | Expanding buttons | Header icons (notifications, profile, sign out): label appears under the icon on hover or focus, pushing nothing | Touch: no hover, names stay for screen readers. Tab bar already labelled |
+| 8 | Expanding buttons | Header icons (notifications, profile): label appears under the icon on hover or focus, pushing nothing | Touch: no hover, names stay for screen readers. Tab bar is labelled, and Sign out already shows its words from tablet up |
 | 9 | Slide direction | Next/Previous pages, card to detail (from the right), back links (from the left) | Browser back: Next.js gives it no direction. Top-level nav: no order between sections |
 | 10 | Animated sorting | Directory, jobs, events and notification rows move when the list changes | No list can be re-sorted by hand; no sort control is added |
 | 11 | Drag and drop | Nothing: no list is reorderable. `FileDrop` is an upload target | Left out by the owner, 13 Dec |

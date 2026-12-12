@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode } from "react";
 
 /**
- * The parts of the motion language that need script (D-080): which way a page arrives, a card growing
+ * The parts of the motion language that need script (D-081): which way a page arrives, a card growing
  * into its page, rows moving or leaving, and the one highlight that slides between tabs. Only
  * transform, opacity and clip-path move, and each new move cancels the one before it.
  */
@@ -106,6 +106,8 @@ export function MovingList({ className, children, ...rest }: HTMLAttributes<HTML
     const list = ref.current;
     if (!list) return;
     const next = measure();
+    // Rows wait for a leaving one to fade, so the two are not read on top of each other.
+    const leaving = [...spots.current.keys()].some((el) => !el.isConnected);
     for (const [el, at] of next) {
       const was = spots.current.get(el);
       if (!was || (was.left === at.left && was.top === at.top)) continue;
@@ -117,7 +119,7 @@ export function MovingList({ className, children, ...rest }: HTMLAttributes<HTML
           { transform: `translate(${was.left - at.left + now.m41}px, ${was.top - at.top + now.m42}px)` },
           { transform: "none" },
         ],
-        { duration: LAYOUT_MS, easing: EASE, id: "move" },
+        { duration: LAYOUT_MS, delay: leaving ? EXIT_MS / 2 : 0, fill: "backwards", easing: EASE, id: "move" },
       );
     }
     for (const [el, was] of spots.current) {
@@ -185,8 +187,9 @@ export function useSlider(ref: { current: HTMLElement | null }, selector: string
       const box = el.getBoundingClientRect();
       const at = item.getBoundingClientRect();
       if (still) slider.style.transition = "none";
-      el.style.setProperty("--pill-x", `${at.left - box.left}px`);
-      el.style.setProperty("--pill-y", `${at.top - box.top}px`);
+      // From the middle, so a press that is still springing back does not shift the measurement.
+      el.style.setProperty("--pill-x", `${at.left + (at.width - item.offsetWidth) / 2 - box.left}px`);
+      el.style.setProperty("--pill-y", `${at.top + (at.height - item.offsetHeight) / 2 - box.top}px`);
       el.style.setProperty("--pill-w", `${item.offsetWidth}px`);
       el.style.setProperty("--pill-h", `${item.offsetHeight}px`);
       el.dataset.ready = "true";

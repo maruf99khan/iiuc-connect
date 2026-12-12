@@ -8,7 +8,7 @@
 :root {
   /* One confident ease-out for every arrival; exits and feedback are shorter, not different. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  /* D-080: one motion language. A press lands fast and lets go with a small spring; a thing that
+  /* D-081: one motion language. A press lands fast and lets go with a small spring; a thing that
      changes place takes --dur-layout; a thing that leaves takes --dur-exit. */
   --dur-press: 100ms;
   --dur-release: 450ms;
@@ -1313,7 +1313,7 @@ html {
 }
 
 /*
- * Press (D-080), on every button and button-like control. Unlayered so it wins over `transition`
+ * Press (D-081), on every button and button-like control. Unlayered so it wins over `transition`
  * utilities, which would otherwise drop `scale`; it therefore lists everything these controls fade.
  */
 .button,
@@ -1335,9 +1335,14 @@ html {
   scale: 0.95;
 }
 
+/* A tab does not lift under the pointer: the highlight has to land exactly on it. */
+.pills .pill:hover {
+  translate: none;
+}
+
 /* Once the slider is in place it is the highlight; the link under it stops drawing its own. */
 .pills[data-ready="true"] [aria-current] {
   background-color: transparent;
 }
 
-/* No reduced-motion overrides: the site's motion runs for everyone (D-043, kept by D-080). */
+/* No reduced-motion overrides: the site's motion runs for everyone (D-043, kept by D-081). */

@@ -360,7 +360,7 @@ export function PointerGlow() {
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let frame = 0;
     let last: PointerEvent | null = null;
-    // The large buttons also lean a few pixels toward the pointer (D-080, the `translate` transition).
+    // The large buttons also lean a few pixels toward the pointer (D-081, the `translate` transition).
     let magnet: HTMLElement | null = null;
     const lean = () => {
       const next = (last?.target as Element | null)?.closest<HTMLElement>(".button-lg") ?? null;
