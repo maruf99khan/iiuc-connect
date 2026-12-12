@@ -33,7 +33,7 @@ if [ "$step" = seed ]; then
       sql -c "update public.profiles set role = 'admin' where full_name = 'Ayesha Audit'"
       ;;
     uat)
-      for f in demo_data demo_data_more demo_directory demo_events; do sql -f "supabase/demo/$f.sql"; done
+      for f in demo_data demo_data_more demo_directory demo_events demo_chat; do sql -f "supabase/demo/$f.sql"; done
       sql -c "update public.profiles set role = 'admin' where full_name = 'Tmp Mentor'"
       sed "s/select 'CHANGE-ME'::text as word/select '$FORMS_PASSWORD'::text as word/" docs/uat/accounts_setup.sql | sql
       ;;
