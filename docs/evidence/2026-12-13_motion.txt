@@ -1,10 +1,17 @@
 One motion language (task C3f, D-081), branch motion-refine. 13 December.
 
-Local: npm run lint, npm run typecheck, npm test (37 files, 494 tests), npm run build: all passed.
-GitHub browser run on check/motion (commit 4f92b5e, throwaway database): e2e/motion.py 46 of 46 at
-375x812 (touch) and 1280x800; e2e/ui_audit.py job passed (axe and overflow). Screenshots and a video
-of each size are in that run's artifacts (kept 7 days).
+Local: npm run lint, npm run typecheck, npm test (37 files, 494 tests): passed at cd32edc+. npm run build
+passed at the first commit; CI builds every run.
+
+GitHub browser run 49032268441 (check/motion-all, throwaway database): all 19 jobs passed
+(safety, admin, privacy, names, forms, events, loop, groups, verify, jobs, notifications, mentorship,
+search, filters, written_help, motion, zoom, ui_audit, uat).
+e2e/motion.py: 53 of 53 at 375x812 (touch) and 1280x800 (2026-12-13_motion_log.txt). It includes keyboard
+(Enter moves the tab highlight, focus shows the icon's name), the seat count after joining an event,
+and the tab line with a 32px font. Screenshots: ui/motion-phone.png, ui/motion-desktop.png.
+Videos of both sizes are in the run's artifact shots-motion (GitHub keeps them 7 days).
 
 Not tested: a real phone or a slowed processor (frame rate); Safari and Firefox; the card growing on a
-slow network; the success tick and growing card judged by eye from video; admin tiles counting and
-event seats changing on a join; database checks (no database change); impeccable motion reviewer.
+slow network; how the motion feels, since nobody has watched the videos; the admin tiles' count;
+the member and event cards growing (only the job card is checked); group chat; no database change,
+so no database checks; the impeccable motion reviewer was not run.
