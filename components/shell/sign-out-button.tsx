@@ -12,6 +12,7 @@ export function SignOutButton() {
     <form
       action={async () => {
         await signOut();
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the new document is the point
         window.location.assign("/");
       }}
     >
