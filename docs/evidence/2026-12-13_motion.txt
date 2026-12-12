@@ -11,9 +11,19 @@ e2e/motion.py: 53 of 53 at 375x812 (touch) and 1280x800 (2026-12-13_motion_log.t
 and the tab line with a 32px font. Screenshots: ui/motion-phone.png, ui/motion-desktop.png.
 Videos of both sizes are in the run's artifact shots-motion (GitHub keeps them 7 days).
 
-Not tested: a real phone or a slowed processor (frame rate); Safari and Firefox; the card growing on a
-slow network; how the motion feels, since nobody has watched the videos; the admin tiles' count;
-the member and event cards growing (only the job card is checked); group chat; no database change,
-so no database checks; the impeccable motion reviewer was not run.
+Review: the impeccable motion reviewer read 10 fps filmstrips of run 49034142552 and said "fix".
+Fixed in 549caf7 (run 49036246705, all 19 jobs passed; lint, typecheck, 494 unit tests, build):
+a page entering twice when data replaced a placeholder; a card growing after the placeholder; a
+leaving row overlapped by moving rows; the tab line at large text. The fixes were NOT reviewed again.
+Still open: removing a time window reloads the page at the top, so the row is never seen leaving
+there; the unread badge blinks on navigation (older); sign-in's form still enters twice (older); after
+a full page load (not a click) the double entrance can still happen.
 
-The first commit (4f92b5e) says D-080 in its message; the decision is D-081, since sprint-chat already uses D-080.
+Not tested: a real phone or a slowed processor (frame rate); Safari and Firefox; the card growing on a
+slow network; how the motion feels, since no person has watched the videos; the admin tiles' count;
+the member and event cards growing (only the job card is checked); interrupting a move halfway; group
+chat; no database change, so no database checks.
+
+The first commit (4f92b5e) says D-080 in its message; the decision is D-081, since sprint-chat already
+uses D-080.
+
