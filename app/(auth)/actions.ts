@@ -293,5 +293,5 @@ export async function updatePassword(
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/");
+  // No redirect: the button then loads a new document, see SignOutButton.
 }

@@ -278,12 +278,12 @@ with sync_playwright() as p:
               return [copy.textContent + ' ' + typed.join(' '), [...document.scripts].map((s) => s.textContent).join(' ')];
             }"""
         )
-        print(f"  {where}: in the page's data scripts: {'Written in a lift' in data}", flush=True)
-        found = [w for w in ("Written in a lift", "Sent with the Enter key", "A draft only for the women") if w in held]
+        # Not in the page's data either, which developer tools on a shared computer would show.
+        found = [w for w in ("Written in a lift", "Sent with the Enter key", "A draft only for the women") if w in held + data]
         check(f"nothing of the women's chat is left {where}", not found, ", ".join(found))
 
     nothing_of_hers("on the man's page")
-    print("same document after signing in again:", ana.evaluate("!!window.sameDocument"), flush=True)
+    check("signing out loaded a new document", not ana.evaluate("!!window.sameDocument"))
     for step in range(1, 7):
         ana.go_back()
         ana.wait_for_timeout(1500)

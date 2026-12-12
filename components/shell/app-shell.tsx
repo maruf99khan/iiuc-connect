@@ -2,12 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
-import { signOut } from "@/app/(auth)/actions";
 import { UnreadCount } from "@/app/(app)/unread-count";
 import { Ambient } from "@/components/motion/ambient";
 import { Icon } from "@/components/ui/icons";
 
 import { IconLink, TabBar, TopNav } from "./nav-links";
+import { SignOutButton } from "./sign-out-button";
 import { SkipLink } from "./skip-link";
 
 const iconLink =
@@ -68,12 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="sr-only">Profile</span>
               </IconLink>
             </Suspense>
-            <form action={signOut}>
-              <button type="submit" className="button button-quiet min-h-11 px-3 text-sm md:px-4">
-                <Icon name="logout" />
-                <span className="sr-only md:not-sr-only">Sign out</span>
-              </button>
-            </form>
+            <SignOutButton />
           </div>
         </div>
       </header>
