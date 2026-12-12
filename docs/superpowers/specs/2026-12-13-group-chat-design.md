@@ -57,7 +57,7 @@ No email and no entry in Notifications for each message: the free email limit is
 Privacy page: what is stored, who reads it, for how long; that your name in a batch group tells classmates you are a man or a woman; and that whoever runs the database can technically read it, because messages are not encrypted end to end. Also the rules page and the help answers.
 
 ## Made-up data
-Today the 16 confirmed students are spread over 13 sections of one or two people, so every chat would look empty. Batch 55 has seven made-up students. Their directory rows are changed so that it has one women's and one men's section of about three each, with a short made-up conversation; one student stays "waiting". Nobody is added and no batch changes, so the search evaluation is not touched.
+Today the 16 confirmed students are spread over 13 sections of one or two people, so every chat would look empty. The design first said to regroup the seven made-up students of batch 55. That was wrong: three of the seven are real accounts, and a real person's section comes only from the official list. Proposed instead, for task E4 and not yet done: batch 53 gets a women's section of three (one student changes section), and the men's section E of batch 56 stays at its two. Nobody is added and no batch changes, so the search evaluation is not touched.
 
 The browser test uses the three lasting test accounts (D-059) in the made-up batch 999, as the events test does: two in one section, one of the other gender, put back afterwards.
 

@@ -1,0 +1,27 @@
+Group chat, database (task E3) — 13 December 2026
+
+Before the migrations: 026_group_chat.test.sql stopped with: type "public.chat_messages" does not exist
+After, local copy (PGlite with stand-ins for auth, storage, vault, cron and net): 026 82/82, all files 1080/1080.
+After, throwaway Supabase on GitHub (CI 49019366381): Files=25, Tests=1080, Result: PASS.
+npm test 494/494, lint 0 errors, typecheck clean.
+
+Faults planted one at a time; 026 failed for every one of the 19:
+  batch chat ignores gender; section chat uses the batch rule; every verified member reads; admins read all;
+  anyone in the group deletes; insert granted; update granted; a hidden member writes; no minute limit; no day limit;
+  text not wiped on removal; report without membership; a removed message reportable; others' "last looked" visible;
+  old messages kept; deleted too early; own message counts as new; sender clears a removal; a visitor may call it.
+Three of them passed unnoticed in the first round (insert granted, own message new, visitor may call); the tests were tightened.
+
+Independent review (reading only): no way found to read or write across gender, section or batch. Fixed from it, test first:
+  a sender could clear away "Removed by an admin"; a message of invisible characters was accepted; a line break in a
+  name could shift the lines of a report. Fixed without a test: a message sent at the moment an admin moves or
+  suspends the sender could land with the old group.
+
+Hosted database: both migrations applied. Functions, policies and indexes have the same md5 as the tested files
+(send_chat_message first differed: the tool had turned   and the like into the characters; put right).
+Tried with made-up members in a rolled-back transaction: a man of batch 53 read only the men's message, a woman of
+53 D the women's two, a student without a section nothing. No message, report or count is left.
+Security advisors: the known kinds only; three new functions members are meant to call (25 such warnings, was 22).
+
+Not tested: two requests arriving together; speed with many messages; the 026 file was not run on the hosted database
+itself; no screen exists.

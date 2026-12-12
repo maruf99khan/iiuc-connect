@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_messages: {
+        Row: {
+          batch: string
+          body: string
+          created_at: string
+          department: string
+          id: string
+          removed_at: string | null
+          section_gender: string
+          section_letter: string | null
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch: string
+          body: string
+          created_at?: string
+          department: string
+          id?: string
+          removed_at?: string | null
+          section_gender: string
+          section_letter?: string | null
+          sender_id: string
+        }
+        Update: {
+          batch?: string
+          body?: string
+          created_at?: string
+          department?: string
+          id?: string
+          removed_at?: string | null
+          section_gender?: string
+          section_letter?: string | null
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_seen: {
+        Row: {
+          kind: Database["public"]["Enums"]["audience_kind"]
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          kind: Database["public"]["Enums"]["audience_kind"]
+          seen_at: string
+          user_id: string
+        }
+        Update: {
+          kind?: Database["public"]["Enums"]["audience_kind"]
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_seen_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_attendees: {
         Row: {
           event_id: string
@@ -1323,6 +1395,13 @@ export type Database = {
         Args: { p_event: string; p_note?: string }
         Returns: undefined
       }
+      chat_unread: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          batch_new: boolean
+          section_new: boolean
+        }[]
+      }
       check_purge_secret: { Args: { p_secret: string }; Returns: undefined }
       claim_emails: {
         Args: { p_limit?: number; p_secret: string }
@@ -1414,6 +1493,10 @@ export type Database = {
         Returns: Database["public"]["Enums"]["attendance_state"]
       }
       leave_event: { Args: { p_event: string }; Returns: undefined }
+      mark_chat_seen: {
+        Args: { p_kind: Database["public"]["Enums"]["audience_kind"] }
+        Returns: undefined
+      }
       mark_emailed: {
         Args: { p_ids: string[]; p_secret: string }
         Returns: undefined
@@ -1442,6 +1525,10 @@ export type Database = {
       }
       purge_finished: { Args: { p_secret: string }; Returns: undefined }
       purge_is_late: { Args: Record<PropertyKey, never>; Returns: boolean }
+      remove_reported_message: {
+        Args: { p_note: string; p_report: string }
+        Returns: undefined
+      }
       restore_member: {
         Args: { p_note: string; p_user: string }
         Returns: undefined
@@ -1497,6 +1584,13 @@ export type Database = {
           skills: string[]
           total: number
         }[]
+      }
+      send_chat_message: {
+        Args: {
+          p_body: string
+          p_kind: Database["public"]["Enums"]["audience_kind"]
+        }
+        Returns: string
       }
       send_report: {
         Args: {
@@ -1601,7 +1695,7 @@ export type Database = {
         | "admin_applied"
         | "batch_corrected"
       profile_visibility: "public" | "iiuc_community" | "private"
-      report_kind: "member" | "job" | "event"
+      report_kind: "member" | "job" | "event" | "message"
       report_reason:
         | "harassment"
         | "false_identity"
@@ -1829,7 +1923,7 @@ export const Constants = {
         "batch_corrected",
       ],
       profile_visibility: ["public", "iiuc_community", "private"],
-      report_kind: ["member", "job", "event"],
+      report_kind: ["member", "job", "event", "message"],
       report_reason: [
         "harassment",
         "false_identity",

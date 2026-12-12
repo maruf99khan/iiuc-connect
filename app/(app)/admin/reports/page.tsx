@@ -18,7 +18,7 @@ import { closeReport } from "./actions";
 
 export const metadata: Metadata = { title: "Reports" };
 
-const KIND = { member: "Member", job: "Job", event: "Event" } as const;
+const KIND = { member: "Member", job: "Job", event: "Event", message: "Message" } as const;
 const COLUMNS =
   "id, kind, target_id, reason, note, snapshot, created_at, reporter_id, reported_id, closed_at, closing_note, reporter:profiles!reports_reporter_id_fkey(full_name), reported:profiles!reports_reported_id_fkey(full_name), closer:profiles!reports_closed_by_fkey(full_name)";
 
