@@ -920,4 +920,4 @@ Rationale: The owner: "It doesn't look cheap. It moves cheap." The motion that e
 Alternatives considered: Honouring reduced motion for the new motion, or site-wide (the owner kept D-043); React 19.3 `<ViewTransition>` for the card and page moves (member data streams in after the navigation, and Next's guide says a shared element then does not pair; a script that remembers the card's box does not depend on timing); adding undo and a reorderable list (new features a fortnight before the feature stop).
 Trade-offs accepted: More motion widens the accessibility gap of D-041 and D-043. Magnetic reaches only the two landing hero buttons, since no other button is large. A list that becomes empty changes to its empty state without a leaving animation. The browser's own back button gives no direction. Chat screens are on `sprint-chat` and are not covered.
 Source: The owner's request and four answers in chat, 13 December.
-Status: Built on `motion-refine`; not merged
+Status: Accepted by the owner for merging on 13 December; not yet judged on a real phone
