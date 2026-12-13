@@ -2,6 +2,7 @@
 
 import { signOut } from "@/app/(auth)/actions";
 import { Icon } from "@/components/ui/icons";
+import { stopPush } from "@/lib/push/client";
 
 /**
  * Signs out and loads a new document. A redirect inside the app would leave the pages already
@@ -11,6 +12,8 @@ export function SignOutButton() {
   return (
     <form
       action={async () => {
+        // The next person on a shared computer must not get this member's alerts.
+        await stopPush().catch(() => {});
         await signOut();
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the new document is the point
         window.location.assign("/");

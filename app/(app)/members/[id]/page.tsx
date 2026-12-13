@@ -23,6 +23,7 @@ import { ReportLink } from "../../report/report-link";
 import { MemberCard, type Member as DirectoryMember } from "../../directory/member-card";
 
 import { AdminPanel } from "./admin-panel";
+import { PosterSwitch } from "./poster-switch";
 import { RequestForm } from "./request-form";
 
 export const metadata: Metadata = { title: "Member" };
@@ -366,6 +367,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
       {admin && !own && member.role !== "admin" && member.verification_status !== "unverified" ? (
         <AdminPanel userId={member.id} name={name} suspended={suspended} />
       ) : null}
+      {admin && !own && verified && alumni ? <PosterSwitch userId={member.id} /> : null}
 
       {related.length > 0 ? (
         <section aria-labelledby="related-heading" className="flex flex-col gap-5 border-t border-border pt-8 lg:col-span-2">

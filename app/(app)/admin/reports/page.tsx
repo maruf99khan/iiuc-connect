@@ -18,7 +18,7 @@ import { closeReport, removeMessage } from "./actions";
 
 export const metadata: Metadata = { title: "Reports" };
 
-const KIND = { member: "Member", job: "Job", event: "Event", message: "Message" } as const;
+const KIND = { member: "Member", job: "Job", event: "Event", message: "Message", announcement: "Announcement" } as const;
 const COLUMNS =
   "id, kind, target_id, reason, note, snapshot, created_at, reporter_id, reported_id, closed_at, closing_note, reporter:profiles!reports_reporter_id_fkey(full_name), reported:profiles!reports_reported_id_fkey(full_name), closer:profiles!reports_closed_by_fkey(full_name)";
 
@@ -94,7 +94,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
                     {formatDay(r.created_at)}
                   </p>
                   {text ? (
-                    <details open={r.kind === "message"}>
+                    <details open={r.kind === "message" || r.kind === "announcement"}>
                       <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold underline underline-offset-4">
                         What it said when it was reported
                       </summary>
@@ -105,7 +105,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
                     {r.kind === "member" || r.kind === "message" ? null : deleted(r) ? (
                       <span className="text-muted">The job was deleted.</span>
                     ) : (
-                      <Link href={`/${r.kind}s/${r.target_id}`}>Open the {r.kind}</Link>
+                      <Link href={r.kind === "announcement" ? "/announcements" : `/${r.kind}s/${r.target_id}`}>Open the {r.kind}</Link>
                     )}
                     <Link href={`/members/${r.reported_id}`}>Open {r.reported?.full_name || "the member"}</Link>
                   </div>

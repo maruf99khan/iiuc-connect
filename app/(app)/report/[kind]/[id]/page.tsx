@@ -54,7 +54,9 @@ async function Report({ params }: Pick<PageProps<"/report/[kind]/[id]">, "params
       ? { href: `/members/${id}`, text: "Back to the member" }
       : kind === "message"
         ? { href: chatHref(thing.batchChat ? "batch" : "section"), text: "Back to the chat" }
-        : { href: `/${kind}s/${id}`, text: `Back to the ${kind}` };
+        : kind === "announcement"
+          ? { href: "/announcements", text: "Back to the announcements" }
+          : { href: `/${kind}s/${id}`, text: `Back to the ${kind}` };
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
@@ -96,6 +98,10 @@ async function find(
       batchChat: data?.section_letter === null,
       error,
     };
+  }
+  if (kind === "announcement") {
+    const { data, error } = await supabase.from("announcements").select("title, body, author_id").eq("id", id).maybeSingle();
+    return { name: data?.title, owner: data?.author_id, text: data?.body, error };
   }
   if (kind === "member") {
     const { data, error } = await supabase.from("profiles").select("id, full_name").eq("id", id).maybeSingle();

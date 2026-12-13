@@ -18,6 +18,7 @@ const summary: { icon: IconName; title: string; body: string }[] = [
 ];
 
 const kept = [
+  ["Phone alerts", "If you turn them on, the address your browser gives us to reach that device. Alerts pass through the browser maker's push service and carry one general sentence, no names."],
   ["Your account", "Your email address and a password. The password is handled by our sign-in provider; we never see it."],
   ["Your profile", "Whatever you add: name, headline, about, skills, job title, company, city, industry and links."],
   ["Search summary", "A list of numbers made from your profile text, so the Network search can find you by meaning. It is made on the same server that stores your data and is never sent to another company. It is removed when your profile is set to \"Only me\" or is not verified."],

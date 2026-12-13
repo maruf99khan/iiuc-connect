@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/ui/cn";
 
 import { deleteNotification, markAllRead, openNotification } from "./actions";
+import { AlertsSwitch } from "./alerts-switch";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -80,6 +81,8 @@ async function Notifications({
           ) : undefined
         }
       />
+
+      <AlertsSwitch />
 
       {noticeKey ? <Alert tone="success">{NOTICES[noticeKey]}</Alert> : null}
       {params.problem !== undefined ? (

@@ -1,0 +1,30 @@
+PASS - mentor sees the weekly availability section 
+PASS - adding windows confirms and generates open slots | 36 open slots
+PASS - a window ending before its start is refused and adds nothing | The end must be after the start.
+PASS - a weekly cap of 0 is refused | Choose a number from 1 to 10.
+PASS - a valid mentor profile saves 
+PASS - a graduate's page lists open times to request | 16 times
+PASS - a goal that is too short shows the field error | Use at least 10 characters.
+PASS - a valid request redirects and confirms 
+PASS - a second pending request to the same mentor is refused | You already have a pending request with this mentor, or the slot was just taken.
+PASS - another member sees one fewer open time | 15 vs 16
+PASS - API: another member cannot read the mentor's requests | []
+PASS - the private graduate has a slot of their own to try | [{'id': '59206841-62b5-4bcd-8637-8cd2fa63dbf8'}]
+PASS - API: a private graduate's slot cannot be requested | 403
+PASS - the mentor sees the goal and the first question 
+PASS - accepting with an http link shows the field error | Add a meeting link that starts with https://
+PASS - accepting with an https link redirects and confirms 
+PASS - the mentee sees the link, opening safely 
+PASS - API: another member reads no sessions | []
+PASS - cancelling reopens the slot and removes the link | [{'status': 'open'}]
+PASS - a declined request shows as declined 
+NEED_SQL expiry: run the SQL for this step, then create D:\dev\iiuc-connect\e2e\expiry.done
+PASS - an unanswered request expires 
+PASS - the expired request's slot is open again | 15 times
+NEED_SQL session: run the SQL for this step, then create D:\dev\iiuc-connect\e2e\session.done
+PASS - after the session the mentor sees both outcome buttons 
+PASS - blind rating: the mentor does not yet see the student's rating 
+PASS - after both rate, each sees the other's rating 
+PASS - no uncaught page errors during the run 
+
+26/26 checks passed
