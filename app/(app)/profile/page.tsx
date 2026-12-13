@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { ProfileForm } from "./profile-form";
+import { YourSessionsAndEvents } from "./yours";
 
 export const metadata: Metadata = { title: "Your profile" };
 
@@ -226,6 +227,8 @@ async function Profile({
             ) : null}
           </Card>
         ) : null}
+
+        {verified ? <YourSessionsAndEvents userId={user.id} /> : null}
 
         <ul className="cascade grid gap-4 md:grid-cols-3">
           <Card as="li" className="flex flex-col gap-2">
