@@ -524,3 +524,5 @@ The owner asked for everything the note had marked to do. The chat and the speed
 ## 2026-12-13 — Announcements and phone alerts
 
 The owner chose to build both now. The review found that alerts would keep arriving on a shared computer when a session ended without Sign out; the app and the sign-in pages now stop alerts that belong to nobody signed in. Still true: if nobody opens the site again, the general sentences keep arriving. An old guard test rightly failed on the three new delete rights and was updated. Three migrations and `send-push` went to the hosted project. Alerts need the VAPID pair: `npx web-push generate-vapid-keys`; then `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` in Supabase Edge Function secrets and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` on Vercel, and redeploy. No push has been sent or received anywhere.
+
+Later the same day the owner set the VAPID keys and redeployed. The sender accepted them, and one test notification (kind `verification_approved`, changing nothing in the account) reached the owner's computer through FCM (`sent: 1`). A phone is still untried.

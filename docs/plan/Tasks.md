@@ -108,7 +108,7 @@ Added on 13 December (D-082):
 |---|---|---|---|---|---|
 | [x] | E5 | Own coming sessions and events on the profile (a "Later" item of the Minhaz note, moved up by the owner on 13 December, D-082) | Browser scripts pass; released | | Browser run 49085175701 passed; released 13 December |
 | [x] | E6 | Announcements feed: admins and approved graduates post, no comments (D-082) | Spec approved, pgTAP, browser script, review of the new permission | | pgTAP 028, `e2e/announcements.py`, reviewer pass; released 13 December |
-| [!] | E7 | Phone alerts (D-082) | A real phone receives one | Owner: VAPID keys (Supabase secrets and Vercel) | Built and released 13 December, switched off until the keys are set; never tried on a real device |
+| [~] | E7 | Phone alerts (D-082) | A real phone receives one | Owner: try it on a phone | Keys set; a test alert reached the owner's computer on 13 December. No phone tried yet |
 
 ## D. Evidence, report, defense
 
