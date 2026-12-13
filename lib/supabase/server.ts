@@ -21,6 +21,8 @@ export async function createClient() {
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     {
+      // A query that hangs fails in 15 s, and the page says it could not load.
+      db: { timeout: 15_000 },
       cookies: {
         getAll() {
           return cookieStore.getAll();

@@ -15,6 +15,7 @@ const GOES = [
   "Your profile, your verification requests and your section.",
   "Your mentoring times, requests, sessions and feedback. They go for the other person too.",
   "Jobs you posted, with the applications to them, and applications you sent.",
+  "Everything you wrote in chats.",
   "Your places in events. Coming events you organise are cancelled.",
   "Your ID documents and CVs. The files go within two days.",
 ];

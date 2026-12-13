@@ -140,7 +140,7 @@ export const faqGroups: FaqGroup[] = [
         q: "Someone is rude, or something looks like a scam.",
         a: (
           <p>
-            Use the report link on the member, the job or the event. Only admins read it, and the person is not told.
+            Use the report link on the member, the job, the event or the chat message. Only admins read it, and the person is not told.
             What counts is in <Link href="/rules">the rules</Link>.
           </p>
         ),
@@ -270,6 +270,53 @@ export const faqGroups: FaqGroup[] = [
           <p>
             You can change the time, place, link and seats, or cancel it. The title, text and audience stay as they were
             approved.
+          </p>
+        ),
+      },
+    ],
+  },
+  {
+    id: "chat",
+    title: "Chat",
+    items: [
+      {
+        q: "Who can I chat with?",
+        a: (
+          <p>
+            Your section, and the men or the women of your batch. Men and women have separate chats. Nobody joins or
+            chooses one: it follows the section confirmed by the official student list. Open it from Home or from{" "}
+            <Link href="/chat">Chat</Link>.
+          </p>
+        ),
+      },
+      {
+        q: "Why can I not open a chat?",
+        a: (
+          <p>
+            Your section is not confirmed yet. Chat opens by itself when the official student list confirms it. Graduates
+            are not on that list yet.
+          </p>
+        ),
+      },
+      {
+        q: "Who can read what I write?",
+        a: (
+          <p>
+            Everyone in that chat, also people who join it later. An admin reads a message only when someone reports it,
+            and may be a man or a woman. Messages are deleted after 180 days.
+          </p>
+        ),
+      },
+      {
+        q: "Can I delete a message?",
+        a: <p>Yes, your own, for everyone, while you are still in that chat. A message cannot be edited. If it was reported, the report keeps a copy.</p>,
+      },
+      {
+        q: "Are there limits?",
+        a: (
+          <p>
+            Up to 1,000 characters a message, 10 messages a minute and 200 in 24 hours. Text and https links only. Your
+            profile has to be visible to members, so others see who writes.
           </p>
         ),
       },

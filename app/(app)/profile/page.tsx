@@ -219,6 +219,11 @@ async function Profile({
                 ) : null}
               </ul>
             )}
+            {groups?.section_letter ? (
+              <Link href="/chat" className="self-start">
+                Open your chats
+              </Link>
+            ) : null}
           </Card>
         ) : null}
 

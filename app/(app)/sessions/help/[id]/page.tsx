@@ -75,11 +75,15 @@ async function HelpRequest({ params }: Pick<PageProps<"/sessions/help/[id]">, "p
     const eligible = (others.data ?? []).filter(
       (o) => o.profile.affiliation === "alumni" && isVerified(o.profile.verification_status) && o.profile.visibility !== "private",
     );
-    const states = await Promise.all(eligible.map((o) => supabase.rpc("help_state", { p_graduate: o.id })));
-    const peopleError = others.error ?? states.find((s) => s.error)?.error;
+    // One call for all of them; the database answers with those who can be asked now.
+    const open = eligible.length
+      ? await supabase.rpc("help_open", { p_graduates: eligible.map((o) => o.id) })
+      : { data: [], error: null };
+    const peopleError = others.error ?? open.error;
     if (peopleError) console.error("help suggestions failed:", peopleError.code);
+    const canBeAsked = new Set(open.data ?? []);
     candidates = peopleError ? null : eligible
-      .filter((_, i) => states[i]?.data === "open")
+      .filter((o) => canBeAsked.has(o.id))
       .map((o) => ({ id: o.id, name: o.profile.full_name || "Name not given", headline: o.profile.headline }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }

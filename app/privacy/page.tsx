@@ -25,16 +25,17 @@ const kept = [
   ["The student list", "The official list of CSE students: student ID, name, batch and section. It includes students who have not joined. We use it only to confirm sections."],
   ["Mentorship", "Mentor settings, session requests (goal and questions), meeting links, session outcomes and feedback."],
   ["Written help", "Requests for written help: what they are about, the questions, any link, the answer or what was done instead, when, and whether the student said it was useful. For a graduate, also whether they take such requests and how many a month. They go with either person's account."],
+  ["Chat", "What you write to your section or to the men or women of your batch, when, and when you last opened each chat. For up to two days we also keep the times you sent something, for the limits. Messages are deleted after 180 days, when you delete them (only while you are still in that chat), or with your account."],
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
   ["Events", "Events you create, which ones you join, and an admin's decision on each."],
   ["Suspensions", "When an admin suspends a member or lifts it: the reason, the date and which admin. It cannot be edited, and it goes when the account goes."],
-  ["Reports", "When a member reports someone, a job or an event: who sent it, the reason, what they wrote, a copy of what it was about, and an admin's note. It is deleted 12 months after it was closed, or with the account it is about."],
+  ["Reports", "When a member reports someone, a job, an event or a chat message: who sent it, the reason, what they wrote, a copy of what it was about, and an admin's note. It is deleted 12 months after it was closed, or with the account it is about."],
   ["Notifications", "A short record of what changed on your verification, sessions, written help, jobs, events and reports. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
 ] as const;
 
 const seen = [
   ["Your student ID", "You and admins."],
-  ["Your section", "You and admins. Sections are separate for men and women, so it is kept off your profile and out of search. Others in your section will know you are in it when you take part in its group."],
+  ["Your section", "You and admins. Sections are separate for men and women, so it is kept off your profile and out of search. Others in your section will know you are in it when you write in its chat or join its events."],
   ["The student list", "Admins only."],
   ["Verification documents", "You and admins."],
   ["Profile details", "Whoever your visibility setting allows: verified IIUC members, or only you. Visitors who are not signed in see no profiles. Admins can open any profile, to deal with a problem."],
@@ -44,6 +45,8 @@ const seen = [
   ["A CV", "You and the person who posted the job. Admins cannot open it."],
   ["Session requests and feedback", "You, the other person in the session, and admins."],
   ["A written request and its answer", "The two of you only. Admins cannot open it. If you report a person, admins read what you write in the report."],
+  ["A chat message", "Your confirmed section, or the men or the women of your batch, whichever you wrote to. That includes people who join later. An admin reads a message only when someone reports it, and that admin may be a man or a woman. Messages are not encrypted from end to end, so whoever runs the database could read them."],
+  ["Who is a man or a woman", "A chat is for men or for women, so your name in one tells its readers which you are. It comes from the official student list and is shown nowhere else to members."],
   ["An event", "The people it is for: all verified members, one batch or one section. Admins read every event, including a section's, because they approve it."],
   ["That you are going to an event", "The organiser and admins see your name. Others see only how many are going."],
   ["An event's online link", "People who are going, the organiser and admins."],

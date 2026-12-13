@@ -23,6 +23,8 @@ export async function healStaleEmbeddings(config: {
   try {
     await fetch(`${config.url}/functions/v1/embed`, {
       method: "POST",
+      // It runs after the page is sent; a hung call must not keep the server busy.
+      signal: AbortSignal.timeout(20_000),
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${config.token}`,

@@ -104,3 +104,24 @@ commit;
 
 -- WHEN REAL MEMBERS ARE ONBOARDED: remove the accounts and everything they own.
 delete from auth.users where id::text like 'e2ef4000-%' and email like 'tmp-forms-%@example.com';
+
+-- BEFORE e2e/chat.py: batch 999, section Z. tmp-forms-2 and -3 are women; tmp-forms-1 is a man, and an
+-- admin for the length of the run only.
+begin;
+select private.transition_verification(id, 'verified_student', null, 'e2e', null) from public.profiles
+ where id = 'e2ef4000-0000-4000-8000-000000000003' and verification_status = 'email_verified';
+update public.profiles set department = 'CSE', batch = '999', visibility = 'iiuc_community' where id::text like 'e2ef4000-%';
+insert into public.member_sections (user_id, section_letter, section_gender)
+select id, 'Z', case when id = 'e2ef4000-0000-4000-8000-000000000001' then 'M' else 'F' end
+  from public.profiles where id::text like 'e2ef4000-%'
+on conflict (user_id) do update set section_letter = excluded.section_letter, section_gender = excluded.section_gender;
+update public.profiles set role = 'admin' where id = 'e2ef4000-0000-4000-8000-000000000001';
+commit;
+
+-- AFTER e2e/chat.py, always; then the AFTER of e2e/events.py, which puts the rest back.
+begin;
+delete from public.chat_messages where batch = '999';
+delete from public.chat_seen where user_id::text like 'e2ef4000-%';
+delete from private.chat_sends where sender_id::text like 'e2ef4000-%';
+delete from public.reports where kind = 'message' and reported_id::text like 'e2ef4000-%';
+commit;

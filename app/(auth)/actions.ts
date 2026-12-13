@@ -292,6 +292,11 @@ export async function updatePassword(
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
-  redirect("/");
+  const { error } = await supabase.auth.signOut();
+  if (error) {
+    // Supabase did not answer, so at least this browser forgets the session.
+    console.error("sign out failed:", error.code ?? error.name);
+    await supabase.auth.signOut({ scope: "local" });
+  }
+  // No redirect: the button then loads a new document, see SignOutButton.
 }

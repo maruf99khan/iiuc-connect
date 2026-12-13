@@ -88,6 +88,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
   if (!member) notFound();
   const verified = isVerified(member.verification_status);
   const suspended = member.verification_status === "suspended";
+  const alumni = member.affiliation === "alumni";
   if (own && suspended) redirect("/verify");
   const hidden = member.visibility === "private" || !verified;
   if (!own && !admin && hidden) notFound();
@@ -106,34 +107,41 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
       : null;
   const work = workLine(member);
   const name = member.full_name || "Name not given";
-  const alumni = member.affiliation === "alumni";
 
-  // A graduate's mentor settings and open times, for another verified member to
-  // request. Row Level Security already hides a private mentor's slots.
-  const { data: mentor } =
-    member.affiliation === "alumni" && !hidden && !own
-      ? await supabase
-          .from("mentor_profiles")
-          .select("accepting_requests, expertise_areas, max_sessions_per_week")
-          .eq("id", id)
-          .maybeSingle()
-      : { data: null };
-  const { data: slots } = mentor?.accepting_requests
-    ? await supabase
-        .from("mentor_slots")
-        .select("id, starts_at")
-        .eq("mentor_id", id)
-        .eq("status", "open")
-        .gt("starts_at", bookableAfter())
-        .order("starts_at")
-        .limit(40)
-    : { data: null };
-
-  // Written help has its own switch, and its own count that only the database can see.
-  const help =
+  // Three questions that do not wait for each other. First, a graduate's mentor settings and
+  // open times, for another verified member to request. Row Level Security already hides a
+  // private mentor's slots. Second, written help, which has its own switch and its own count
+  // that only the database can see. Third, others from the same department, so a sparse
+  // profile still leads somewhere: the directory's own search, so visibility rules apply.
+  const [{ mentor, slots }, help, found] = await Promise.all([
+    (async () => {
+      const { data: mentor } =
+        alumni && !hidden && !own
+          ? await supabase
+              .from("mentor_profiles")
+              .select("accepting_requests, expertise_areas, max_sessions_per_week")
+              .eq("id", id)
+              .maybeSingle()
+          : { data: null };
+      const { data: slots } = mentor?.accepting_requests
+        ? await supabase
+            .from("mentor_slots")
+            .select("id, starts_at")
+            .eq("mentor_id", id)
+            .eq("status", "open")
+            .gt("starts_at", bookableAfter())
+            .order("starts_at")
+            .limit(40)
+        : { data: null };
+      return { mentor, slots };
+    })(),
     alumni && !hidden && !own && me && isVerified(me.verification_status)
-      ? await supabase.rpc("help_state", { p_graduate: id })
-      : null;
+      ? supabase.rpc("help_state", { p_graduate: id })
+      : null,
+    !own && !hidden && member.department
+      ? supabase.rpc("search_members", { p_query: member.department, p_limit: 5, p_offset: 0 })
+      : null,
+  ]);
   if (help?.error) console.error("member page: help state failed:", help.error.code);
   const helpState = help?.data;
 
@@ -143,20 +151,8 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
     portfolio && { href: portfolio, text: "Portfolio or personal site (opens in a new tab)" },
   ].filter((l): l is { href: string; text: string } => Boolean(l));
 
-  // Others from the same department, so a sparse profile still leads somewhere. The search is the
-  // directory's own, so visibility rules apply; the member and the viewer are left out.
-  const related: DirectoryMember[] =
-    !own && !hidden && member.department
-      ? ((
-          await supabase.rpc("search_members", {
-            p_query: member.department,
-            p_limit: 5,
-            p_offset: 0,
-          })
-        ).data ?? [])
-          .filter((m) => m.id !== member.id)
-          .slice(0, 4)
-      : [];
+  // The member and the viewer are left out.
+  const related: DirectoryMember[] = (found?.data ?? []).filter((m) => m.id !== member.id).slice(0, 4);
 
   const glance = [
     ["Status", verified ? (alumni ? "IIUC graduate" : "IIUC student") : suspended ? "Suspended" : "Not verified yet"],

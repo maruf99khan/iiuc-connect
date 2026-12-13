@@ -151,7 +151,7 @@ insert into _tap_out (line) select extensions.throws_ok($$ update public.mentor_
 insert into _tap_out (line) select extensions.throws_ok($$ insert into public.mentor_availability_rules (weekday, start_time, end_time) values (2, '20:00', '21:00') $$, '23505', null, 'the same weekly rule cannot be saved twice');
 reset role;
 insert into _tap_out (line) select extensions.is((select count(*) from pg_proc p where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')), 0::bigint, 'a visitor may call no function of the exposed schema');
-insert into _tap_out (line) select extensions.is((select string_agg(table_name || ' ' || privilege_type, ', ' order by table_name) from information_schema.role_table_grants where grantee = 'authenticated' and table_schema = 'public' and privilege_type <> 'SELECT'), 'jobs DELETE, mentor_availability_rules DELETE, notifications DELETE', 'members have no other privilege to write a whole table');
+insert into _tap_out (line) select extensions.is((select string_agg(table_name || ' ' || privilege_type, ', ' order by table_name) from information_schema.role_table_grants where grantee = 'authenticated' and table_schema = 'public' and privilege_type <> 'SELECT'), 'chat_messages DELETE, jobs DELETE, mentor_availability_rules DELETE, notifications DELETE', 'members have no other privilege to write a whole table');
 
 -- 2. A suspended member reads none of it.
 set local role authenticated; select pg_temp.act(1); select public.suspend_member(pg_temp.person(n), 'Probe reason.') from unnest(array[3,4,5]) n;

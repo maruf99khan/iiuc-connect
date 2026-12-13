@@ -14,7 +14,7 @@ const rules = [
   ["Be respectful", "No insults, threats or harassment. If someone says no, or does not answer, leave it there."],
   ["No spam and no paid schemes", "Never ask for money for a job, an interview, a session or a place in an event. No selling and no investment offers."],
   ["Post only what is real", "Jobs and events must exist. Close or cancel them when they no longer do."],
-  ["Keep section events inside the section", "Do not pass on their place, their link or who is coming. The same goes for anything a member tells you in a session."],
+  ["Keep the section's things inside the section", "Do not pass on an event's place, link or who is coming, or what someone wrote in a chat. The same goes for anything a member tells you in a session."],
 ] as const;
 
 export default function RulesPage() {
@@ -39,8 +39,8 @@ export default function RulesPage() {
           When someone breaks a rule
         </h2>
         <ul className="mt-4 flex list-disc flex-col gap-3 pl-5 text-lg leading-8 text-muted">
-          <li>Use the report link on the member, the job or the event. Only admins read it, and the person is not told.</li>
-          <li>An admin reads it. They may close the job, cancel the event or suspend the member.</li>
+          <li>Use the report link on the member, the job, the event or the chat message. Only admins read it, and the person is not told.</li>
+          <li>An admin reads it. They may close the job, cancel the event, remove the message or suspend the member.</li>
           <li>A suspended member is told why and whom to ask. An admin can lift it.</li>
           <li>You are told when your report was looked at, but not what was done.</li>
         </ul>

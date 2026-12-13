@@ -30,6 +30,7 @@ describe("securityHeaders", () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
     expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("connect-src 'self' https:");
   });
 
   it("has no duplicate header names", () => {

@@ -18,7 +18,7 @@ with s(id, code, letter, gender) as (values
   ('d4000000-0000-4000-8000-000000000047'::uuid, 'DEMO-B47', 'D', 'M'),
   ('d4000000-0000-4000-8000-000000000048'::uuid, 'DEMO-B48', 'D', 'F'),
   ('d4000000-0000-4000-8000-000000000055'::uuid, 'DEMO-B55', 'E', 'M'),
-  ('d4000000-0000-4000-8000-000000000056'::uuid, 'DEMO-B56', 'E', 'F'),
+  ('d4000000-0000-4000-8000-000000000056'::uuid, 'DEMO-B56', 'D', 'F'),
   ('d4000000-0000-4000-8000-000000000063'::uuid, 'DEMO-B63', null, null),
   ('d4000000-0000-4000-8000-000000000064'::uuid, 'DEMO-B64', null, null)
 ),
@@ -29,7 +29,7 @@ insert into public.student_directory (student_id, full_name, batch, section_lett
 select s.code, p.full_name, p.batch, s.letter, s.gender
   from s join public.profiles p on p.id = s.id
  where s.letter is not null
-on conflict (student_id) do nothing;
+on conflict (student_id) do update set section_letter = excluded.section_letter, section_gender = excluded.section_gender;
 
 select count(*) filter (where private.place_from_directory(pp.user_id, null, 'directory_import')) as confirmed
   from public.profile_private pp where pp.student_id like 'DEMO-%';

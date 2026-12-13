@@ -1,6 +1,7 @@
 import "server-only";
 
 import { io } from "next/cache";
+import { cache } from "react";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,8 +16,10 @@ export type CurrentUser = {
  * getClaims() verifies the token's signature, so the id can be trusted for
  * display and for deciding where to redirect. It is not an authorization
  * check: Row Level Security decides what this user may read or change.
+ *
+ * cache(): the header and the page both ask; one request answers once.
  */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   // Checking a token's expiry reads the clock, and Cache Components refuses a
   // clock read inside the prerendered shell. io() keeps everything after this
   // line at request time, which is right for per-member content anyway.
@@ -34,4 +37,4 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     id: claims.sub,
     email: typeof claims.email === "string" ? claims.email : null,
   };
-}
+});

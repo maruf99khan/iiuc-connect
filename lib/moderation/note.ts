@@ -33,6 +33,7 @@ const TEXT = new Map([
   ["write a note", "Write a few words, at least 5 characters."],
   ["no such job", "This job no longer exists."],
   ["your own", "This job is yours. Close it as its poster."],
+  ["already gone", "This message is already gone. Close the report instead."],
   ["already closed", "This is already closed. Reload the page."],
 ]);
 

@@ -2,12 +2,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 
-import { signOut } from "@/app/(auth)/actions";
 import { UnreadCount } from "@/app/(app)/unread-count";
 import { Ambient } from "@/components/motion/ambient";
 import { Icon } from "@/components/ui/icons";
+import { getCurrentUser } from "@/lib/auth/session";
 
 import { IconLink, TabBar, TopNav } from "./nav-links";
+import { OneMemberPerTab } from "./one-member-per-tab";
+import { SignOutButton } from "./sign-out-button";
 import { SkipLink } from "./skip-link";
 
 const iconLink =
@@ -68,12 +70,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <span className="tip">Profile</span>
               </IconLink>
             </Suspense>
-            <form action={signOut}>
-              <button type="submit" className="button button-quiet min-h-11 px-3 text-sm md:px-4">
-                <Icon name="logout" />
-                <span className="sr-only md:not-sr-only">Sign out</span>
-              </button>
-            </form>
+            <SignOutButton />
+            <Suspense fallback={null}>
+              <Member />
+            </Suspense>
           </div>
         </div>
       </header>
@@ -90,4 +90,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Suspense>
     </div>
   );
+}
+
+async function Member() {
+  const user = await getCurrentUser();
+  return user ? <OneMemberPerTab id={user.id} /> : null;
 }

@@ -62,25 +62,24 @@ async function Queue({
   const paths = requests.flatMap((r) =>
     r.verification_documents.map((d) => d.storage_path),
   );
-  const { data: signed } = paths.length
-    ? await supabase.storage
-        .from("verification-documents")
-        .createSignedUrls(paths, SIGNED_URL_SECONDS)
-    : { data: [] };
+  const studentIds = requests.flatMap((r) => (r.claimed_student_id ? [r.claimed_student_id] : []));
+  const [{ data: signed }, { data: directory, error: directoryError }, { data: purgeLate, error: purgeError }] =
+    await Promise.all([
+      paths.length
+        ? supabase.storage.from("verification-documents").createSignedUrls(paths, SIGNED_URL_SECONDS)
+        : { data: [] },
+      studentIds.length
+        ? supabase
+            .from("student_directory")
+            .select("student_id, full_name, batch, section_letter, section_gender")
+            .in("student_id", studentIds)
+        : { data: [], error: null },
+      supabase.rpc("purge_is_late"),
+    ]);
   const urlFor = new Map(
     (signed ?? []).map((s) => [s.path, s.signedUrl] as const),
   );
-
-  const studentIds = requests.flatMap((r) => (r.claimed_student_id ? [r.claimed_student_id] : []));
-  const { data: directory, error: directoryError } = studentIds.length
-    ? await supabase
-        .from("student_directory")
-        .select("student_id, full_name, batch, section_letter, section_gender")
-        .in("student_id", studentIds)
-    : { data: [], error: null };
   const directoryRow = new Map((directory ?? []).map((d) => [d.student_id, d] as const));
-
-  const { data: purgeLate, error: purgeError } = await supabase.rpc("purge_is_late");
   if (purgeError) console.error("purge check failed:", purgeError.code);
 
   const notice =

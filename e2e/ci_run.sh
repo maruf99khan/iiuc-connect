@@ -32,6 +32,11 @@ values ('e2ef4000-0000-4000-8000-000000000001', 1, '18:00', '19:00'), ('e2ef4000
        ('e2ef4000-0000-4000-8000-000000000001', 5, '18:00', '19:00');
 SQL
       ;;
+    chat)
+      block "-- BEFORE e2e/chat.py"
+      # More than one page of older messages for the women of the batch.
+      sql -c "insert into public.chat_messages (sender_id, department, batch, section_gender, body, created_at) select 'e2ef4000-0000-4000-8000-000000000002', 'CSE', '999', 'F', 'Older message ' || n, now() - interval '3 days' + n * interval '1 minute' from generate_series(1, 60) n"
+      ;;
     events) block "-- BEFORE e2e/events.py" ;;
     loop) block "-- BEFORE e2e/loop.py" ;;
     ui_audit)
@@ -39,7 +44,7 @@ SQL
       sql -c "update public.profiles set role = 'admin' where full_name = 'Ayesha Audit'"
       ;;
     uat)
-      for f in demo_data demo_data_more demo_directory demo_events; do sql -f "supabase/demo/$f.sql"; done
+      for f in demo_data demo_data_more demo_directory demo_events demo_chat; do sql -f "supabase/demo/$f.sql"; done
       sql -c "update public.profiles set role = 'admin' where full_name = 'Tmp Mentor'"
       sed "s/select 'CHANGE-ME'::text as word/select '$FORMS_PASSWORD'::text as word/" docs/uat/accounts_setup.sql | sql
       ;;

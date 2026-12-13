@@ -24,6 +24,7 @@ describe("noteMessage", () => {
   it("says what the database refused in plain words", () => {
     expect(noteMessage("already suspended")).toBe("This member is already suspended. Reload the page.");
     expect(noteMessage("not an admin")).toContain("Admins cannot be suspended");
+    expect(noteMessage("already gone")).toContain("Close the report instead");
     expect(noteMessage("already closed")).toBe("This is already closed. Reload the page.");
   });
 

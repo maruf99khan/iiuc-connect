@@ -11,5 +11,7 @@ export function createClient() {
   return createBrowserClient<Database>(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    // Chat waits for one answer before it asks again, so no query may hang for good.
+    { db: { timeout: 15_000 } },
   );
 }
