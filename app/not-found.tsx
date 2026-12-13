@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SignInLink } from "@/components/shell/account-link";
 import { InfoPage } from "@/components/shell/info-page";
 import { LinkButton } from "@/components/ui/button";
 
@@ -29,7 +30,7 @@ export default function NotFound() {
         </LinkButton>
       </div>
       <p className="mt-8 text-muted">
-        Still lost? <Link href="/help">Read the questions</Link> or <Link href="/sign-in">sign in</Link>.
+        Still lost? <Link href="/help">Read the questions</Link> or <SignInLink label="sign in" signedInLabel="go to your dashboard" />.
       </p>
     </InfoPage>
   );
