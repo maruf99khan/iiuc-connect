@@ -4,7 +4,7 @@ Updated: 2026-12-13 · Features stop on 25 December (D-064) · Pre-defense: abou
 
 ## Today's position
 
-Later on 13 December the group chat and the speed fixes were **released** (`330292c`, all browser jobs passed). Where the two paragraphs below say `sprint-chat` is not released, this replaces them. In progress (D-082): own sessions and events on the profile (`sprint-profile-own`), then an announcements feed and phone alerts, which wait for the owner's answers.
+Later on 13 December the group chat and the speed fixes were **released** (`330292c`, all browser jobs passed). Where the two paragraphs below say `sprint-chat` is not released, this replaces them. In progress (D-082): own sessions and events on the profile (done and released), then an announcements feed and phone alerts, which wait for the owner's answers.
 
 On 13 December the app was checked against a list of 33 speed measures (task C3f, D-080). Most were already in place; the gaps are fixed on `sprint-chat`, not released. On the owner's yes the migration `help_open` (one call instead of up to fifty on the written-question page, and one missing index) is applied to the hosted database, ahead of the release; the live code does not use it yet. All 18 browser scripts and CI passed at `3c6c0e3`. Next step for this work: release with `sprint-chat`, on the owner's yes; nothing of it is left uncommitted. Evidence: `docs/evidence/2026-12-13_performance_review.txt`.
 

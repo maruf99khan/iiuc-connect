@@ -106,7 +106,7 @@ Added on 13 December (D-082):
 
 | Status | ID | Task | Done when | Needs | Proof |
 |---|---|---|---|---|---|
-| [ ] | E5 | Own coming sessions and events on the profile (a "Later" item of the Minhaz note, moved up by the owner on 13 December, D-082) | Browser scripts pass; released | | Built on `sprint-profile-own`, browser run started |
+| [x] | E5 | Own coming sessions and events on the profile (a "Later" item of the Minhaz note, moved up by the owner on 13 December, D-082) | Browser scripts pass; released | | Browser run 49085175701 passed; released 13 December |
 | [ ] | E6 | Announcements feed: admins and approved graduates post, no comments (D-082) | Spec approved, pgTAP, browser script, review of the new permission | Owner's answers | |
 | [ ] | E7 | Phone alerts (D-082) | Spec approved; a real phone receives one | Owner's answers, keys on Vercel | |
 
