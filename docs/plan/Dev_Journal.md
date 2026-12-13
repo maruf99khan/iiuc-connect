@@ -520,3 +520,7 @@ The owner saw it on Help and About. The public bar, footer, "Create an account" 
 ## 2026-12-13 — Chat released, and the "Later" list started
 
 The owner asked for everything the note had marked to do. The chat and the speed fixes were merged with the motion work (conflicts only in records, the browser workflow and `ci_run.sh`), all 20 browser jobs passed after one job was re-run (GitHub's machine had the database port taken), and `330292c` went to `main`. A signed-out visit to `/chat` on the live site now asks to sign in. The hosted database was not re-tested with pgTAP that day; its migrations are listed and the security advisor shows no new kind of warning. Then the profile got a list of one's own coming sessions and events.
+
+## 2026-12-13 — Announcements and phone alerts
+
+The owner chose to build both now. The review found that alerts would keep arriving on a shared computer when a session ended without Sign out; the app and the sign-in pages now stop alerts that belong to nobody signed in. Still true: if nobody opens the site again, the general sentences keep arriving. An old guard test rightly failed on the three new delete rights and was updated. Three migrations and `send-push` went to the hosted project. Alerts need the VAPID pair: `npx web-push generate-vapid-keys`; then `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` in Supabase Edge Function secrets and `NEXT_PUBLIC_VAPID_PUBLIC_KEY` on Vercel, and redeploy. No push has been sent or received anywhere.

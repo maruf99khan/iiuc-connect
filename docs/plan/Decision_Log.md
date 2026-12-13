@@ -940,4 +940,4 @@ Rationale: The owner: "add everything agreed to do now, later, or if have time o
 Alternatives considered: Leaving them until after the pre-defense, as the note and D-064 had it
 Trade-offs accepted: Twelve days remain before features stop on 25 December, and testing with people and the report compete for them. Phone alerts are the likeliest to miss the date. Minhajul has still not agreed the list (task O4)
 Source: The owner in chat, 13 December
-Status: Accepted; the feed and the alerts wait for a one-page spec
+Status: Accepted; the owner answered "Build both now" to the short spec in chat. Feed released 13 December; alerts released switched off until the VAPID keys are set
