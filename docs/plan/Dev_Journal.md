@@ -516,3 +516,7 @@ The owner asked for 33 common speed measures to be applied. Most were already th
 ## 2026-12-13 — Public pages said "Sign in" to signed-in members
 
 The owner saw it on Help and About. The public bar, footer, "Create an account" buttons and not-found page never looked at the session. They now read whether the session cookie exists, in the browser, so the pages stay prerendered (`components/shell/account-link.tsx`). Checked on the dev server with a made-up cookie, both ways; not with a real sign-in. Sent to `main` on its own, without the chat work on `sprint-chat`.
+
+## 2026-12-13 — Chat released, and the "Later" list started
+
+The owner asked for everything the note had marked to do. The chat and the speed fixes were merged with the motion work (conflicts only in records, the browser workflow and `ci_run.sh`), all 20 browser jobs passed after one job was re-run (GitHub's machine had the database port taken), and `330292c` went to `main`. A signed-out visit to `/chat` on the live site now asks to sign in. The hosted database was not re-tested with pgTAP that day; its migrations are listed and the security advisor shows no new kind of warning. Then the profile got a list of one's own coming sessions and events.

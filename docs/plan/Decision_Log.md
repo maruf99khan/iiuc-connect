@@ -920,7 +920,7 @@ Rationale: Data is per member and guarded by row security, so a shared cache ris
 Alternatives considered: Vercel Speed Insights (needs the privacy page changed and a dashboard switch); leaving the one repeated database call and the unindexed foreign key (the owner said yes on 13 December: `help_open` and `session_feedback_reviewer_idx`, migration `20261213110000_help_open`, applied to the hosted database before release).
 Trade-offs accepted: A replaced logo or photo can stay old in a browser for up to a day. The 15 seconds covers database queries only, not sign-in or file uploads. A write that times out may still have been saved.
 Source: The owner's request of 13 December.
-Status: Accepted; on `sprint-chat`, not released
+Status: Accepted; released to `main` on 13 December (`330292c`)
 
 Decision #: D-081
 Date: 2026-12-13
@@ -931,3 +931,13 @@ Alternatives considered: Honouring reduced motion for the new motion, or site-wi
 Trade-offs accepted: More motion widens the accessibility gap of D-041 and D-043. Magnetic reaches only the two landing hero buttons, since no other button is large. A list that becomes empty changes to its empty state without a leaving animation. The browser's own back button gives no direction. Chat screens are on `sprint-chat` and are not covered.
 Source: The owner's request and four answers in chat, 13 December.
 Status: Accepted by the owner for merging on 13 December; not yet judged on a real phone
+
+Decision #: D-082
+Date: 2026-12-13
+Module: Scope
+Decision: Release the group chat and the speed fixes, and build the three items the Minhaz note marked "Later" now: own sessions and events on the profile, an announcements feed, phone alerts
+Rationale: The owner: "add everything agreed to do now, later, or if have time ones immediately from the report"
+Alternatives considered: Leaving them until after the pre-defense, as the note and D-064 had it
+Trade-offs accepted: Twelve days remain before features stop on 25 December, and testing with people and the report compete for them. Phone alerts are the likeliest to miss the date. Minhajul has still not agreed the list (task O4)
+Source: The owner in chat, 13 December
+Status: Accepted; the feed and the alerts wait for a one-page spec

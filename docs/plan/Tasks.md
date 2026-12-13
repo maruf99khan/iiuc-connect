@@ -102,6 +102,14 @@ On the site as it is now, with the made-up members.
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
 | [ ] | C7 | Stop adding features | From here only faults are fixed | C6 | |
 
+Added on 13 December (D-082):
+
+| Status | ID | Task | Done when | Needs | Proof |
+|---|---|---|---|---|---|
+| [ ] | E5 | Own coming sessions and events on the profile (a "Later" item of the Minhaz note, moved up by the owner on 13 December, D-082) | Browser scripts pass; released | | Built on `sprint-profile-own`, browser run started |
+| [ ] | E6 | Announcements feed: admins and approved graduates post, no comments (D-082) | Spec approved, pgTAP, browser script, review of the new permission | Owner's answers | |
+| [ ] | E7 | Phone alerts (D-082) | Spec approved; a real phone receives one | Owner's answers, keys on Vercel | |
+
 ## D. Evidence, report, defense
 
 | | # | Task | Finished when | Needs | Proof |
