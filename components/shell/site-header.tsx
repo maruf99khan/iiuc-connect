@@ -4,10 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 
+import { SignInLink } from "./account-link";
+
 /**
- * Top bar of the public landing page. Shapeless over the top of the hero; on scroll it gathers into
- * a rounded glass bar (`.glass-nav`, driven by --glass from 0 to 1). It offers only "Sign in": the
- * page's one "Create an account" is in the hero.
+ * Top bar of the public pages. Shapeless over the top of the hero; on scroll it gathers into
+ * a rounded glass bar (`.glass-nav`, driven by --glass from 0 to 1). It offers only "Sign in", or
+ * "Dashboard" to a signed-in member: the landing page's one "Create an account" is in the hero.
  */
 export function SiteHeader() {
   const bar = useRef<HTMLDivElement>(null);
@@ -47,12 +49,7 @@ export function SiteHeader() {
           IIUC Connect
         </Link>
         <nav aria-label="Main" className="flex items-center">
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline"
-          >
-            Sign in
-          </Link>
+          <SignInLink className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline" />
         </nav>
       </div>
     </header>

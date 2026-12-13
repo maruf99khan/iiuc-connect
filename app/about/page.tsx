@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { RouteLink } from "@/components/landing/route-link";
 import { Headline, Reveal } from "@/components/motion/primitives";
+import { JoinButton } from "@/components/shell/account-link";
 import { InfoPage } from "@/components/shell/info-page";
 import { LinkButton } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icons";
@@ -159,9 +160,7 @@ export default function AboutPage() {
           <LinkButton href="/help" variant="quiet" className="rounded-full">
             Read the questions
           </LinkButton>
-          <LinkButton href="/sign-up" icon="arrow-right" className="rounded-full">
-            Create an account
-          </LinkButton>
+          <JoinButton icon="arrow-right" className="rounded-full" />
         </div>
       </Reveal>
     </InfoPage>

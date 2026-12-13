@@ -508,3 +508,7 @@ Asked for a read-only audit like a developer who inherited the code. The databas
 
 The owner asked for 33 common speed measures to be applied. Most were already there, from the platform or from earlier work, and several would have hurt: a shared cache next to row security, or a speed tracker on a site that promises none. Five small gaps were real. Two of them, the repeated database call on the written-question page and a missing index, need a migration and were left for a yes. Nothing was timed before and after.
 
+
+## 2026-12-13 — Public pages said "Sign in" to signed-in members
+
+The owner saw it on Help and About. The public bar, footer, "Create an account" buttons and not-found page never looked at the session. They now read whether the session cookie exists, in the browser, so the pages stay prerendered (`components/shell/account-link.tsx`). Checked on the dev server with a made-up cookie, both ways; not with a real sign-in. Sent to `main` on its own, without the chat work on `sprint-chat`.

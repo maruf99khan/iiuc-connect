@@ -1,12 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { SignInLink } from "./account-link";
+
+const linkClass =
+  "inline-flex min-h-11 min-w-11 items-center text-sm font-semibold text-foreground no-underline hover:underline";
+
 const links = [
   { href: "/about", label: "About" },
   { href: "/help", label: "Help and questions" },
   { href: "/rules", label: "Rules" },
   { href: "/privacy", label: "Privacy" },
-  { href: "/sign-in", label: "Sign in" },
 ] as const;
 
 /** Footer of the public pages. Says only what is true. */
@@ -27,14 +31,14 @@ export function SiteFooter() {
           <ul className="flex flex-wrap gap-x-6 gap-y-1 sm:justify-end">
             {links.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="inline-flex min-h-11 min-w-11 items-center text-sm font-semibold text-foreground no-underline hover:underline"
-                >
+                <Link href={item.href} className={linkClass}>
                   {item.label}
                 </Link>
               </li>
             ))}
+            <li>
+              <SignInLink className={linkClass} />
+            </li>
           </ul>
         </nav>
       </div>

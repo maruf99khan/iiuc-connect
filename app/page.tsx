@@ -6,6 +6,7 @@ import { JobsDemo, NotifyDemo, PrivacyDemo, RequestDemo, SearchDemo } from "@/co
 import { GlobeHero } from "@/components/landing/globe-hero";
 import { RouteLink } from "@/components/landing/route-link";
 import { Headline, Live, PinnedScene, Reveal, Scene, Tilt } from "@/components/motion/primitives";
+import { JoinButton } from "@/components/shell/account-link";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { SkipLink } from "@/components/shell/skip-link";
@@ -98,15 +99,12 @@ export default function HomePage() {
                 Chittagong. Find people by skill, book a mentor and see jobs.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
-                <LinkButton
-                  href="/sign-up"
+                <JoinButton
                   variant="quiet"
                   size="lg"
                   icon="arrow-right"
                   className="rounded-full border-transparent bg-white text-forest hover:bg-white/90"
-                >
-                  Create an account
-                </LinkButton>
+                />
               </div>
             </div>
           }
