@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { MovingList } from "@/components/motion/flow";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge, type Tone } from "@/components/ui/badge";
 import { Reveal } from "@/components/motion/primitives";
@@ -290,7 +291,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
               action={kind ? <LinkButton href="/jobs" variant="quiet">See all jobs</LinkButton> : undefined}
             />
           ) : (
-            <ul className="flex flex-col gap-3">
+            <MovingList className="flex flex-col gap-3">
               {shown.map((job) => (
                 <Reveal as="li" from="rise" key={job.id}>
                 <div
@@ -338,7 +339,7 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
                 </div>
                 </Reveal>
               ))}
-            </ul>
+            </MovingList>
           )}
         </section>
       </SidePanelLayout>

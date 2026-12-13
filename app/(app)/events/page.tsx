@@ -3,8 +3,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { MovingList } from "@/components/motion/flow";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Pills } from "@/components/motion/pills";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { audienceFilter } from "@/lib/events/audience";
@@ -101,7 +103,7 @@ async function Events({ searchParams }: Pick<PageProps<"/events">, "searchParams
         />
       ) : (
         <>
-          <nav aria-label="Which events" className="flex flex-wrap gap-2">
+          <Pills label="Which events" className="flex flex-wrap gap-2">
             {(Object.keys(VIEWS) as View[]).map((key) => (
               <Link
                 key={key}
@@ -116,7 +118,7 @@ async function Events({ searchParams }: Pick<PageProps<"/events">, "searchParams
                 {VIEWS[key].label}
               </Link>
             ))}
-          </nav>
+          </Pills>
           {!data || data.length === 0 ? (
             <EmptyState
               icon="calendar"
@@ -135,11 +137,11 @@ async function Events({ searchParams }: Pick<PageProps<"/events">, "searchParams
           ) : (
             <section aria-label={VIEWS[view].label}>
               <h2 className="sr-only">{VIEWS[view].label}</h2>
-              <ul className="cascade grid gap-4 md:grid-cols-2">
+              <MovingList className="cascade grid gap-4 md:grid-cols-2">
                 {data.map((event) => (
                   <EventCard key={event.id} event={event} mine={state.get(event.id)} />
                 ))}
-              </ul>
+              </MovingList>
             </section>
           )}
         </>

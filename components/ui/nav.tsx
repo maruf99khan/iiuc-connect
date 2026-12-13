@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Pills } from "@/components/motion/pills";
 import { cn } from "@/lib/ui/cn";
 
 import { Icon } from "./icons";
@@ -13,14 +14,14 @@ export function Segmented({
   options: ReadonlyArray<{ label: string; href: string; active: boolean }>;
 }) {
   return (
-    <nav aria-label={label} className="inline-flex flex-wrap gap-2">
+    <Pills label={label} className="inline-flex flex-wrap gap-2">
       {options.map((o) => (
         <Link
           key={o.label}
           href={o.href}
           aria-current={o.active ? "true" : undefined}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline transition-colors duration-300",
+            "press inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline",
             o.active
               ? "border-transparent bg-accent text-on-brand"
               : "border-white/30 text-foreground hover:bg-white/10",
@@ -29,7 +30,7 @@ export function Segmented({
           {o.label}
         </Link>
       ))}
-    </nav>
+    </Pills>
   );
 }
 
@@ -57,7 +58,7 @@ export function Pagination({
       </>
     );
     return enabled ? (
-      <Link href={hrefFor(to)} className="button button-quiet">
+      <Link href={hrefFor(to)} data-nav={next ? "forward" : "back"} className="button button-quiet">
         {inner}
       </Link>
     ) : (

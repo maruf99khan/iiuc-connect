@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { MovingList } from "@/components/motion/flow";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
@@ -123,7 +124,7 @@ async function Notifications({
           </div>
         </>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <MovingList className="flex flex-col gap-3">
           {rows.map((n) => {
             const isUnread = n.read_at === null;
             const icon = n.kind.startsWith("application") ? "briefcase" : n.kind.startsWith("verification") ? "shield-check" : "calendar";
@@ -167,7 +168,7 @@ async function Notifications({
               </li>
             );
           })}
-        </ul>
+        </MovingList>
       )}
     </div>
   );

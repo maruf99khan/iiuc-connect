@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { CountUp } from "@/components/motion/primitives";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -132,7 +133,7 @@ async function Profile({
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-xl font-extrabold">Profile strength</h2>
             <p className="text-sm font-semibold text-muted tabular-nums">
-              {filled.length} of {details.length} added
+              <CountUp value={filled.length} fromZero={false} /> of {details.length} added
             </p>
           </div>
           <div

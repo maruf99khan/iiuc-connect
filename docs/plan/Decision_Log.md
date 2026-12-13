@@ -911,3 +911,13 @@ Alternatives considered: Counting inside the policy (it selects from the table i
 Trade-offs accepted: The limit counts files, not bytes, so 15 files of 5 MB is still 75 MB per account. A member with many old rejected claims within the 30 days of keeping could reach 15. The cap was seen in a rolled-back test, not through the Storage API, and has no pgTAP file. The two changes went to the hosted database before the branch merged.
 Source: The audit of 10 December and the owner's yes to apply it in chat.
 Status: Accepted by the owner for applying; not yet seen in a real upload
+
+Decision #: D-081
+Date: 2026-12-13
+Module: Motion, every page (extends D-038, D-043, D-050)
+Decision: One motion language over the same design: a press that springs back, one highlight that slides between tabs, counts that run from the old number, a card that grows into its page, pages that come from the side they were reached from, rows seen to move and to leave, an icon button's name on hover, a drawn success tick, and the large buttons leaning a little to the mouse. CSS and the Web Animations API, no library. The owner chose: reduced motion stays ignored (D-043 stands); deleted items are only shown leaving, with no undo; no drag and drop, since nothing can be reordered; magnetic buttons allowed on large buttons only (narrows D-038).
+Rationale: The owner: "It doesn't look cheap. It moves cheap." The motion that existed was per page and the parts that change (tabs, lists, navigation) still jumped.
+Alternatives considered: Honouring reduced motion for the new motion, or site-wide (the owner kept D-043); React 19.3 `<ViewTransition>` for the card and page moves (member data streams in after the navigation, and Next's guide says a shared element then does not pair; a script that remembers the card's box does not depend on timing); adding undo and a reorderable list (new features a fortnight before the feature stop).
+Trade-offs accepted: More motion widens the accessibility gap of D-041 and D-043. Magnetic reaches only the two landing hero buttons, since no other button is large. A list that becomes empty changes to its empty state without a leaving animation. The browser's own back button gives no direction. Chat screens are on `sprint-chat` and are not covered.
+Source: The owner's request and four answers in chat, 13 December.
+Status: Accepted by the owner for merging on 13 December; not yet judged on a real phone

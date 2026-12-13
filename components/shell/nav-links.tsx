@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { useSlider } from "@/components/motion/flow";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
 
@@ -56,35 +57,7 @@ export function TopNav({ className }: { className?: string }) {
   const homeActive = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
   // The pill under the active link slides to the new link instead of the highlight jumping.
-  // Position is written straight to CSS variables (no React state); the first placement skips the
-  // transition so the pill does not fly in from the left on load. Until it is placed, the active
-  // link keeps its own background (see data-ready below), so nothing is ever unmarked.
-  useLayoutEffect(() => {
-    const el = nav.current;
-    if (!el) return;
-    const place = (first: boolean) => {
-      const link = el.querySelector<HTMLElement>('[data-current="true"]');
-      const pill = el.querySelector<HTMLElement>(".nav-pill");
-      if (!link || !pill) {
-        el.dataset.ready = "false";
-        return;
-      }
-      const box = el.getBoundingClientRect();
-      const at = link.getBoundingClientRect();
-      if (first) pill.style.transition = "none";
-      el.style.setProperty("--pill-x", `${at.left - box.left}px`);
-      el.style.setProperty("--pill-w", `${at.width}px`);
-      el.dataset.ready = "true";
-      if (first) {
-        void pill.offsetWidth;
-        pill.style.transition = "";
-      }
-    };
-    place(el.dataset.ready !== "true");
-    const onResize = () => place(true);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [pathname]);
+  useSlider(nav, '[data-current="true"]');
 
   useEffect(() => {
     if (!open) return;
@@ -105,8 +78,8 @@ export function TopNav({ className }: { className?: string }) {
   }, [open]);
 
   return (
-    <nav ref={nav} aria-label="Main" className={cn("group/nav relative", className)}>
-      <span aria-hidden="true" className="nav-pill" />
+    <nav ref={nav} aria-label="Main" className={cn("group/nav relative isolate", className)}>
+      <span aria-hidden="true" className="slider" />
       <ul className="relative flex items-center gap-1">
         <li>
           <Link
@@ -181,7 +154,7 @@ export function IconLink({ href, className, children }: { href: string; classNam
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
-      className={cn(className, current && "bg-white/15 ring-2 ring-brand ring-inset")}
+      className={cn(className, "press", current && "bg-white/15 ring-2 ring-brand ring-inset")}
     >
       {children}
     </Link>
@@ -191,11 +164,15 @@ export function IconLink({ href, className, children }: { href: string; classNam
 /** Fixed bottom tab bar below md: five places, thumb height, labelled. Phones reach Events from Home. */
 export function TabBar() {
   const pathname = usePathname();
+  const bar = useRef<HTMLElement>(null);
+  useSlider(bar, '[aria-current="page"]');
   return (
     <nav
+      ref={bar}
       aria-label="Main"
       className="@container fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
     >
+      <span aria-hidden="true" className="slider slider-line @max-[19rem]:[translate:0_calc(var(--pill-h)-2px)]" />
       {/* With large text the five labels cannot share a row: two rows, words without icons. */}
       <ul className="mx-auto grid max-w-lg grid-cols-5 @max-[19rem]:grid-cols-3">
         {[...items.filter((item) => item.href !== "/events"), profile].map((item) => {
@@ -206,8 +183,8 @@ export function TabBar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex min-h-16 @max-[19rem]:min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline transition-colors duration-200 after:absolute after:top-0 after:left-1/2 after:h-0.5 after:w-9 after:-translate-x-1/2 after:rounded-full after:bg-brand after:transition-transform after:duration-300 after:[transition-timing-function:var(--ease-out)]",
-                  active ? "text-brand after:scale-x-100" : "text-muted after:scale-x-0",
+                  "press relative flex min-h-16 @max-[19rem]:min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline",
+                  active ? "text-brand" : "text-muted",
                 )}
               >
                 <Icon

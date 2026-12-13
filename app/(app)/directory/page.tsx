@@ -4,10 +4,12 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { Suspense } from "react";
 
+import { MovingList } from "@/components/motion/flow";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { Pagination } from "@/components/ui/nav";
+import { Pills } from "@/components/motion/pills";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
@@ -175,7 +177,7 @@ async function Directory({
 
       <div className="flex flex-col gap-4">
         <SearchForm key={`search ${href(1)}`} q={q} who={who} filters={filters} />
-        <nav aria-label="Show" className="flex flex-wrap gap-2">
+        <Pills label="Show" className="flex flex-wrap gap-2">
           {pills.map((p) => (
             <Link
               key={p.label}
@@ -190,7 +192,7 @@ async function Directory({
               {p.label}
             </Link>
           ))}
-        </nav>
+        </Pills>
         {options.error ? (
           <p className="text-sm text-muted">Filters are unavailable right now. Search still works.</p>
         ) : (
@@ -269,12 +271,13 @@ async function Directory({
           </Alert>
         ) : null}
 
+        {/* A new page slides in (`key`); on the same page, a change of filters moves the people. */}
         {members && members.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+          <MovingList key={page} className="page-turn grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
             {members.map((member) => (
               <MemberCard key={member.id} member={member} mentoring={mentoring.has(member.id)} />
             ))}
-          </ul>
+          </MovingList>
         ) : pastTheEnd ? null : (
           <EmptyState
             icon="users"

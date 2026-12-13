@@ -1,0 +1,54 @@
+PASS - phone: 5 the large button leans to the mouse only | still
+PASS - phone: 1 a pressed button gives 
+PASS - phone: no sideways scroll on Home 
+PASS - phone: 3 a count ends on the real number | 80 of 80
+PASS - phone: 2 the tab highlight moved | 0px to 225px
+PASS - phone: 2 the filter highlight is one element that travels | 0px to 60px
+PASS - phone: no sideways scroll on Events 
+PASS - phone: no sideways scroll on Jobs 
+PASS - phone: 4 the job card grows into its page 
+PASS - phone: 9 a card opens from the right 
+PASS - phone: 9 the back link comes from the left 
+PASS - phone: no sideways scroll on Network 
+PASS - phone: 9 the next page comes from the right 
+PASS - phone: 9 the previous page comes from the left 
+PASS - phone: 13 a deleted row is shown leaving | 1
+PASS - phone: 10 the rows below travel up 
+PASS - phone: 13 the copy is removed afterwards 
+PASS - phone: 7 the success tick is there 
+PASS - phone: no sideways scroll on Notifications 
+PASS - phone: 8 no hover label on touch 
+PASS - phone: 13 a removed time window is shown leaving | 1
+PASS - phone: no sideways scroll on Mentoring 
+PASS - phone: 2 with large text the line is still over its tab | [0, 1]
+PASS - phone: 3 the seats count goes from the old number | 11 to 12, same element True
+PASS - phone: 9 an answer to a form has no direction 
+PASS - phone: no page errors 
+PASS - desktop: 5 the large button leans to the mouse only | 3.2px
+PASS - desktop: 1 a pressed button gives 
+PASS - desktop: no sideways scroll on Home 
+PASS - desktop: 3 a count ends on the real number | 80 of 80
+PASS - desktop: 2 the tab highlight moved | 0px to 78px
+PASS - desktop: 2 the filter highlight is one element that travels | 0px to 60px
+PASS - desktop: no sideways scroll on Events 
+PASS - desktop: no sideways scroll on Jobs 
+PASS - desktop: 4 the job card grows into its page 
+PASS - desktop: 9 a card opens from the right 
+PASS - desktop: 9 the back link comes from the left 
+PASS - desktop: no sideways scroll on Network 
+PASS - desktop: 9 the next page comes from the right 
+PASS - desktop: 9 the previous page comes from the left 
+PASS - desktop: 13 a deleted row is shown leaving | 1
+PASS - desktop: 10 the rows below travel up 
+PASS - desktop: 13 the copy is removed afterwards 
+PASS - desktop: 7 the success tick is there 
+PASS - desktop: no sideways scroll on Notifications 
+PASS - desktop: 8 the label appears on hover 
+PASS - desktop: 13 a removed time window is shown leaving | 1
+PASS - desktop: no sideways scroll on Mentoring 
+PASS - desktop: 2 Enter moves the highlight | 0px to 185px
+PASS - desktop: 8 the label appears for the keyboard 
+PASS - desktop: 3 the seats count goes from the old number | 11 to 12, same element True
+PASS - desktop: 9 an answer to a form has no direction 
+PASS - desktop: no page errors 
+53 of 53 passed

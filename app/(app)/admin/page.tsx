@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { CountUp } from "@/components/motion/primitives";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
@@ -103,7 +104,9 @@ function Tile({ href, label, count }: { href: string; label: string; count?: num
       {count === undefined ? null : count === null ? (
         <p className="text-sm font-semibold text-danger">Could not be counted</p>
       ) : (
-        <p className="text-4xl font-extrabold text-accent tabular-nums">{count}</p>
+        <p className="text-4xl font-extrabold text-accent tabular-nums">
+          <CountUp value={count} />
+        </p>
       )}
       <h3 className="font-bold">
         <Link href={href} className="text-foreground no-underline after:absolute after:inset-0">

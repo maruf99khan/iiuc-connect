@@ -56,7 +56,7 @@ export function Alert({
       role={tone === "danger" ? "alert" : "status"}
       className={cn("flex gap-3 rounded-xl p-4 text-foreground", t.box)}
     >
-      <Icon name={t.icon} className={cn("mt-0.5", t.mark)} />
+      <Icon name={t.icon} className={cn("mt-0.5", t.mark, tone === "success" && "tick")} />
       <div className="min-w-0">
         {title ? <p className="font-semibold">{title}</p> : null}
         {children ? <div className={cn(title && "mt-0.5", "text-muted")}>{children}</div> : null}

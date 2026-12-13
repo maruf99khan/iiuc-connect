@@ -21,6 +21,17 @@ if [ "$step" = seed ]; then
   sql -v password="$FORMS_PASSWORD" -f e2e/ci_seed_all.sql
   case $script in
     groups | verify) block "-- BEFORE e2e/groups.py" ;;
+    motion | zoom)
+      for f in demo_data demo_data_more demo_directory demo_events; do sql -f "supabase/demo/$f.sql"; done
+      sql <<'SQL'
+insert into public.notifications (user_id, kind, link)
+select 'e2ef4000-0000-4000-8000-000000000001', (enum_range(null::public.notification_kind))[1], '/sessions' from generate_series(1, 8);
+insert into public.mentor_profiles (id) values ('e2ef4000-0000-4000-8000-000000000001') on conflict (id) do nothing;
+insert into public.mentor_availability_rules (mentor_id, weekday, start_time, end_time)
+values ('e2ef4000-0000-4000-8000-000000000001', 1, '18:00', '19:00'), ('e2ef4000-0000-4000-8000-000000000001', 3, '18:00', '19:00'),
+       ('e2ef4000-0000-4000-8000-000000000001', 5, '18:00', '19:00');
+SQL
+      ;;
     events) block "-- BEFORE e2e/events.py" ;;
     loop) block "-- BEFORE e2e/loop.py" ;;
     ui_audit)
@@ -76,6 +87,14 @@ SQL
     wait "$pid" || code=$?
     cat mentorship.log
     exit "$code"
+    ;;
+  motion)
+    python e2e/motion.py
+    # Filmstrips of the two videos, so the moves can be looked at frame by frame.
+    command -v ffmpeg > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; }
+    for size in phone desktop; do
+      ffmpeg -v error -i e2e/shots/motion/$size/*.webm -vf "fps=10,scale=200:-1,tile=8x5" "e2e/shots/motion/film-$size-%02d.png"
+    done
     ;;
   ui_audit) python e2e/ui_audit.py --admin ;;
   uat)
