@@ -9,6 +9,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 
 import { IconLink, TabBar, TopNav } from "./nav-links";
 import { OneMemberPerTab } from "./one-member-per-tab";
+import { PushGuard } from "./push-guard";
 import { SignOutButton } from "./sign-out-button";
 import { SkipLink } from "./skip-link";
 
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="app-shell page-glow relative isolate flex min-h-full flex-1 flex-col overflow-x-clip bg-background">
       <Ambient />
       <SkipLink />
+      <PushGuard />
 
       <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
         <div className="@container mx-auto flex h-16 w-full max-w-[63rem] items-center gap-2 rounded-full border border-white/20 bg-background/75 pr-2 pl-4 shadow-lift backdrop-blur-xl backdrop-saturate-150 lg:pl-5">

@@ -53,7 +53,8 @@ Deno.serve(async (req) => {
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;
         if (status === 404 || status === 410) {
-          await db.rpc("drop_push_subscription", { p_secret: secret, p_endpoint: due.endpoint });
+          const dropped = await db.rpc("drop_push_subscription", { p_secret: secret, p_endpoint: due.endpoint });
+          if (dropped.error) console.error("could not drop a dead address:", dropped.error.code);
         } else {
           console.error("push failed:", status);
         }

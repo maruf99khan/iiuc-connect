@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { currentSubscription, pushSupported, stopPush, vapidPublicKey } from "@/lib/push/client";
+import { currentSubscription, dropForeignSubscription, pushSupported, stopPush, vapidPublicKey } from "@/lib/push/client";
 import { createClient } from "@/lib/supabase/client";
 
 type State = "hidden" | "off" | "on" | "blocked" | "failed" | "busy";
@@ -12,7 +12,7 @@ const TEXT: Record<Exclude<State, "hidden">, string> = {
   busy: "One moment…",
   on: "Alerts are on for this device. Signing out turns them off.",
   blocked: "Your browser is blocking alerts from this site. Allow them in its settings, then reload.",
-  failed: "Alerts could not be turned on. Reload the page and try again.",
+  failed: "That did not work. Reload the page and try again.",
 };
 
 export function AlertsSwitch() {
@@ -20,7 +20,9 @@ export function AlertsSwitch() {
 
   useEffect(() => {
     if (!vapidPublicKey || !pushSupported()) return;
-    currentSubscription().then((s) => setState(s ? "on" : Notification.permission === "denied" ? "blocked" : "off"));
+    dropForeignSubscription()
+      .then((s) => setState(s ? "on" : Notification.permission === "denied" ? "blocked" : "off"))
+      .catch(() => setState("failed"));
   }, []);
 
   if (state === "hidden") return null;
@@ -51,10 +53,19 @@ export function AlertsSwitch() {
 
   const turnOff = async () => {
     setState("busy");
-    const subscription = await currentSubscription();
-    if (subscription) await createClient().from("push_subscriptions").delete().eq("endpoint", subscription.endpoint);
-    await stopPush();
-    setState("off");
+    try {
+      const subscription = await currentSubscription();
+      if (subscription) {
+        const { error } = await createClient().from("push_subscriptions").delete().eq("endpoint", subscription.endpoint);
+        // The address dies with the unsubscribe below, so a row left behind is dropped by the sender.
+        if (error) console.error("remove alert address failed:", error.code);
+      }
+      await stopPush();
+      setState("off");
+    } catch (error) {
+      console.error("turn off alerts failed:", error instanceof Error ? error.message : error);
+      setState("failed");
+    }
   };
 
   return (

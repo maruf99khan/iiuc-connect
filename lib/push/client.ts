@@ -14,3 +14,23 @@ export async function currentSubscription() {
 export async function stopPush() {
   await (await currentSubscription())?.unsubscribe();
 }
+
+/**
+ * This browser's subscription, if it is the signed-in member's. One that belongs to nobody who is
+ * signed in is stopped. A failed question changes nothing.
+ */
+export async function dropForeignSubscription() {
+  const subscription = await currentSubscription();
+  if (!subscription) return null;
+  // Loaded only when a browser has alerts, so other visitors do not pay for it.
+  const { createClient } = await import("@/lib/supabase/client");
+  const supabase = createClient();
+  const { data: auth } = await supabase.auth.getSession();
+  if (auth.session) {
+    const { data, error } = await supabase.from("push_subscriptions").select("id").eq("endpoint", subscription.endpoint).maybeSingle();
+    if (error) throw new Error(error.code);
+    if (data) return subscription;
+  }
+  await subscription.unsubscribe();
+  return null;
+}

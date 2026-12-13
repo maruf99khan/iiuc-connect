@@ -6,6 +6,7 @@ import { Ambient } from "@/components/motion/ambient";
 import { RisingWords } from "@/components/ui/rising";
 
 import { SkipLink } from "./skip-link";
+import { PushGuard } from "./push-guard";
 
 /**
  * Sign-in, sign-up and password pages. From lg the campus photo takes the left half; below that
@@ -15,6 +16,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-full flex-1 lg:grid-cols-2">
       <SkipLink />
+      <PushGuard />
       <aside className="relative hidden overflow-hidden bg-forest lg:block">
         <Image
           src="/brand/campus-aerial.webp"

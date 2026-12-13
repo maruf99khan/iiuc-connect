@@ -30,7 +30,8 @@ const kept = [
   ["Jobs", "Jobs you post, applications you send with their messages, and any CV you attach."],
   ["Events", "Events you create, which ones you join, and an admin's decision on each."],
   ["Suspensions", "When an admin suspends a member or lifts it: the reason, the date and which admin. It cannot be edited, and it goes when the account goes."],
-  ["Reports", "When a member reports someone, a job, an event or a chat message: who sent it, the reason, what they wrote, a copy of what it was about, and an admin's note. It is deleted 12 months after it was closed, or with the account it is about."],
+  ["Reports", "When a member reports someone, a job, an event, a chat message or an announcement: who sent it, the reason, what they wrote, a copy of what it was about, and an admin's note. It is deleted 12 months after it was closed, or with the account it is about."],
+  ["Announcements", "What admins and chosen graduates post for every verified member: the title, the text, who wrote it and when. The author or an admin can delete it."],
   ["Notifications", "A short record of what changed on your verification, sessions, written help, jobs, events and reports. We may also send it to your email address through Gmail. The email says what kind of thing changed and links to it; it names nobody and holds nothing anyone wrote."],
 ] as const;
 
