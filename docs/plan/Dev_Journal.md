@@ -542,3 +542,7 @@ Later the same day Docker started and the branch was run against a local databas
 ## 2026-12-14 — One top bar
 
 The landing page bar (invisible at the top, glass on scroll) now serves every page (D-085), on `navbar-glass`. The first browser run failed because the new check ran before the tab check and left the browser on Jobs; moved to the end, all 20 scripts passed (run 49327128891). Merged the same day on the owner's yes.
+
+## 2026-12-14 — Brand assets merged
+
+Audited every supplied image by decoded format, dimensions and alpha. The Android and Apple source icons named `.png` were JPEGs; they are now exported at the app's actual icon sizes. The transparent favicon master and three transparent logo variants were checked visually over a checkerboard. Kept UI logo references and the real campus photo unchanged. All 21 browser jobs passed in run 49346818086; one `zoom` attempt hit a hosted-runner port collision and passed on rerun. On merged `main`, lint, typecheck and 523 unit tests passed; all browser-job builds passed. Manual desktop/mobile inspection remains limited as recorded in the evidence. Merged D-086 from `audit-fixes` into `main`; post-merge CI and deployment are pending.
