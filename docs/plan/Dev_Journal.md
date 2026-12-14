@@ -530,3 +530,7 @@ Later the same day the owner set the VAPID keys and redeployed. The sender accep
 ## 2026-12-14 — Audit of every feature
 
 The owner asked for every feature to be judged and only what needed it to be changed. The code, the database rules and the scheduled jobs were read; the signed-out pages were opened in a browser. The one serious find came from following the phone's tab bar: announcements, released the day before, had no link a phone could reach. Two smaller ones are fixed with it. Everything else was left as it was. Not done: no signed-in screen was looked at, and no browser script or pgTAP file was run (no database change).
+
+## 2026-12-14 — Layout and navigation audit
+
+The owner asked for a product-wide audit of layout, structure and accessibility, and its fixes. Built on `ux-audit`: shared page widths, main actions first on phones, a phone menu, and a sign-in gate that had missed six paths. The hard part was looking: signed-in screens could not be opened here without sending a password to the hosted database, the local database did not start (Docker Desktop fails on a leftover socket file), and the preview tool would not serve a second worktree. So the signed-in pages were changed from their source and are unseen.

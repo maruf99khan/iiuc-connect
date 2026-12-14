@@ -951,3 +951,13 @@ Alternatives considered: Building the smaller gaps now (notices for announcement
 Trade-offs accepted: The Low findings stay listed in the evidence file
 Source: The owner's request for a full audit, 14 December
 Status: Built on `audit-fixes`; waits for the owner's yes to merge
+
+Decision #: D-084
+Date: 2026-12-14
+Module: Layout and navigation, every signed-in page
+Decision: One 1200 px content frame under the unchanged narrow header, with four page widths (wide, form, reading, narrow) set by one component. Page titles are smaller and their drawings are left out on a phone. A phone gets a menu button for the pages the tab bar has no place for. The proxy guards every signed-in path and sends a signed-in member past the sign-in and sign-up forms
+Rationale: The owner asked for an audit of layout, structure and accessibility. Each page had picked its own width, the main action was often last on a phone, and several pages could not be reached from a phone except through Home
+Alternatives considered: Full width everywhere (long lines in feeds and forms); a sixth tab (no room for it with large text); a new navigation sidebar (a redesign, three weeks before the feature stop)
+Trade-offs accepted: The motion language (D-081) and the ignored reduced-motion setting (D-043) are unchanged, so C3c stays open. Signed-in screens were changed without being looked at; browser scripts and screenshots are still to come
+Source: The owner's request, 14 December
+Status: Built on `ux-audit`; waits for browser checks and the owner's yes to merge
