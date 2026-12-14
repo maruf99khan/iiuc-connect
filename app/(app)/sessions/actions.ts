@@ -220,13 +220,15 @@ export async function cancelRequest(formData: FormData) {
   const id = idSchema.safeParse(formData.get("requestId"));
   if (!id.success) redirect("/sessions?problem=1");
   const supabase = await createClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("mentorship_requests")
     .update({ status: "cancelled" })
     .eq("id", id.data)
-    .in("status", ["pending", "accepted"]);
-  if (error) {
-    log("cancel request", error.code);
+    .in("status", ["pending", "accepted"])
+    .select("id");
+  // No row means it was answered or ran out meanwhile, so nothing was cancelled.
+  if (error || data.length === 0) {
+    log("cancel request", error?.code);
     redirect("/sessions?problem=1");
   }
   redirect("/sessions?cancelled=1");

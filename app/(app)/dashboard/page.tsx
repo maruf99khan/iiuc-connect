@@ -321,6 +321,21 @@ async function AccountStatus() {
         </Card>
       ) : null}
 
+      {/* The tab bar on a phone has no place for it, and Explore is not there, so Home is the way in. */}
+      <Card as="section" interactive className="flex items-center gap-4">
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on-brand">
+          <Icon name="bell" className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl">
+            <Link href="/announcements" className="font-extrabold text-foreground no-underline after:absolute after:inset-0">
+              Announcements
+            </Link>
+          </h2>
+          <p className="text-sm text-muted">News from admins and chosen graduates</p>
+        </div>
+      </Card>
+
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (
           <Reveal as="li" from="rise" key={c.label} data-glow="" className="glow-card flex items-baseline gap-2 rounded-2xl border border-border bg-surface px-6 py-5">

@@ -84,7 +84,11 @@ with sync_playwright() as p:
     check("the graduate posts", True)
     audit(graduate, "poster")
 
-    goto(student, "/announcements")
+    goto(student, "/dashboard")
+    student.locator("main").get_by_role("link", name="Announcements").click()
+    student.wait_for_url(re.compile("/announcements$"), timeout=30000)
+    student.get_by_role("heading", name=TITLE).wait_for(timeout=30000)
+    check("a phone reaches Announcements from Home", True)
     check("a student reads it", student.get_by_role("heading", name=TITLE).count() == 1)
     check("a student has no form and no delete", student.get_by_label("Title").count() == 0 and student.get_by_text("Delete it").count() == 0)
     audit(student, "reader")
