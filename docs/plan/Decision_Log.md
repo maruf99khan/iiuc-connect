@@ -950,4 +950,4 @@ Rationale: No feature was found redundant or wrongly built. Features stop on 25 
 Alternatives considered: Building the smaller gaps now (notices for announcements, pages beyond 50 items, own icons for every notice kind)
 Trade-offs accepted: The Low findings stay listed in the evidence file
 Source: The owner's request for a full audit, 14 December
-Status: Built on `audit-fixes`; waits for the owner's yes to merge
+Status: Released on 14 December on the owner's yes (`948adc6`)

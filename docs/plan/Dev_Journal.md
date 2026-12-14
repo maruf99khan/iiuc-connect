@@ -530,3 +530,5 @@ Later the same day the owner set the VAPID keys and redeployed. The sender accep
 ## 2026-12-14 — Audit of every feature
 
 The owner asked for every feature to be judged and only what needed it to be changed. The code, the database rules and the scheduled jobs were read; the signed-out pages were opened in a browser. The one serious find came from following the phone's tab bar: announcements, released the day before, had no link a phone could reach. Two smaller ones are fixed with it. Everything else was left as it was. Not done: no signed-in screen was looked at, and no browser script or pgTAP file was run (no database change).
+
+Later the same day all 21 browser jobs passed and the fixes were merged and released (`948adc6`) on the owner's yes.
