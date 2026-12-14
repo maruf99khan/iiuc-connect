@@ -4,7 +4,7 @@ Updated: 2026-12-14 · Features stop on 25 December (D-064) · Pre-defense: abou
 
 ## Today's position
 
-Also on 14 December the layout, navigation and accessibility of every page were audited (task C3i, D-084) and changed on the local branch `ux-audit`, which holds the released `audit-fixes`. **Not live.** Checked the same day against a local database: every `check/all` script plus `auth` and `security_anon` passes, screens were looked at on phone, tablet and desktop, and the faults found were fixed. Next step: the owner's yes to merge. Evidence: `docs/evidence/2026-12-14_ux_audit.md`.
+Also on 14 December the layout, navigation and accessibility of every page were audited (task C3i, D-084) and changed on the branch `ux-audit`, merged into `main` with the owner's yes the same day. Checked the same day against a local database: every `check/all` script plus `auth` and `security_anon` passes, screens were looked at on phone, tablet and desktop, and the faults found were fixed. Evidence: `docs/evidence/2026-12-14_ux_audit.md`.
 
 On 14 December every feature was audited in the code (task C3h, D-083). No critical fault found. Fixed and **released** the same day (owner's yes, merge `948adc6`): Announcements had no link on a phone (now a card on Home), a request that had already run out was reported as "Cancelled.", and the delete-account page did not name written help. Lint, types, 502 unit tests and all 21 browser jobs passed (run 49249476585); no person has looked at the signed-in screens. All 15 scheduled database jobs have run without a failure, `purge-files` among them (last success 13 December, 20:30 UTC). Next: the app-wide design audit the owner asked for, in its own session. Evidence: `docs/evidence/2026-12-14_feature_audit.md`.
 
