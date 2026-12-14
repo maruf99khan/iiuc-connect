@@ -16,6 +16,7 @@ export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   // Create a new client per request; never share one across requests.
+  let refreshHeaders: Record<string, string> = {};
   const supabase = createServerClient<Database>(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -25,6 +26,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet, headers) {
+          refreshHeaders = headers;
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
@@ -50,6 +52,8 @@ export async function updateSession(request: NextRequest) {
     const redirect = NextResponse.redirect(new URL(to, request.url));
     // Keep any session cookies refreshed above, or the member could be signed out.
     supabaseResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    // And the no-store headers that come with them, so no cache keeps a response that sets a session.
+    Object.entries(refreshHeaders).forEach(([key, value]) => redirect.headers.set(key, value));
     return redirect;
   }
 
