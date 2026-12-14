@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { Ambient } from "@/components/motion/ambient";
 import { RisingWords } from "@/components/ui/rising";
 
+import { GlassBar } from "./glass-bar";
 import { SkipLink } from "./skip-link";
 import { PushGuard } from "./push-guard";
 
@@ -61,13 +62,15 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="page-glow relative isolate flex flex-col overflow-hidden bg-background px-4 py-8 sm:px-10">
+      <div className="page-glow relative isolate flex flex-col overflow-hidden bg-background px-4 pt-20 pb-8 sm:px-10 lg:pt-8">
         <Ambient contained />
-        <header className="self-start lg:hidden">
-          <Link href="/" className="wordmark flex min-h-11 items-center gap-2.5">
-            <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
-            IIUC Connect
-          </Link>
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-30 lg:hidden">
+          <GlassBar>
+            <Link href="/" className="wordmark flex min-h-11 items-center gap-2.5">
+              <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
+              IIUC Connect
+            </Link>
+          </GlassBar>
         </header>
         <main id="main" className="m-auto my-8 flex w-full max-w-lg flex-col gap-6 rounded-2xl border border-border bg-surface/85 p-6 sm:p-10 lg:my-auto">
           {children}

@@ -7,6 +7,7 @@ import { Ambient } from "@/components/motion/ambient";
 import { Icon } from "@/components/ui/icons";
 import { getCurrentUser } from "@/lib/auth/session";
 
+import { GlassBar } from "./glass-bar";
 import { IconLink, PhoneMenu, TabBar, TopNav } from "./nav-links";
 import { OneMemberPerTab } from "./one-member-per-tab";
 import { PushGuard } from "./push-guard";
@@ -17,7 +18,7 @@ const iconLink =
   "press relative inline-flex size-11 items-center justify-center rounded-full text-foreground no-underline transition-colors duration-300 hover:bg-white/10";
 
 /**
- * The frame of every signed-in page: sticky top bar (kept narrow), bottom tab bar on phones, one
+ * The frame of every signed-in page: sticky glass bar (`GlassBar`), bottom tab bar on phones, one
  * wide content column that each page narrows with <Page>. Pages still check the session themselves; nothing here reads member data
  * except the unread count, which sits in its own Suspense boundary.
  */
@@ -29,8 +30,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       <PushGuard />
 
       {/* Above the tab bar, or the phone menu runs under it with large text. */}
-      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
-        <div className="@container relative mx-auto flex h-16 w-full max-w-[63rem] items-center gap-2 rounded-full border border-white/20 bg-background/75 pr-2 pl-4 shadow-lift backdrop-blur-xl backdrop-saturate-150 lg:pl-5">
+      {/* A fixed height, so the content does not move as the bar inside it gathers. */}
+      <header className="pointer-events-none sticky top-0 z-40 h-20">
+        <GlassBar className="glass-app @container relative gap-2">
           <Link href="/dashboard" className="wordmark flex min-h-11 items-center gap-2.5">
             <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} priority className="h-8 w-auto" />
             {/* With large text on a phone the name gives way to the buttons; the crest stays. */}
@@ -84,12 +86,12 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Member />
             </Suspense>
           </div>
-        </div>
+        </GlassBar>
       </header>
 
       <main
         id="main"
-        className="mx-auto flex w-full max-w-[75rem] flex-1 flex-col gap-8 px-4 py-6 pb-28 sm:px-6 sm:py-10 md:pb-12"
+        className="mx-auto flex w-full max-w-[75rem] flex-1 flex-col gap-8 px-4 pt-4 pb-28 sm:px-6 sm:pt-8 md:pb-12"
       >
         {children}
       </main>
