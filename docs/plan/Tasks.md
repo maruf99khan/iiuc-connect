@@ -111,6 +111,12 @@ Added on 13 December (D-082):
 | [x] | E6 | Announcements feed: admins and approved graduates post, no comments (D-082) | Spec approved, pgTAP, browser script, review of the new permission | | pgTAP 028, `e2e/announcements.py`, reviewer pass; released 13 December |
 | [~] | E7 | Phone alerts (D-082) | A real phone receives one | Owner: try it on a phone | Keys set; a test alert reached the owner's computer on 13 December. No phone tried yet |
 
+Added on 14 December (D-084):
+
+| Status | ID | Task | Done when | Needs | Proof |
+|---|---|---|---|---|---|
+| [x] | D-084 | Audit and integrate validated supplied brand assets | Correct formats, dimensions, alpha and safe area; existing visual identity retained | | `docs/evidence/2026-12-14_brand_assets.md`; 502 unit tests and typecheck pass; lint/build/browser limitations recorded |
+
 ## D. Evidence, report, defense
 
 | | # | Task | Finished when | Needs | Proof |

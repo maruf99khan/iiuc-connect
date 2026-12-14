@@ -951,3 +951,13 @@ Alternatives considered: Building the smaller gaps now (notices for announcement
 Trade-offs accepted: The Low findings stay listed in the evidence file
 Source: The owner's request for a full audit, 14 December
 Status: Built on `audit-fixes`; waits for the owner's yes to merge
+
+Decision #: D-084
+Date: 2026-12-14
+Module: Brand assets
+Decision: Convert only validated supplied assets to the existing icon destinations: PWA icons as opaque PNGs at their declared dimensions, the App Router favicon as a multi-size ICO, and the Apple icon as an opaque 180×180 PNG. Keep three genuinely transparent logo variants in `public/brand/logos/` for reference, and leave all current UI references to `public/brand/iiuc-crest.webp` unchanged. Keep the real campus photo and marketing backgrounds untouched.
+Rationale: Several files named `.png` contain JPEG data at larger dimensions. Pixel-level alpha inspection and checkerboard previews confirmed the selected favicon and logo files have real transparency and no visible gray backdrop. The maskable icon's mark stays inside the central 80% safe area. The present UI identity can be preserved while the supplied files are made usable in their intended icon and logo-library slots.
+Alternatives considered: Using generated logo files directly in the header, replacing the campus photograph with generated artwork, or adding marketing backgrounds to pages without an existing share-image slot.
+Trade-offs accepted: The logo references are available as assets but are not displayed in the UI. The check at 16 px shows the expected small-size detail loss of the symbol mark.
+Source: The owner's asset audit and integration instructions in chat, 14 December.
+Status: Implemented on `audit-fixes`; checks and browser limitations are recorded in `docs/evidence/2026-12-14_brand_assets.md`
