@@ -990,4 +990,4 @@ Rationale: The owner asked for the supplied logo to appear wherever the old cres
 Alternatives considered: Keep the old crest, use the stacked lockup in the short header, or use color treatments with incomplete wording or poor contrast on the app's dark surfaces.
 Trade-offs accepted: Use the full logo at a compact height to fit the existing navigation; keep the existing spacing, colors, campus photo and layout.
 Source: The owner's request, 15 December 2026; pixel and background validation of supplied PNGs.
-Status: Built on `main`; lint, typecheck and 523 tests passed. Local browser inspection timed out; deployment verification pending.
+Status: Built on `main` in `bb6d7a5`; Vercel deployment READY and desktop/375px phone views showed the logo. Lint, typecheck and 523 tests pass after the phone sizing refinement. Push the refinement and verify its deployment.

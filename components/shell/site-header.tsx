@@ -22,7 +22,7 @@ export function SiteHeader() {
             width={1200}
             height={400}
             priority
-            className="h-9 w-auto"
+            className="h-12 w-auto"
           />
         </Link>
         <nav aria-label="Main" className="flex items-center">

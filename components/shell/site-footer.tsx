@@ -21,13 +21,12 @@ export function SiteFooter() {
         <div className="flex items-start gap-3">
           <Image
             src="/brand/logos/logo-compact-horizontal.png"
-            alt=""
+            alt="IIUC Connect"
             width={1200}
             height={400}
-            className="h-8 w-auto"
+            className="h-10 w-auto"
           />
           <div>
-            <p className="font-extrabold tracking-tight">IIUC Connect</p>
             <p className="mt-1 max-w-md text-sm text-muted">
               A CSE undergraduate thesis project for International Islamic University Chittagong. Free to use.
             </p>

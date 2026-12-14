@@ -38,7 +38,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               alt="IIUC Connect"
               width={1200}
               height={400}
-              className="h-11 w-auto"
+              className="h-12 w-auto"
             />
           </Link>
           <div className="max-w-md">
@@ -77,7 +77,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                 alt="IIUC Connect"
                 width={1200}
                 height={400}
-                className="h-8 w-auto"
+                className="h-12 w-auto"
               />
             </Link>
           </GlassBar>

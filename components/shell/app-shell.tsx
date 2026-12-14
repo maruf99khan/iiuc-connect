@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               width={1200}
               height={400}
               priority
-              className="h-8 w-auto md:max-lg:hidden @max-[15rem]:hidden"
+              className="h-10 w-auto md:max-lg:hidden @max-[15rem]:hidden"
             />
             <Image
               src="/brand/logos/logo-symbol-master.png"

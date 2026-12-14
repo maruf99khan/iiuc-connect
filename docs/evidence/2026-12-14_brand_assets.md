@@ -73,3 +73,5 @@ The owner asked to replace the old crest wherever the app displayed it. Verified
 - `npm run build`: blocked because this environment could not fetch Plus Jakarta Sans from Google Fonts.
 - Desktop/mobile browser inspection: not completed. The dev server reported ready, but local requests timed out; the agent-browser session also received `ERR_CONNECTION_TIMED_OUT`.
 - No database, authentication, campus photo, theme, or page layout changes.
+
+After commit `bb6d7a5` deployed READY, I opened the live public page at desktop width and at 375px, then opened the sign-in page at 375px. The new logo appeared with transparent edges and the surrounding layout did not overflow. The compact lettering looked too small at 32px high on the phone, so the current follow-up raises its height in the headers and footer; the signed-in bar retains its symbol-only version at collapsed widths. After this sizing refinement, `npm run lint`, `npm run typecheck`, and `npm test` (40 files, 523 tests) passed again. The live desktop and phone screenshots are not included in this evidence file. CI and visual check of this sizing refinement remain pending.
