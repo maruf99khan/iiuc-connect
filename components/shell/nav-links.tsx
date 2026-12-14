@@ -69,10 +69,10 @@ function useMenu(menu: RefObject<HTMLElement | null>) {
     };
   }, [open, menu]);
 
-  return { open, toggle: () => setOpenAt(open ? null : pathname) };
+  return { open, toggle: () => setOpenAt(open ? null : pathname), close: () => setOpenAt(null) };
 }
 
-function ExploreList({ id, className }: { id: string; className: string }) {
+function ExploreList({ id, className, onFollow }: { id: string; className: string; onFollow: () => void }) {
   const pathname = usePathname();
   return (
     <ul
@@ -88,6 +88,8 @@ function ExploreList({ id, className }: { id: string; className: string }) {
           <li key={item.href}>
             <Link
               href={item.href}
+              // Followed: shut, so it is not found open on the way back to this page.
+              onClick={onFollow}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex min-h-11 items-start gap-3 rounded-xl p-3 no-underline hover:bg-white/10",
@@ -110,7 +112,7 @@ function ExploreList({ id, className }: { id: string; className: string }) {
 /** Below md: every part of the site, for the pages the tab bar has no place for. */
 export function PhoneMenu() {
   const menu = useRef<HTMLDivElement>(null);
-  const { open, toggle } = useMenu(menu);
+  const { open, toggle, close } = useMenu(menu);
   return (
     <div ref={menu} className="md:hidden">
       <button
@@ -126,7 +128,7 @@ export function PhoneMenu() {
       {open ? (
         <nav aria-label="All pages">
           {/* Placed against the header bar, so it has the whole width of a small phone. */}
-          <ExploreList id="all-menu" className="top-full right-0 left-0 mt-2" />
+          <ExploreList id="all-menu" onFollow={close} className="top-full right-0 left-0 mt-2" />
         </nav>
       ) : null}
     </div>
@@ -141,7 +143,7 @@ export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
   const menu = useRef<HTMLLIElement>(null);
-  const { open, toggle } = useMenu(menu);
+  const { open, toggle, close } = useMenu(menu);
   const exploreActive = explore.some((item) => item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`)));
   const homeActive = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 
@@ -175,7 +177,7 @@ export function TopNav({ className }: { className?: string }) {
             <Icon name="chevron-down" className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
           </button>
           {open ? (
-            <ExploreList id="explore-menu" className="top-full left-0 mt-3 w-[min(24rem,calc(100vw-2rem))]" />
+            <ExploreList id="explore-menu" onFollow={close} className="top-full left-0 mt-3 w-[min(24rem,calc(100vw-2rem))]" />
           ) : null}
         </li>
         {[

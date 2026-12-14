@@ -28,14 +28,16 @@ const within = (pathname: string, paths: string[]) => paths.some((p) => pathname
  * enforces access.
  */
 export function redirectFor(url: URL, method: string, signedIn: boolean): string | null {
+  // Only page loads. A form posted by a member whose session ran out reaches its own action, which
+  // says so or sends them to sign in; a redirect here would replay the post somewhere else.
+  if (method !== "GET" && method !== "HEAD") return null;
   const { pathname, search, searchParams } = url;
   if (!signedIn) {
     return within(pathname, SIGNED_IN_ONLY) ? `/sign-in?${new URLSearchParams({ next: pathname + search })}` : null;
   }
   // The landing page invites people to join; a signed-in member goes to their home instead.
   if (pathname === "/") return "/dashboard";
-  // Only page loads: a form posted to these addresses is left to its own action.
-  if (method === "GET" && within(pathname, SIGNED_OUT_ONLY)) {
+  if (within(pathname, SIGNED_OUT_ONLY)) {
     const next = safeNextPath(searchParams.get("next"));
     return within(new URL(next, url).pathname, SIGNED_OUT_ONLY) ? "/dashboard" : next;
   }

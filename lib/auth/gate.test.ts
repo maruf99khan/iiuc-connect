@@ -28,11 +28,15 @@ describe("redirectFor", () => {
   });
 
   it("never follows next off the site or back to the form", () => {
+    for (const next of ["/..//evil.com", "/.//evil.com", "/%2e%2e//evil.com"]) {
+      expect(at(`/sign-in?next=${encodeURIComponent(next)}`, true)).toBe("/dashboard");
+    }
     expect(at("/sign-in?next=//evil.com", true)).toBe("/dashboard");
     expect(at("/sign-in?next=/sign-in", true)).toBe("/dashboard");
   });
 
   it("leaves a signed-in member on reset-password, and lets a posted form through", () => {
+    expect(at("/events", false, "POST")).toBeNull();
     expect(at("/reset-password", true)).toBeNull();
     expect(at("/sign-in", true, "POST")).toBeNull();
   });
