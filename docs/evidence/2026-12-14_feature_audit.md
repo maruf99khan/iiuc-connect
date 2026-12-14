@@ -56,6 +56,7 @@ Nothing was marked Simplify, Redesign or Remove.
 - `npm run lint`: 0 errors, 1 warning that was there before (`thesis/research_notes/experiments/supplement.mjs`).
 - `npm run typecheck`: passed.
 - `npm test`: 39 files, 502 tests passed.
+- A normal cancel still works: on the hosted database, in a transaction that was not saved, a mentee cancelling a pending request got 1 row back. No browser script cancels a request.
 - Scheduled jobs on the hosted database: all 15 have runs, 0 failed. `private.purge_state.last_ok` 13 December 20:30 UTC.
 - Security advisors: the notices are intended (private tables without policies, functions for signed-in members), except leaked-password protection, which is off (a dashboard setting).
 
