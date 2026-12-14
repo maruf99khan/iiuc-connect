@@ -283,9 +283,9 @@ def run(browser, size, width, height, touch):
 
     extra = [("large text", large_text)] if touch else [("keyboard", keyboard)]
     extra.append(("joining", joining))
-    for name, fn in [("landing", landing), ("sign in", sign_in), ("home", home), ("bar", glass), ("tabs", tabs), ("pills", pills),
+    for name, fn in [("landing", landing), ("sign in", sign_in), ("home", home), ("tabs", tabs), ("pills", pills),
                      ("grow", grow), ("paging", paging), ("removal", removal), ("header", header),
-                     ("time window", window_removed), *extra]:
+                     ("time window", window_removed), ("bar", glass), *extra]:
         step(f"{size}: {name}", fn)
     check(f"{size}: no page errors", not errors, errors[:3])
     context.close()
