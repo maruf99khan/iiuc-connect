@@ -33,7 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/dashboard" className="wordmark flex min-h-11 items-center gap-2.5">
             <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} priority className="h-8 w-auto" />
             {/* With large text on a phone the name gives way to the buttons; the crest stays. */}
-            <span className="md:max-lg:sr-only @max-[15rem]:sr-only">IIUC Connect</span>
+            <span className="md:max-lg:sr-only @max-[21rem]:sr-only">IIUC Connect</span>
           </Link>
           {/* usePathname() is request-time data, so the active highlight streams in. */}
           <Suspense fallback={<div className="ml-2 hidden h-11 md:block lg:ml-6" />}>
