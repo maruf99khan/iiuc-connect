@@ -118,7 +118,7 @@ Added on 14 December (D-086):
 | Status | ID | Task | Done when | Needs | Proof |
 |---|---|---|---|---|---|
 | [x] | D-086 | Audit and integrate validated supplied brand assets | Correct formats, dimensions, alpha and safe area; existing visual identity retained | | `docs/evidence/2026-12-14_brand_assets.md`; browser run 49346818086 (21/21), main CI 49352262219, production deploy for `52f3d66` READY |
-| [~] | D-087 | Replace the old crest with supplied transparent IIUC Connect logos in shared layouts | All former crest locations show the right full or symbol logo with no layout overflow | D-086 | Commit `bb6d7a5` deployed READY; desktop and 375px phone views inspected. After sizing refinement: lint, typecheck, 523 tests passed; deployment verification pending |
+| [x] | D-087 | Replace the old crest with supplied transparent IIUC Connect logos in shared layouts | All former crest locations show the right full or symbol logo with no layout overflow | D-086 | `a615900`; lint, typecheck, 523 tests, CI run 49360353517, Vercel deployment READY; desktop and 375px public/sign-in views inspected |
 
 ## D. Evidence, report, defense
 
