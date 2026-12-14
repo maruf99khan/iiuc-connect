@@ -941,3 +941,13 @@ Alternatives considered: Leaving them until after the pre-defense, as the note a
 Trade-offs accepted: Twelve days remain before features stop on 25 December, and testing with people and the report compete for them. Phone alerts are the likeliest to miss the date. Minhajul has still not agreed the list (task O4)
 Source: The owner in chat, 13 December
 Status: Accepted; the owner answered "Build both now" to the short spec in chat. Feed released 13 December; alerts released switched off until the VAPID keys are set
+
+Decision #: D-083
+Date: 2026-12-14
+Module: Scope
+Decision: After the audit of every feature, change only the faults that mislead or block a member; remove and redesign nothing
+Rationale: No feature was found redundant or wrongly built. Features stop on 25 December, and testing with people and the report are the larger gaps
+Alternatives considered: Building the smaller gaps now (notices for announcements, pages beyond 50 items, own icons for every notice kind)
+Trade-offs accepted: The Low findings stay listed in the evidence file
+Source: The owner's request for a full audit, 14 December
+Status: Built on `audit-fixes`; waits for the owner's yes to merge

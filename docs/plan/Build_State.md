@@ -1,8 +1,10 @@
 # IIUC Connect — Build State
 
-Updated: 2026-12-13 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
+Updated: 2026-12-14 · Features stop on 25 December (D-064) · Pre-defense: about early January 2027, exact date to be confirmed
 
 ## Today's position
+
+On 14 December every feature was audited in the code (task C3h, D-083). No critical fault found. Fixed on the local branch `audit-fixes`, **not live**: Announcements had no link on a phone (now a card on Home), a request that had already run out was reported as "Cancelled.", and the delete-account page did not name written help. Lint, types and 502 unit tests pass; the browser scripts were not run. All 15 scheduled database jobs have run without a failure, `purge-files` among them (last success 13 December, 20:30 UTC). Next step: push to `check/announcements` for the browser check, then merge into `main`, on the owner's yes. Evidence: `docs/evidence/2026-12-14_feature_audit.md`.
 
 Later on 13 December the group chat and the speed fixes were **released** (`330292c`, all browser jobs passed). Where the two paragraphs below say `sprint-chat` is not released, this replaces them. In progress (D-082): own sessions and events on the profile (done and released), and an announcements feed (released). Phone alerts are on: a test alert reached the owner's computer on 13 December; no phone has been tried.
 
@@ -59,7 +61,7 @@ The bibliography is checked (D7): use only `docs/plan/Bibliography.md`. **For th
 | Supabase project | `iiuc-connect`, ref `zhogqnudiosaqihzvkiq`, Singapore, free plan; the development database (D-016), kept empty between runs |
 | Vercel project | `iiuc-connect`, id `prj_Pm4jRUeatW9D3bYDXO7DIi2Mj5wl`, team `maruf khan's projects` |
 | Framework | Next.js 16.4.6, React 19.3, Tailwind 4, Node 22+ |
-| Latest migration | `20261206130000_delete_account` |
+| Latest migration | `20261213130000_push_alerts` |
 | CI | GitHub Actions: `verify` (lint, typecheck, test, build) and `database` (all migrations, pgTAP). Supabase CLI pinned to 3.3.0 |
 
 ## Plan against actual (dates from Master File v2.1, section 12)

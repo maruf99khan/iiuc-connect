@@ -14,6 +14,7 @@ export const metadata: Metadata = { title: "Delete your account" };
 const GOES = [
   "Your profile, your verification requests and your section.",
   "Your mentoring times, requests, sessions and feedback. They go for the other person too.",
+  "Written help you asked for or answered. It goes for the other person too.",
   "Jobs you posted, with the applications to them, and applications you sent.",
   "Everything you wrote in chats, and your announcements.",
   "Phone alerts on your devices.",
