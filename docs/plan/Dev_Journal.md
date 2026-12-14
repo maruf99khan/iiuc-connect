@@ -538,3 +538,7 @@ Later the same day all 21 browser jobs passed and the fixes were merged and rele
 The owner asked for a product-wide audit of layout, structure and accessibility, and its fixes. Built on `ux-audit`: shared page widths, main actions first on phones, a phone menu, and a sign-in gate that had missed six paths. The hard part was looking: signed-in screens could not be opened here without sending a password to the hosted database, the local database did not start (Docker Desktop: it cannot remove `Docker\run\dockerInference`; cause not confirmed), and the preview tool would not serve a second worktree. So the signed-in pages were changed from their source and are unseen.
 
 Later the same day Docker started and the branch was run against a local database. Looking found what reading had not: the phone menu broke with large text, two page titles split words, and on a phone a member's facts stood above their name. All fixed and rerun (`docs/evidence/2026-12-14_ux_audit.md`).
+
+## 2026-12-14 — One top bar
+
+The landing page bar (invisible at the top, glass on scroll) now serves every page (D-085), on `navbar-glass`. The first browser run failed because the new check ran before the tab check and left the browser on Jobs; moved to the end, all 20 scripts passed (run 49327128891).

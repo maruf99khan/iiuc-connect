@@ -961,3 +961,13 @@ Alternatives considered: Full width everywhere (long lines in feeds and forms); 
 Trade-offs accepted: The motion language (D-081) and the ignored reduced-motion setting (D-043) are unchanged, so C3c stays open. After the browser run: admins get no navigation entry (Home's card is enough for two people), and the phone menu button is ringed on Events, Chat and Announcements, which have no tab
 Source: The owner's request, 14 December
 Status: Built and browser-checked on `ux-audit` (local database); merged with the owner's yes, 14 December
+
+Decision #: D-085
+Date: 2026-12-14
+Module: Top bar, every page
+Decision: Every top bar is one component (`GlassBar`): invisible over the top of the page with only its links showing, then the landing page's rounded glass bar on scroll. Signed in, it narrows to the 63rem column the old bar had
+Rationale: The owner asked for the landing page's behaviour on all pages
+Alternatives considered: Fading the old signed-in pill in and out (not "exactly like the landing page")
+Trade-offs accepted: The signed-in header takes 80px of height instead of 76px; on sign-in pages the bar appears on phones and tablets only, since desktop has the photo half
+Source: The owner's request, 14 December
+Status: Built and browser-checked on `navbar-glass`; not merged
