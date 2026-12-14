@@ -61,3 +61,15 @@ The existing `app/favicon.ico` and `app/apple-icon.png` were checked before repl
 - pgTAP and Supabase security advisors: not run. No database schema or permissions changed.
 
 The task changes are the five icon destinations above, `public/brand/logos/`, this evidence file, and the four project tracking files. Existing unrelated untracked files remain untouched; only the task changes are included in the requested commit and push.
+
+## 15 December follow-up: replace the old crest in the UI
+
+The owner asked to replace the old crest wherever the app displayed it. Verified the supplied `logo-compact-horizontal.png` and `logo-symbol-master.png` as RGBA PNGs with transparent corner pixels; composited previews on the app's `#071812` background showed no gray texture. Replaced all five UI image references in `site-header.tsx`, `auth-layout.tsx` (desktop and mobile), `app-shell.tsx`, and `site-footer.tsx`. The signed-in bar switches to the symbol-only logo at the same breakpoints where it previously hid the wordmark.
+
+- `npm run lint`: passed.
+- `npm run typecheck`: passed.
+- `npm test`: passed, 40 files and 523 tests.
+- `git diff --check`: passed; no crest references remain under `components/shell/`.
+- `npm run build`: blocked because this environment could not fetch Plus Jakarta Sans from Google Fonts.
+- Desktop/mobile browser inspection: not completed. The dev server reported ready, but local requests timed out; the agent-browser session also received `ERR_CONNECTION_TIMED_OUT`.
+- No database, authentication, campus photo, theme, or page layout changes.

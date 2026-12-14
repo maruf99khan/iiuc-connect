@@ -16,8 +16,14 @@ export function SiteHeader() {
           href="/"
           className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
         >
-          <Image src="/brand/iiuc-crest.webp" alt="" width={36} height={38} priority className="h-9 w-auto" />
-          IIUC Connect
+          <Image
+            src="/brand/logos/logo-compact-horizontal.png"
+            alt="IIUC Connect"
+            width={1200}
+            height={400}
+            priority
+            className="h-9 w-auto"
+          />
         </Link>
         <nav aria-label="Main" className="flex items-center">
           <SignInLink className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline" />

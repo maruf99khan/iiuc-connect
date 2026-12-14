@@ -980,4 +980,14 @@ Rationale: Several files named `.png` contain JPEG data at larger dimensions. Pi
 Alternatives considered: Using generated logo files directly in the header, replacing the campus photograph with generated artwork, or adding marketing backgrounds to pages without an existing share-image slot.
 Trade-offs accepted: The logo references are available as assets but are not displayed in the UI. The check at 16 px shows the expected small-size detail loss of the symbol mark.
 Source: The owner's asset audit and integration instructions in chat, 14 December.
-Status: Released on `main` on 14 December (`52f3d66`); main CI passed and the production deployment is READY
+Status: The icon portion was released on `main` on 14 December (`52f3d66`). The decision to keep the old UI crest was superseded by D-087 on 15 December.
+
+Decision #: D-087
+Date: 2026-12-15
+Module: Brand assets, shared app shell
+Decision: Replace the old crest in the public header, sign-in layouts, signed-in app bar and footer with the supplied full IIUC Connect lockup. Use the compact transparent logo on standard widths and the symbol-only logo when the signed-in app bar collapses at medium or very narrow widths.
+Rationale: The owner asked for the supplied logo to appear wherever the old crest appeared. Inspecting the RGBA pixels and compositing the files against the app's dark green surface showed that the compact logo and symbol have transparent backgrounds; the gray seen in the raw preview was not part of the visible artwork.
+Alternatives considered: Keep the old crest, use the stacked lockup in the short header, or use color treatments with incomplete wording or poor contrast on the app's dark surfaces.
+Trade-offs accepted: Use the full logo at a compact height to fit the existing navigation; keep the existing spacing, colors, campus photo and layout.
+Source: The owner's request, 15 December 2026; pixel and background validation of supplied PNGs.
+Status: Built on `main`; lint, typecheck and 523 tests passed. Local browser inspection timed out; deployment verification pending.

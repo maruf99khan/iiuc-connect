@@ -118,6 +118,7 @@ Added on 14 December (D-086):
 | Status | ID | Task | Done when | Needs | Proof |
 |---|---|---|---|---|---|
 | [x] | D-086 | Audit and integrate validated supplied brand assets | Correct formats, dimensions, alpha and safe area; existing visual identity retained | | `docs/evidence/2026-12-14_brand_assets.md`; browser run 49346818086 (21/21), main CI 49352262219, production deploy for `52f3d66` READY |
+| [~] | D-087 | Replace the old crest with supplied transparent IIUC Connect logos in shared layouts | All former crest locations show the right full or symbol logo with no layout overflow | D-086 | `npm run lint`, `npm run typecheck`, `npm test` (523 passed), `git diff --check`; local build blocked by Google Fonts fetch and local browser timed out; production verification pending |
 
 ## D. Evidence, report, defense
 

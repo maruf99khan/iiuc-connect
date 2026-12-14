@@ -19,7 +19,13 @@ export function SiteFooter() {
     <footer className="border-t border-border bg-background">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div className="flex items-start gap-3">
-          <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
+          <Image
+            src="/brand/logos/logo-compact-horizontal.png"
+            alt=""
+            width={1200}
+            height={400}
+            className="h-8 w-auto"
+          />
           <div>
             <p className="font-extrabold tracking-tight">IIUC Connect</p>
             <p className="mt-1 max-w-md text-sm text-muted">

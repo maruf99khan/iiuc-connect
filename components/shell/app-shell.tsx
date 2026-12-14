@@ -34,9 +34,22 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="pointer-events-none sticky top-0 z-40 h-20">
         <GlassBar className="glass-app @container relative gap-2">
           <Link href="/dashboard" className="wordmark flex min-h-11 items-center gap-2.5">
-            <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} priority className="h-8 w-auto" />
-            {/* With large text on a phone the name gives way to the buttons; the crest stays. */}
-            <span className="md:max-lg:sr-only @max-[15rem]:sr-only">IIUC Connect</span>
+            <Image
+              src="/brand/logos/logo-compact-horizontal.png"
+              alt="IIUC Connect"
+              width={1200}
+              height={400}
+              priority
+              className="h-8 w-auto md:max-lg:hidden @max-[15rem]:hidden"
+            />
+            <Image
+              src="/brand/logos/logo-symbol-master.png"
+              alt="IIUC Connect"
+              width={1024}
+              height={1024}
+              priority
+              className="hidden size-8 md:max-lg:block @max-[15rem]:block"
+            />
           </Link>
           {/* usePathname() is request-time data, so the active highlight streams in. */}
           <Suspense fallback={<div className="ml-2 hidden h-11 md:block lg:ml-6" />}>

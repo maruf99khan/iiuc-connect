@@ -33,8 +33,13 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <div aria-hidden="true" className="glow glow-accent" />
         <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
           <Link href="/" className="flex items-center gap-3 text-white no-underline hover:no-underline">
-            <Image src="/brand/iiuc-crest.webp" alt="" width={44} height={46} className="h-11 w-auto" />
-            <span className="text-xl font-extrabold tracking-tight">IIUC Connect</span>
+            <Image
+              src="/brand/logos/logo-compact-horizontal.png"
+              alt="IIUC Connect"
+              width={1200}
+              height={400}
+              className="h-11 w-auto"
+            />
           </Link>
           <div className="max-w-md">
             <p className="text-3xl leading-tight font-extrabold">
@@ -67,8 +72,13 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         <header className="pointer-events-none fixed inset-x-0 top-0 z-30 lg:hidden">
           <GlassBar>
             <Link href="/" className="wordmark flex min-h-11 items-center gap-2.5">
-              <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} className="h-8 w-auto" />
-              IIUC Connect
+              <Image
+                src="/brand/logos/logo-compact-horizontal.png"
+                alt="IIUC Connect"
+                width={1200}
+                height={400}
+                className="h-8 w-auto"
+              />
             </Link>
           </GlassBar>
         </header>
