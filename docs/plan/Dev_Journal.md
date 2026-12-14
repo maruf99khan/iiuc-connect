@@ -541,4 +541,4 @@ Later the same day Docker started and the branch was run against a local databas
 
 ## 2026-12-14 — One top bar
 
-The landing page bar (invisible at the top, glass on scroll) now serves every page (D-085), on `navbar-glass`. The first browser run failed because the new check ran before the tab check and left the browser on Jobs; moved to the end, all 20 scripts passed (run 49327128891).
+The landing page bar (invisible at the top, glass on scroll) now serves every page (D-085), on `navbar-glass`. The first browser run failed because the new check ran before the tab check and left the browser on Jobs; moved to the end, all 20 scripts passed (run 49327128891). Merged the same day on the owner's yes.

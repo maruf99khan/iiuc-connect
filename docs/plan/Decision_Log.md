@@ -970,4 +970,4 @@ Rationale: The owner asked for the landing page's behaviour on all pages
 Alternatives considered: Fading the old signed-in pill in and out (not "exactly like the landing page")
 Trade-offs accepted: The signed-in header takes 80px of height instead of 76px; on sign-in pages the bar appears on phones and tablets only, since desktop has the photo half
 Source: The owner's request, 14 December
-Status: Built and browser-checked on `navbar-glass`; not merged
+Status: Built and browser-checked on `navbar-glass`; merged with the owner's yes, 14 December
