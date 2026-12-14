@@ -56,6 +56,7 @@ The existing `app/favicon.ico` and `app/apple-icon.png` were checked before repl
 - `npm run build`: failed because Next.js could not fetch Plus Jakarta Sans from `fonts.googleapis.com` in this environment.
 - Browser workflow `check/all`, run 49346818086: all 21 jobs passed, including `ui_audit`, `zoom` and build. The first `zoom` attempt failed before testing because GitHub runner port 54322 was occupied; the rerun passed.
 - After fast-forwarding the clean main worktree to `origin/main`, `npm run lint`, `npm run typecheck` and `npm test` passed (40 files, 523 tests). The local lint failure above came from the original worktree's untracked generated image script; that folder was not in the main worktree.
+- Merge commit `52f3d66` is on `main`; GitHub CI run 49352262219 passed. Vercel reports the production deployment for that commit `READY`, with `iiuc-connect.vercel.app` assigned. The live manifest endpoint returned HTTP 200 and references all three integrated PWA icons.
 - Manual desktop/mobile browser inspection: not completed. The local dev server announced ready, but requests to `localhost:3000` timed out in the available browser surfaces and HTTP request. No page layout was changed.
 - pgTAP and Supabase security advisors: not run. No database schema or permissions changed.
 

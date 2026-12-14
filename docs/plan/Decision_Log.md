@@ -980,4 +980,4 @@ Rationale: Several files named `.png` contain JPEG data at larger dimensions. Pi
 Alternatives considered: Using generated logo files directly in the header, replacing the campus photograph with generated artwork, or adding marketing backgrounds to pages without an existing share-image slot.
 Trade-offs accepted: The logo references are available as assets but are not displayed in the UI. The check at 16 px shows the expected small-size detail loss of the symbol mark.
 Source: The owner's asset audit and integration instructions in chat, 14 December.
-Status: Merged from `audit-fixes` to `main` on 14 December; post-merge CI/deployment check pending
+Status: Released on `main` on 14 December (`52f3d66`); main CI passed and the production deployment is READY
