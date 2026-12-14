@@ -1,19 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { redirectFor } from "@/lib/auth/gate";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/types/database.types";
-
-/** Paths that send a signed-out visitor to the sign-in page. */
-const SIGNED_IN_ONLY = [
-  "/dashboard",
-  "/verify",
-  "/admin",
-  "/profile",
-  "/directory",
-  "/members",
-  "/sessions",
-];
 
 /**
  * Refreshes the Supabase session on each request and writes the refreshed
@@ -55,23 +45,9 @@ export async function updateSession(request: NextRequest) {
   // token signature and refreshes the session if it has expired.
   const { data } = await supabase.auth.getClaims();
 
-  // A convenience for signed-out visitors, not a security control: pages
-  // check the session again and the database enforces access.
-  const { pathname, search } = request.nextUrl;
-  if (!data?.claims && SIGNED_IN_ONLY.some((p) => pathname.startsWith(p))) {
-    const signIn = request.nextUrl.clone();
-    signIn.pathname = "/sign-in";
-    signIn.search = "";
-    signIn.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(signIn);
-  }
-
-  // The landing page invites people to join; a signed-in member goes to their home instead.
-  if (data?.claims && pathname === "/") {
-    const home = request.nextUrl.clone();
-    home.pathname = "/dashboard";
-    home.search = "";
-    const redirect = NextResponse.redirect(home);
+  const to = redirectFor(request.nextUrl, request.method, !!data?.claims);
+  if (to) {
+    const redirect = NextResponse.redirect(new URL(to, request.url));
     // Keep any session cookies refreshed above, or the member could be signed out.
     supabaseResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;
