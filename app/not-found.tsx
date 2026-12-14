@@ -30,7 +30,7 @@ export default function NotFound() {
         </LinkButton>
       </div>
       <p className="mt-8 text-muted">
-        Still lost? <Link href="/help">Read the questions</Link> or <SignInLink label="sign in" signedInLabel="go to your dashboard" />.
+        Still lost? <Link href="/help">Read the questions</Link> or <SignInLink label="sign in" signedInLabel="go to your Home page" />.
       </p>
     </InfoPage>
   );

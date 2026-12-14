@@ -10,6 +10,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { memberLine } from "@/lib/directory/format";
@@ -26,7 +27,7 @@ export const metadata: Metadata = { title: "Your profile" };
 
 export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="wide"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Profile searchParams={searchParams} />
     </Suspense>
   );
@@ -57,7 +58,7 @@ async function Profile({
   // The form is asked for; otherwise the page shows the profile as it is.
   if (params.edit === "1") {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <Page width="form">
         <PageHeader motif="ring"
           title="Edit your profile"
           description={
@@ -85,7 +86,7 @@ async function Profile({
             visibility: visibilityOf(profile.visibility),
           }}
         />
-      </div>
+      </Page>
     );
   }
 
@@ -101,8 +102,9 @@ async function Profile({
 
   return (
     <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <Portrait id={profile.id} name={profile.full_name} className="max-w-48 lg:max-w-none" />
+      <Portrait id={profile.id} name={profile.full_name} className="max-w-36 sm:max-w-48 lg:max-w-none" />
 
+      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-6">
         {params.saved === "1" ? <Alert tone="success">Profile saved.</Alert> : null}
 
@@ -188,6 +190,12 @@ async function Profile({
           </dl>
         ) : null}
 
+        <p className="border-t border-border pt-4 text-sm max-xl:hidden">
+          <Link href="/profile/delete" className="inline-flex min-h-11 items-center">Delete your account</Link>
+        </p>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-6">
         {verified ? (
           <Card as="section" className="flex flex-col gap-4">
             <div>
@@ -230,7 +238,7 @@ async function Profile({
 
         {verified ? <YourSessionsAndEvents userId={user.id} /> : null}
 
-        <ul className="cascade grid gap-4 md:grid-cols-3">
+        <ul className="cascade grid gap-4 md:grid-cols-3 xl:grid-cols-1">
           <Card as="li" className="flex flex-col gap-2">
             <Icon name="user" className="size-6 text-brand" />
             <h2 className="text-lg font-bold">Who can find you</h2>
@@ -272,9 +280,10 @@ async function Profile({
             </Link>
           </Card>
         </ul>
-        <p className="border-t border-border pt-6 text-sm">
-          <Link href="/profile/delete">Delete your account</Link>
+        <p className="border-t border-border pt-4 text-sm xl:hidden">
+          <Link href="/profile/delete" className="inline-flex min-h-11 items-center">Delete your account</Link>
         </p>
+      </div>
       </div>
     </div>
   );

@@ -36,7 +36,7 @@ export function FilterPanel({
   const count = Object.keys(dbFilters(filters) ?? {}).length;
 
   return (
-    <details className="group max-w-3xl rounded-xl border border-border bg-surface">
+    <details className="group max-w-4xl rounded-xl border border-border bg-surface">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-sm font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
         {count > 0 ? `Filters (${count} chosen)` : "Filters"}
         <Icon name="chevron-down" className="size-4 text-muted transition-transform duration-300 group-open:rotate-180" />

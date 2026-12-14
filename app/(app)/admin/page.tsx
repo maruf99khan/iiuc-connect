@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { CountUp } from "@/components/motion/primitives";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,7 @@ const LATEST = 5;
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="wide"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Overview />
     </Suspense>
   );
@@ -50,7 +51,7 @@ async function Overview() {
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
+    <Page width="wide">
       <PageHeader motif="check" title="Admin" description="What waits for an admin, and what was decided lately." />
 
       <section aria-labelledby="waiting-heading" className="flex flex-col gap-4">
@@ -93,7 +94,7 @@ async function Overview() {
       <Link href="/dashboard" className="self-start">
         Back to Home
       </Link>
-    </div>
+    </Page>
   );
 }
 

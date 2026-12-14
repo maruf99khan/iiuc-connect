@@ -56,6 +56,7 @@ def sign_in(page, n):
 
 
 def audit(page, name):
+    page.wait_for_timeout(2500)  # axe mid-entrance saw the back link as partly covered
     page.add_script_tag(content=AXE.read_text(encoding="utf-8"))
     found = page.evaluate("tags => axe.run(document, {runOnly: {type: 'tag', values: tags}}).then(r => r.violations.map(v => v.id))", TAGS)
     check(f"{name}: no accessibility violations", not found, ", ".join(found))

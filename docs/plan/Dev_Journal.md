@@ -532,3 +532,9 @@ Later the same day the owner set the VAPID keys and redeployed. The sender accep
 The owner asked for every feature to be judged and only what needed it to be changed. The code, the database rules and the scheduled jobs were read; the signed-out pages were opened in a browser. The one serious find came from following the phone's tab bar: announcements, released the day before, had no link a phone could reach. Two smaller ones are fixed with it. Everything else was left as it was. Not done: no signed-in screen was looked at, and no browser script or pgTAP file was run (no database change).
 
 Later the same day all 21 browser jobs passed and the fixes were merged and released (`948adc6`) on the owner's yes.
+
+## 2026-12-14 — Layout and navigation audit
+
+The owner asked for a product-wide audit of layout, structure and accessibility, and its fixes. Built on `ux-audit`: shared page widths, main actions first on phones, a phone menu, and a sign-in gate that had missed six paths. The hard part was looking: signed-in screens could not be opened here without sending a password to the hosted database, the local database did not start (Docker Desktop: it cannot remove `Docker\run\dockerInference`; cause not confirmed), and the preview tool would not serve a second worktree. So the signed-in pages were changed from their source and are unseen.
+
+Later the same day Docker started and the branch was run against a local database. Looking found what reading had not: the phone menu broke with large text, two page titles split words, and on a phone a member's facts stood above their name. All fixed and rerun (`docs/evidence/2026-12-14_ux_audit.md`).

@@ -1,10 +1,11 @@
 import { LinkButton } from "@/components/ui/button";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 
 /** A job, event or member that is gone, or not for this person. The same words for both. */
 export default function NotFound() {
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <Page width="narrow">
       <PageHeader
         motif="broken"
         title="That page is not here"
@@ -16,6 +17,6 @@ export default function NotFound() {
           Help and questions
         </LinkButton>
       </div>
-    </div>
+    </Page>
   );
 }

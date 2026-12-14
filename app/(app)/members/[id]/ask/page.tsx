@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { idSchema } from "@/lib/help/schemas";
@@ -18,7 +19,7 @@ export const metadata: Metadata = { title: "Ask for help" };
 
 export default function AskPage({ params }: PageProps<"/members/[id]/ask">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-4xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Ask params={params} />
     </Suspense>
   );
@@ -74,7 +75,7 @@ async function Ask({ params }: Pick<PageProps<"/members/[id]/ask">, "params">) {
           : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <Page width="form">
       <PageHeader
         motif="meet"
         title="Ask for help"
@@ -102,6 +103,6 @@ async function Ask({ params }: Pick<PageProps<"/members/[id]/ask">, "params">) {
         <AskForm graduateId={id} />
       )}
       <Link href={`/members/${id}`}>Back to their page</Link>
-    </div>
+    </Page>
   );
 }

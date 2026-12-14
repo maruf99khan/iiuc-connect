@@ -13,7 +13,8 @@ def out(n,v): print(n,"->",v)
 with sync_playwright() as p:
     b=p.chromium.launch(); c=b.new_context(); pg=c.new_page()
     # signed-out redirects
-    for path in ["/dashboard","/verify","/admin/verifications","/profile","/directory","/members/00000000-0000-0000-0000-000000000000","/sessions"]:
+    for path in ["/dashboard","/verify","/admin/verifications","/profile","/directory","/members/00000000-0000-0000-0000-000000000000","/sessions",
+                 "/events","/jobs","/chat","/announcements","/notifications","/report/job/00000000-0000-0000-0000-000000000000"]:
         r=pg.goto(B+path); out("redirect "+path,pg.url.replace(B,""))
     # open redirect
     for nxt in ["//evil.com","https://evil.com","/\evil.com","/%2f%2fevil.com","javascript:alert(1)"]:

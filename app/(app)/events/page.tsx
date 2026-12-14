@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { MovingList } from "@/components/motion/flow";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
-import { Pills } from "@/components/motion/pills";
+import { Segmented } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { audienceFilter } from "@/lib/events/audience";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
+
+import { VerifyFirst } from "../verify-first";
 
 import { EVENT_COLUMNS, EventCard } from "./event-card";
 
@@ -95,30 +96,17 @@ async function Events({ searchParams }: Pick<PageProps<"/events">, "searchParams
       {failed ? (
         <Alert tone="danger">We could not load the events. Refresh the page to try again.</Alert>
       ) : !verified ? (
-        <EmptyState
-          icon="shield-check"
-          title="Events are for verified members"
-          description="Verify your IIUC affiliation to see, join and create events."
-          action={<LinkButton href="/verify">Verify your affiliation</LinkButton>}
-        />
+        <VerifyFirst title="Events are for verified members" description="Verify your IIUC affiliation to see, join and create events." />
       ) : (
         <>
-          <Pills label="Which events" className="flex flex-wrap gap-2">
-            {(Object.keys(VIEWS) as View[]).map((key) => (
-              <Link
-                key={key}
-                href={key === "all" ? "/events" : `/events?show=${key}`}
-                aria-current={view === key ? "true" : undefined}
-                className={`pill inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold no-underline ${
-                  view === key
-                    ? "border-transparent bg-accent text-on-brand"
-                    : "border-white/30 text-foreground hover:bg-white/10"
-                }`}
-              >
-                {VIEWS[key].label}
-              </Link>
-            ))}
-          </Pills>
+          <Segmented
+            label="Which events"
+            options={(Object.keys(VIEWS) as View[]).map((key) => ({
+              label: VIEWS[key].label,
+              href: key === "all" ? "/events" : `/events?show=${key}`,
+              active: view === key,
+            }))}
+          />
           {!data || data.length === 0 ? (
             <EmptyState
               icon="calendar"

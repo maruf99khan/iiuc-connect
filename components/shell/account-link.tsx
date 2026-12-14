@@ -18,10 +18,10 @@ function useSignedIn() {
   );
 }
 
-/** "Sign in" on a public page, or the way to the dashboard for a signed-in member. */
+/** "Sign in" on a public page, or the way Home for a signed-in member. */
 export function SignInLink({
   label = "Sign in",
-  signedInLabel = "Dashboard",
+  signedInLabel = "Home",
   className,
 }: {
   label?: string;
@@ -41,7 +41,7 @@ export function JoinButton(props: Omit<ComponentProps<typeof LinkButton>, "href"
   const signedIn = useSignedIn();
   return (
     <LinkButton {...props} href={signedIn ? "/dashboard" : "/sign-up"}>
-      {signedIn ? "Go to dashboard" : "Create an account"}
+      {signedIn ? "Go to Home" : "Create an account"}
     </LinkButton>
   );
 }

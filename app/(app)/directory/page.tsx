@@ -8,8 +8,7 @@ import { MovingList } from "@/components/motion/flow";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
-import { Pagination } from "@/components/ui/nav";
-import { Pills } from "@/components/motion/pills";
+import { Pagination, Segmented } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
@@ -30,6 +29,8 @@ import { onlyRelated } from "@/lib/search/related";
 import { healStaleEmbeddings } from "@/lib/search/heal";
 import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
+
+import { VerifyFirst } from "../verify-first";
 
 import { FilterPanel } from "./filter-panel";
 import { MemberCard } from "./member-card";
@@ -79,18 +80,13 @@ async function Directory({
   if (me?.verification_status === "suspended") redirect("/verify");
   if (!me || !isVerified(me.verification_status)) {
     return (
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        <PageHeader motif="network" title="Network" />
-        <Alert tone="info" title="Verification comes first">
-          Only members whose IIUC affiliation is verified can use this page, so everyone on it can
-          trust who they find.
-        </Alert>
-        <div>
-          <LinkButton href="/verify" icon="arrow-right">
-            Verify my IIUC affiliation
-          </LinkButton>
-        </div>
-      </div>
+      <>
+        <PageHeader motif="network" title="Network" description={DESCRIPTION} />
+        <VerifyFirst
+          title="Verification comes first"
+          description="Only members whose IIUC affiliation is verified can use this page, so everyone on it can trust who they find."
+        />
+      </>
     );
   }
 
@@ -177,22 +173,10 @@ async function Directory({
 
       <div className="flex flex-col gap-4">
         <SearchForm key={`search ${href(1)}`} q={q} who={who} filters={filters} />
-        <Pills label="Show" className="flex flex-wrap gap-2">
-          {pills.map((p) => (
-            <Link
-              key={p.label}
-              href={href(1, p.filter)}
-              aria-current={who === p.filter ? "true" : undefined}
-              className={`pill inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold no-underline ${
-                who === p.filter
-                  ? "border-transparent bg-accent text-on-brand"
-                  : "border-white/30 text-foreground hover:bg-white/10"
-              }`}
-            >
-              {p.label}
-            </Link>
-          ))}
-        </Pills>
+        <Segmented
+          label="Show"
+          options={pills.map((o) => ({ label: o.label, href: href(1, o.filter), active: who === o.filter }))}
+        />
         {options.error ? (
           <p className="text-sm text-muted">Filters are unavailable right now. Search still works.</p>
         ) : (

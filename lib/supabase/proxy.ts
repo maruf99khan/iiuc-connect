@@ -1,19 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { redirectFor } from "@/lib/auth/gate";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/types/database.types";
-
-/** Paths that send a signed-out visitor to the sign-in page. */
-const SIGNED_IN_ONLY = [
-  "/dashboard",
-  "/verify",
-  "/admin",
-  "/profile",
-  "/directory",
-  "/members",
-  "/sessions",
-];
 
 /**
  * Refreshes the Supabase session on each request and writes the refreshed
@@ -26,6 +16,7 @@ export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
   // Create a new client per request; never share one across requests.
+  let refreshHeaders: Record<string, string> = {};
   const supabase = createServerClient<Database>(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,
     publicEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
@@ -35,6 +26,7 @@ export async function updateSession(request: NextRequest) {
           return request.cookies.getAll();
         },
         setAll(cookiesToSet, headers) {
+          refreshHeaders = headers;
           cookiesToSet.forEach(({ name, value }) =>
             request.cookies.set(name, value),
           );
@@ -55,25 +47,13 @@ export async function updateSession(request: NextRequest) {
   // token signature and refreshes the session if it has expired.
   const { data } = await supabase.auth.getClaims();
 
-  // A convenience for signed-out visitors, not a security control: pages
-  // check the session again and the database enforces access.
-  const { pathname, search } = request.nextUrl;
-  if (!data?.claims && SIGNED_IN_ONLY.some((p) => pathname.startsWith(p))) {
-    const signIn = request.nextUrl.clone();
-    signIn.pathname = "/sign-in";
-    signIn.search = "";
-    signIn.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(signIn);
-  }
-
-  // The landing page invites people to join; a signed-in member goes to their home instead.
-  if (data?.claims && pathname === "/") {
-    const home = request.nextUrl.clone();
-    home.pathname = "/dashboard";
-    home.search = "";
-    const redirect = NextResponse.redirect(home);
+  const to = redirectFor(request.nextUrl, request.method, !!data?.claims);
+  if (to) {
+    const redirect = NextResponse.redirect(new URL(to, request.url));
     // Keep any session cookies refreshed above, or the member could be signed out.
     supabaseResponse.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    // And the no-store headers that come with them, so no cache keeps a response that sets a session.
+    Object.entries(refreshHeaders).forEach(([key, value]) => redirect.headers.set(key, value));
     return redirect;
   }
 

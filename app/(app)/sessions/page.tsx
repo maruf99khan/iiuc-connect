@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { MovingList } from "@/components/motion/flow";
+import { SidePanelLayout } from "@/components/ui/browse";
+import { Badge, type Tone } from "@/components/ui/badge";
 import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { audienceFilter } from "@/lib/events/audience";
@@ -58,24 +61,19 @@ const STATUS_TEXT: Record<string, string> = {
   no_show: "Did not take place",
 };
 
-const STATUS_TONE: Record<string, string> = {
-  pending: "border-warn text-warn",
-  accepted: "border-transparent bg-accent text-on-brand",
-  scheduled: "border-transparent bg-accent text-on-brand",
-  completed: "border-transparent bg-accent text-on-brand",
-  declined: "border-danger text-danger",
-  no_show: "border-danger text-danger",
+const STATUS_TONE: Record<string, Tone> = {
+  pending: "warn",
+  accepted: "brand",
+  scheduled: "brand",
+  completed: "brand",
+  declined: "danger",
+  no_show: "danger",
 };
 
-/** A status pill; the same tones as the shared Badge, keyed by request or session status. */
 function StatusBadge({ status }: { status: string }) {
   return (
-    <span
-      className={`inline-flex items-center self-start rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-        STATUS_TONE[status] ?? "border-transparent bg-surface-2 text-foreground"
-      }`}
-    >
-      {STATUS_TEXT[status] ?? status}
+    <span className="self-start">
+      <Badge tone={STATUS_TONE[status] ?? "neutral"}>{STATUS_TEXT[status] ?? status}</Badge>
     </span>
   );
 }
@@ -106,7 +104,7 @@ function MeetingLink({ url }: { url: string }) {
 
 export default function SessionsPage({ searchParams }: PageProps<"/sessions">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="wide"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Sessions searchParams={searchParams} />
     </Suspense>
   );
@@ -220,55 +218,12 @@ async function Sessions({
   const notice = noticeKey ? NOTICES[noticeKey] : undefined;
   const problem = params.problem !== undefined;
 
-  return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8">
-      <PageHeader motif="meet"
-        title="Mentoring"
-        description={
-          isMentor
-            ? "Teach a workshop, or meet one to one for 15, 20 or 30 minutes. Students ask for a time you have set below, and you accept or decline. All times are Bangladesh time."
-            : "Learn in a workshop, or meet a verified IIUC graduate one to one for 15, 20 or 30 minutes. You ask for a time, the graduate accepts or declines. All times are Bangladesh time."
-        }
-      />
-
-      {notice ? <Alert tone="success">{notice}</Alert> : null}
-      {problem ? <Alert tone="danger">That did not work. Reload the page and try again.</Alert> : null}
-
-      {isMentor || helpReceived.length > 0 ? (
-        <HelpReceived rows={helpReceived} failed={!!help.error} accepting={helpSettings.data?.accepting ?? false} now={nowMs} />
-      ) : null}
-      {/* A graduate may have asked too, as a student. */}
-      {!isMentor || helpSent.length > 0 ? (
-        <HelpSent rows={helpSent} failed={!!help.error} verified={verified} now={nowMs} />
-      ) : null}
-
-      <section aria-labelledby="workshops-heading" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
-          <h2 id="workshops-heading" className="text-xl font-semibold">
-            Upcoming workshops
-          </h2>
-          <span className="flex flex-wrap gap-x-5">
-            <Link href="/events?show=workshops">All workshops</Link>
-            {verified ? <Link href="/events/new">Run a workshop</Link> : null}
-          </span>
-        </div>
-        {workshops.error ? (
-          <p role="alert" className="text-danger">
-            {LOAD_ERROR}
-          </p>
-        ) : workshops.data.length === 0 ? (
-          <p className="text-muted">No workshops are planned yet.</p>
-        ) : (
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {workshops.data.map((event) => (
-              <EventCard key={event.id} event={event} />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <h2 className="text-xl font-semibold">One to one</h2>
-      <ol aria-label="How a session works" className="journey cascade grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  const howItWorks = (
+    <section aria-labelledby="how-heading">
+      <h2 id="how-heading" className="text-lg font-bold">
+        How a one-to-one session works
+      </h2>
+      <ol aria-label="How a session works" className="journey cascade mt-4 flex flex-col gap-4">
         {(isMentor
           ? [
               ["A student asks", "They pick one of your free times and say what they want to talk about."],
@@ -283,82 +238,99 @@ async function Sessions({
               ["You both reflect", "Afterwards each side can leave a short piece of feedback."],
             ]
         ).map(([title, body], i) => (
-          <li key={title} className="flex flex-col gap-2 rounded-2xl border border-border bg-surface p-4">
+          <li key={title} className="flex gap-3">
             <span
               aria-hidden="true"
-              className="grid size-8 place-items-center rounded-full bg-accent text-sm font-extrabold text-on-brand tabular-nums"
+              className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-sm font-extrabold text-on-brand tabular-nums"
             >
               {i + 1}
             </span>
-            <p className="font-bold">{title}</p>
-            <p className="text-sm leading-6 text-muted">{body}</p>
+            <div>
+              <p className="font-bold">{title}</p>
+              <p className="text-sm leading-6 text-muted">{body}</p>
+            </div>
           </li>
         ))}
       </ol>
+      {isMentor ? (
+        <p className="mt-4 flex flex-wrap gap-x-5 border-t border-border pt-2 text-sm">
+          <a href="#mentor-heading" className="inline-flex min-h-11 items-center">
+            Your times
+          </a>
+          <a href="#help-switch" className="inline-flex min-h-11 items-center">
+            Written help settings
+          </a>
+        </p>
+      ) : null}
+    </section>
+  );
 
-      <section aria-labelledby="mine-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-        <h2 id="mine-heading" className="text-xl font-semibold">
-          Your requests
-        </h2>
-        {requests.error ? (
-          <p role="alert" className="text-danger">
-            {LOAD_ERROR}
-          </p>
-        ) : asMentee.length === 0 ? (
-          <p className="leading-7 text-muted">
-            You have not asked for a session yet.{" "}
-            {verified ? (
-              <>
-                Find a graduate in the <Link href="/directory">Network page</Link>{" "}
-                and open their page to see their open times.
-              </>
-            ) : (
-              <>
-                Mentoring is for verified members.{" "}
-                <Link href="/verify">Verify your affiliation</Link>
-              </>
-            )}
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {asMentee.map((r) => (
-              <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-background p-4 sm:p-5">
-                <p className="font-semibold">
-                  {r.slot ? formatDhaka(r.slot.starts_at) : "Time no longer available"}
-                </p>
-                <p className="break-words">
-                  With {r.mentor?.full_name || "a graduate"} · {r.duration_minutes} minutes
-                </p>
-                <StatusBadge status={r.status} />
-                {r.status === "pending" ? (
-                  <>
-                    <p className="text-sm text-muted">Expires {formatDhaka(r.expires_at)}</p>
-                    <CancelButton requestId={r.id} label="Cancel request" />
-                  </>
-                ) : null}
-                {r.status === "accepted" && scheduled.has(r.id) ? (
-                  <>
-                    {r.meeting_url ? <MeetingLink url={r.meeting_url} /> : null}
+  return (
+    <Page width="wide">
+      <PageHeader motif="meet"
+        title="Mentoring"
+        description={
+          isMentor
+            ? "Teach a workshop, or meet one to one for 15, 20 or 30 minutes. Students ask for a time you have set below, and you accept or decline. All times are Bangladesh time."
+            : "Learn in a workshop, or meet a verified IIUC graduate one to one for 15, 20 or 30 minutes. You ask for a time, the graduate accepts or declines. All times are Bangladesh time."
+        }
+      />
+
+      {notice ? <Alert tone="success">{notice}</Alert> : null}
+      {problem ? <Alert tone="danger">That did not work. Reload the page and try again.</Alert> : null}
+
+      <SidePanelLayout panel={howItWorks} panelLabel="About mentoring">
+      {isMentor || asMentor.length > 0 ? (
+        <section aria-labelledby="incoming-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+          <h2 id="incoming-heading" className="scroll-mt-28 text-xl font-semibold">
+            Requests to you
+          </h2>
+          {live.length === 0 ? (
+            <p className="leading-7 text-muted">No requests waiting.</p>
+          ) : (
+            <ul className="flex flex-col gap-3">
+              {live.map((r) => (
+                <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-background p-4 sm:p-5">
+                  <p className="font-semibold">
+                    {r.slot ? formatDhaka(r.slot.starts_at) : "Time no longer available"}
+                  </p>
+                  <p className="break-words">
+                    From {r.mentee?.full_name || "a verified member"} · {r.duration_minutes} minutes
+                  </p>
+                  <StatusBadge status={r.status} />
+                  <p className="text-sm break-words whitespace-pre-line">
+                    <span className="font-medium">Goal:</span> {r.goal}
+                  </p>
+                  <p className="text-sm break-words">
+                    <span className="font-medium">Question 1:</span> {r.question_1}
+                  </p>
+                  {r.question_2 ? (
+                    <p className="text-sm break-words">
+                      <span className="font-medium">Question 2:</span> {r.question_2}
+                    </p>
+                  ) : null}
+                  {r.status === "pending" ? (
+                    <RespondForm requestId={r.id} />
+                  ) : (
                     <CancelButton requestId={r.id} label="Cancel session" />
-                  </>
-                ) : null}
-                {r.status === "declined" ? (
-                  <p className="text-sm text-muted">
-                    The graduate could not take this one. Try another time.
-                  </p>
-                ) : null}
-                {r.status === "expired" ? (
-                  <p className="text-sm text-muted">
-                    There was no answer within 72 hours, so the time was released.
-                  </p>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                  )}
+                  <ReportLink
+                    kind="member"
+                    id={r.mentee_id}
+                    label="Report this person"
+                    about={r.mentee?.full_name || "a verified member"}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
-      <section aria-labelledby="sessions-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
+      {isMentor || helpReceived.length > 0 ? (
+        <HelpReceived rows={helpReceived} failed={!!help.error} accepting={helpSettings.data?.accepting ?? false} now={nowMs} />
+      ) : null}
+      <section aria-labelledby="sessions-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <h2 id="sessions-heading" className="scroll-mt-28 text-xl font-semibold">
           Your sessions
         </h2>
@@ -450,58 +422,103 @@ async function Sessions({
         )}
       </section>
 
-      {isMentor || asMentor.length > 0 ? (
-        <section aria-labelledby="incoming-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-          <h2 id="incoming-heading" className="scroll-mt-28 text-xl font-semibold">
-            Requests to you
-          </h2>
-          {live.length === 0 ? (
-            <p className="leading-7 text-muted">No requests waiting.</p>
-          ) : (
-            <ul className="flex flex-col gap-3">
-              {live.map((r) => (
-                <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-background p-4 sm:p-5">
-                  <p className="font-semibold">
-                    {r.slot ? formatDhaka(r.slot.starts_at) : "Time no longer available"}
-                  </p>
-                  <p className="break-words">
-                    From {r.mentee?.full_name || "a verified member"} · {r.duration_minutes} minutes
-                  </p>
-                  <StatusBadge status={r.status} />
-                  <p className="text-sm break-words whitespace-pre-line">
-                    <span className="font-medium">Goal:</span> {r.goal}
-                  </p>
-                  <p className="text-sm break-words">
-                    <span className="font-medium">Question 1:</span> {r.question_1}
-                  </p>
-                  {r.question_2 ? (
-                    <p className="text-sm break-words">
-                      <span className="font-medium">Question 2:</span> {r.question_2}
-                    </p>
-                  ) : null}
-                  {r.status === "pending" ? (
-                    <RespondForm requestId={r.id} />
-                  ) : (
+      <section aria-labelledby="mine-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+        <h2 id="mine-heading" className="text-xl font-semibold">
+          Your requests
+        </h2>
+        {requests.error ? (
+          <p role="alert" className="text-danger">
+            {LOAD_ERROR}
+          </p>
+        ) : asMentee.length === 0 ? (
+          <p className="leading-7 text-muted">
+            You have not asked for a session yet.{" "}
+            {verified ? (
+              <>
+                Find a graduate in the <Link href="/directory">Network page</Link>{" "}
+                and open their page to see their open times.
+              </>
+            ) : (
+              <>
+                Mentoring is for verified members.{" "}
+                <Link href="/verify">Verify your affiliation</Link>
+              </>
+            )}
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {asMentee.map((r) => (
+              <li key={r.id} className="flex flex-col gap-2 rounded-2xl bg-background p-4 sm:p-5">
+                <p className="font-semibold">
+                  {r.slot ? formatDhaka(r.slot.starts_at) : "Time no longer available"}
+                </p>
+                <p className="break-words">
+                  With {r.mentor?.full_name || "a graduate"} · {r.duration_minutes} minutes
+                </p>
+                <StatusBadge status={r.status} />
+                {r.status === "pending" ? (
+                  <>
+                    <p className="text-sm text-muted">Expires {formatDhaka(r.expires_at)}</p>
+                    <CancelButton requestId={r.id} label="Cancel request" />
+                  </>
+                ) : null}
+                {r.status === "accepted" && scheduled.has(r.id) ? (
+                  <>
+                    {r.meeting_url ? <MeetingLink url={r.meeting_url} /> : null}
                     <CancelButton requestId={r.id} label="Cancel session" />
-                  )}
-                  <ReportLink
-                    kind="member"
-                    id={r.mentee_id}
-                    label="Report this person"
-                    about={r.mentee?.full_name || "a verified member"}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  </>
+                ) : null}
+                {r.status === "declined" ? (
+                  <p className="text-sm text-muted">
+                    The graduate could not take this one. Try another time.
+                  </p>
+                ) : null}
+                {r.status === "expired" ? (
+                  <p className="text-sm text-muted">
+                    There was no answer within 72 hours, so the time was released.
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* A graduate may have asked too, as a student. */}
+      {!isMentor || helpSent.length > 0 ? (
+        <HelpSent rows={helpSent} failed={!!help.error} verified={verified} now={nowMs} />
       ) : null}
+
+      <section aria-labelledby="workshops-heading" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1">
+          <h2 id="workshops-heading" className="text-xl font-semibold">
+            Upcoming workshops
+          </h2>
+          <span className="flex flex-wrap gap-x-5">
+            <Link href="/events?show=workshops">All workshops</Link>
+            {verified ? <Link href="/events/new">Run a workshop</Link> : null}
+          </span>
+        </div>
+        {workshops.error ? (
+          <p role="alert" className="text-danger">
+            {LOAD_ERROR}
+          </p>
+        ) : workshops.data.length === 0 ? (
+          <p className="text-muted">No workshops are planned yet.</p>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {workshops.data.map((event) => (
+              <EventCard key={event.id} event={event} />
+            ))}
+          </ul>
+        )}
+      </section>
 
       {isMentor ? (
         <section
           id="help-switch"
           aria-labelledby="help-switch-heading"
-          className="flex scroll-mt-28 flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7"
+          className="flex scroll-mt-28 flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6"
         >
           <h2 id="help-switch-heading" className="text-xl font-semibold">
             Written help settings
@@ -526,7 +543,7 @@ async function Sessions({
 
       {/* Only verified graduates can mentor, so nobody else is shown the section. */}
       {isMentor ? (
-      <section aria-labelledby="mentor-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
+      <section aria-labelledby="mentor-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6">
         <h2 id="mentor-heading" className="scroll-mt-28 text-xl font-semibold">
           Mentor settings
         </h2>
@@ -571,6 +588,7 @@ async function Sessions({
             <RuleForm />
       </section>
       ) : null}
-    </div>
+      </SidePanelLayout>
+    </Page>
   );
 }

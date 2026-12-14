@@ -9,7 +9,7 @@ import { SignInLink } from "./account-link";
 /**
  * Top bar of the public pages. Shapeless over the top of the hero; on scroll it gathers into
  * a rounded glass bar (`.glass-nav`, driven by --glass from 0 to 1). It offers only "Sign in", or
- * "Dashboard" to a signed-in member: the landing page's one "Create an account" is in the hero.
+ * "Home" to a signed-in member: the landing page's one "Create an account" is in the hero.
  */
 export function SiteHeader() {
   const bar = useRef<HTMLDivElement>(null);

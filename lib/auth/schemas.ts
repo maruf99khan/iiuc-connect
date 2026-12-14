@@ -70,7 +70,9 @@ export function safeNextPath(next: unknown): string {
     !next.startsWith("/") ||
     next.startsWith("//") ||
     next.includes("\\") ||
-    CONTROL_CHARACTERS.test(next)
+    CONTROL_CHARACTERS.test(next) ||
+    // "/..//host" resolves to a path starting "//", which a redirect then reads as another site.
+    new URL(next, "http://localhost").pathname.startsWith("//")
   ) {
     return DEFAULT_SIGNED_IN_PATH;
   }

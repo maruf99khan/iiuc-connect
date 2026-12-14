@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { HELP_KIND_LABEL, idSchema } from "@/lib/help/schemas";
@@ -22,7 +23,7 @@ export const metadata: Metadata = { title: "Written question" };
 
 export default function HelpRequestPage({ params }: PageProps<"/sessions/help/[id]">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-4xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <HelpRequest params={params} />
     </Suspense>
   );
@@ -89,7 +90,7 @@ async function HelpRequest({ params }: Pick<PageProps<"/sessions/help/[id]">, "p
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <Page width="form">
       <PageHeader motif="meet" title={HELP_KIND_LABEL[r.kind]} description={`From ${name}. Only the two of you can read this.`} />
       <section aria-label="Their question" className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface p-5 sm:p-7">
         <HelpQuestions r={r} />
@@ -114,6 +115,6 @@ async function HelpRequest({ params }: Pick<PageProps<"/sessions/help/[id]">, "p
         </div>
       )}
       <Link href="/sessions#help-received">Back to Mentoring</Link>
-    </div>
+    </Page>
   );
 }

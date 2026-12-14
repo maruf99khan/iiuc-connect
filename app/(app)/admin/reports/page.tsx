@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { REASONS, splitSnapshot } from "@/lib/moderation/report";
@@ -24,7 +25,7 @@ const COLUMNS =
 
 export default function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Reports searchParams={searchParams} />
     </Suspense>
   );
@@ -57,7 +58,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
     r.kind === "job" && !!jobs?.data && !jobs.data.some((j) => j.id === r.target_id);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="reading">
       <PageHeader
         motif="check"
         title="Reports"
@@ -168,6 +169,6 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/reports">, "sear
       <Link href="/dashboard" className="back-link">
         Back to Home
       </Link>
-    </div>
+    </Page>
   );
 }

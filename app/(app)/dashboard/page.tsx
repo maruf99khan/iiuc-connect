@@ -10,6 +10,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { chatHref } from "@/lib/chat/chat";
@@ -95,7 +96,7 @@ async function AccountStatus() {
       : [null, null, null, null];
   const adminLink =
     profile.role === "admin" ? (
-      <span className="flex flex-wrap gap-x-5 gap-y-2">
+      <span className="flex flex-wrap gap-x-5 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
         <Link href="/admin">Admin overview</Link>
         <Link href="/admin/verifications">Members to verify ({waitingClaims?.count ?? 0})</Link>
         <Link href="/admin/directory">Student directory</Link>
@@ -107,7 +108,7 @@ async function AccountStatus() {
 
   if (!isVerified(profile.verification_status)) {
     return (
-      <div className="mx-auto flex w-full max-w-2xl flex-col gap-8">
+      <Page width="narrow">
         <PageHeader motif="arc" title={copy.headline} description={signedIn} />
         <section aria-labelledby="steps-heading" className="flex flex-col gap-6 border-t border-border pt-6">
           <h2 id="steps-heading" className="text-2xl font-extrabold">
@@ -150,7 +151,7 @@ async function AccountStatus() {
             {adminLink}
           </div>
         </section>
-      </div>
+      </Page>
     );
   }
 
@@ -277,13 +278,8 @@ async function AccountStatus() {
               See open jobs
             </LinkButton>
           </div>
-          <p className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/sessions">Your mentoring</Link>
-            <Link href="/profile">Edit your profile</Link>
-            {adminLink}
-          </p>
         </div>
-        <div className="relative min-h-52 overflow-hidden max-sm:hidden lg:min-h-80">
+        <div className="relative min-h-44 overflow-hidden max-sm:hidden lg:min-h-64">
           <Image
             src="/brand/campus-aerial.webp"
             alt=""
@@ -299,6 +295,15 @@ async function AccountStatus() {
       <Suspense fallback={<WaitingSkeleton />}>
         <WaitingForYou userId={user.id} graduate={graduate} />
       </Suspense>
+
+      {adminLink ? (
+        <Card as="section" className="flex flex-col gap-3">
+          <h2 className="text-xl font-extrabold">Admin</h2>
+          {adminLink}
+        </Card>
+      ) : null}
+
+      <div className="grid gap-4 sm:grid-cols-2">
 
       {groups.data?.section_letter ? (
         <Card as="section" interactive className="flex items-center gap-4">
@@ -335,6 +340,7 @@ async function AccountStatus() {
           <p className="text-sm text-muted">News from admins and chosen graduates</p>
         </div>
       </Card>
+      </div>
 
       <ul className="grid gap-4 sm:grid-cols-3">
         {counts.map((c) => (
@@ -393,6 +399,9 @@ async function AccountStatus() {
               <CountUp value={filledCount} fromZero={false} /> of {strength.length} added
             </p>
           </div>
+          <Link href="/profile?edit=1" className="self-start text-sm">
+            Edit your profile
+          </Link>
           <div
             role="progressbar"
             aria-label="Profile strength"

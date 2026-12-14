@@ -7,6 +7,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import { Page as PageColumn } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { sectionCode } from "@/lib/groups/section";
@@ -22,7 +23,7 @@ export const metadata: Metadata = { title: "Verify your affiliation" };
 
 export default function VerifyPage({ searchParams }: PageProps<"/verify">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-2xl rounded-2xl" />}>
+    <Suspense fallback={<PageColumn width="narrow"><Skeleton className="h-96 rounded-2xl" /></PageColumn>}>
       <VerifyContent searchParams={searchParams} />
     </Suspense>
   );
@@ -299,7 +300,7 @@ function Page({
   children: ReactNode;
 }) {
   return (
-    <div className={`mx-auto flex w-full flex-col gap-6 ${wide ? "max-w-4xl" : "max-w-2xl"}`}>
+    <PageColumn width={wide ? "form" : "narrow"}>
       {step === 2 ? (
         <span
           aria-hidden="true"
@@ -330,7 +331,7 @@ function Page({
         </ol>
       )}
       {wide ? children : <Card className="flex flex-col gap-6">{children}</Card>}
-    </div>
+    </PageColumn>
   );
 }
 

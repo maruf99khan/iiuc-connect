@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,7 @@ const MEMBERS_SHOWN = 500;
 
 export default function StudentDirectoryPage() {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Directory />
     </Suspense>
   );
@@ -63,7 +64,7 @@ async function Directory() {
     : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="form">
       <PageHeader
         motif="check"
         title="Student directory"
@@ -141,6 +142,6 @@ async function Directory() {
       <Link href="/dashboard" className="back-link">
         Back to Home
       </Link>
-    </div>
+    </Page>
   );
 }
