@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Announcements" };
 
 export default function AnnouncementsPage({ searchParams }: PageProps<"/announcements">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Announcements searchParams={searchParams} />
     </Suspense>
   );
@@ -46,7 +47,7 @@ async function Announcements({ searchParams }: Pick<PageProps<"/announcements">,
   if (list.error) console.error("announcements failed:", list.error.code);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="reading">
       <PageHeader
         motif="ripple"
         title="Announcements"
@@ -98,6 +99,6 @@ async function Announcements({ searchParams }: Pick<PageProps<"/announcements">,
           ))}
         </ul>
       )}
-    </div>
+    </Page>
   );
 }

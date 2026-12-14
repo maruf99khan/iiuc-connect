@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { EventFormState } from "@/lib/events/form-state";
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Create an event" };
 
 export default function NewEventPage({ searchParams }: PageProps<"/events/new">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-4xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <NewEvent searchParams={searchParams} />
     </Suspense>
   );
@@ -48,16 +49,16 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
   const title = <PageHeader motif="orbit" title="Create an event" />;
   if (me.error || groups.error || !me.data) {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <Page width="form">
         {title}
         <Alert tone="danger">We could not load this page. Refresh it to try again.</Alert>
-      </div>
+      </Page>
     );
   }
   if (me.data.verification_status === "suspended") redirect("/verify");
   if (!isVerified(me.data.verification_status)) {
     return (
-      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+      <Page width="form">
         {title}
         <EmptyState
           icon="shield-check"
@@ -66,7 +67,7 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
           action={<LinkButton href="/verify">Check your verification</LinkButton>}
         />
         <Link href="/events" className="back-link">Back to events</Link>
-      </div>
+      </Page>
     );
   }
 
@@ -96,10 +97,10 @@ async function NewEvent({ searchParams }: Pick<PageProps<"/events/new">, "search
     : {};
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <Page width="form">
       {title}
       {o ? <Alert tone="info">We filled in the details of your earlier event. Choose the time again.</Alert> : null}
       <EventForm audiences={audiences} initial={initial} admin={me.data.role === "admin"} />
-    </div>
+    </Page>
   );
 }

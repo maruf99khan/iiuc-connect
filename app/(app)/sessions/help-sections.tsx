@@ -19,7 +19,7 @@ export const HELP_COLUMNS =
   "*, student:profiles!help_requests_student_id_fkey(full_name), graduate:profiles!help_requests_graduate_id_fkey(full_name), suggested:profiles!help_requests_suggested_id_fkey(full_name)";
 
 const CARD = "flex flex-col items-start gap-2 rounded-2xl bg-background p-4 sm:p-5";
-const SECTION = "flex scroll-mt-28 flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7";
+const SECTION = "flex scroll-mt-28 flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-6";
 const SUMMARY = "min-h-11 cursor-pointer py-2 text-sm font-semibold underline underline-offset-4";
 const LOAD_ERROR = "We could not load this. Reload the page.";
 
@@ -130,7 +130,7 @@ export function HelpSent({ rows, failed, verified, now }: { rows: HelpRow[]; fai
           Nothing yet.{" "}
           {verified ? (
             <>
-              For one question, such as about your CV, open a graduate’s page from <Link href="/directory">the member list</Link>{" "}
+              For one question, such as about your CV, open a graduate’s page from <Link href="/directory">Network</Link>{" "}
               and press Ask for help.
             </>
           ) : (

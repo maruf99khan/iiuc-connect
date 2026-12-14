@@ -6,6 +6,7 @@ import { MovingList } from "@/components/motion/flow";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatDhaka } from "@/lib/mentorship/time";
@@ -24,7 +25,7 @@ const NOTICES = {
   deleted: "Notification deleted.",
 } as const;
 
-const DESCRIPTION = "What changed on your verification, sessions, jobs and events. All times are Bangladesh time.";
+const DESCRIPTION = "What changed on your verification, mentoring, written help, jobs, events and chats. All times are Bangladesh time.";
 
 export default function NotificationsPage({ searchParams }: PageProps<"/notifications">) {
   return (
@@ -36,12 +37,12 @@ export default function NotificationsPage({ searchParams }: PageProps<"/notifica
 
 function NotificationsSkeleton() {
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="reading">
       <PageHeader motif="ripple" title="Notifications" description={DESCRIPTION} />
       {Array.from({ length: 4 }, (_, i) => (
         <Skeleton key={i} className="h-24 rounded-2xl" />
       ))}
-    </div>
+    </Page>
   );
 }
 
@@ -66,7 +67,7 @@ async function Notifications({
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="reading">
       <PageHeader motif="ripple"
         title="Notifications"
         description={DESCRIPTION}
@@ -173,6 +174,6 @@ async function Notifications({
           })}
         </MovingList>
       )}
-    </div>
+    </Page>
   );
 }

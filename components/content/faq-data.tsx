@@ -34,6 +34,24 @@ export const faqGroups: FaqGroup[] = [
         ),
       },
       {
+        q: "Where is the news from admins?",
+        a: (
+          <p>
+            On <Link href="/announcements">Announcements</Link>, written by admins and by graduates they have chosen. Home
+            links to it, and there are no comments.
+          </p>
+        ),
+      },
+      {
+        q: "Can I get alerts on my phone?",
+        a: (
+          <p>
+            Yes, if your browser allows it. Open <Link href="/notifications">Notifications</Link> on that device and turn
+            phone alerts on.
+          </p>
+        ),
+      },
+      {
         q: "I forgot my password.",
         a: (
           <p>

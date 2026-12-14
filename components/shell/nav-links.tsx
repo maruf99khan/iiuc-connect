@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { useSlider } from "@/components/motion/flow";
 import { Icon, type IconName } from "@/components/ui/icons";
@@ -44,22 +44,12 @@ const linkClass = (active: boolean) =>
       : "text-foreground hover:bg-white/10",
   );
 
-/**
- * Top navigation from md up: Home, an Explore button that opens every feature, and the essentials
- * (About, Help). Only one of this and TabBar is ever visible.
- */
-export function TopNav({ className }: { className?: string }) {
+/** Open state of a menu button: closed by Escape, a press outside, or moving to another page. */
+function useMenu(menu: RefObject<HTMLElement | null>) {
   const pathname = usePathname();
-  const nav = useRef<HTMLElement>(null);
-  const menu = useRef<HTMLLIElement>(null);
   // Remembers the page the menu was opened on, so moving to another page closes it.
   const [openAt, setOpenAt] = useState<string | null>(null);
   const open = openAt === pathname;
-  const exploreActive = explore.some((item) => item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`)));
-  const homeActive = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
-
-  // The pill under the active link slides to the new link instead of the highlight jumping.
-  useSlider(nav, '[data-current="true"]');
 
   useEffect(() => {
     if (!open) return;
@@ -77,7 +67,86 @@ export function TopNav({ className }: { className?: string }) {
       document.removeEventListener("pointerdown", away);
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [open, menu]);
+
+  return { open, toggle: () => setOpenAt(open ? null : pathname) };
+}
+
+function ExploreList({ id, className }: { id: string; className: string }) {
+  const pathname = usePathname();
+  return (
+    <ul
+      id={id}
+      className={cn(
+        "absolute z-40 grid max-h-[calc(100dvh-11rem)] gap-1 overflow-y-auto rounded-2xl border border-white/20 bg-surface p-2 shadow-lift",
+        className,
+      )}
+    >
+      {explore.map((item) => {
+        const active = item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
+        return (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-start gap-3 rounded-xl p-3 no-underline hover:bg-white/10",
+                active && "bg-white/10 ring-1 ring-brand ring-inset",
+              )}
+            >
+              <Icon name={item.icon} className="mt-0.5 size-5 shrink-0 text-brand" />
+              <span className="flex flex-col">
+                <span className="font-semibold text-foreground">{item.label}</span>
+                <span className="text-sm text-muted max-md:sr-only">{item.text}</span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Below md: every part of the site, for the pages the tab bar has no place for. */
+export function PhoneMenu() {
+  const menu = useRef<HTMLDivElement>(null);
+  const { open, toggle } = useMenu(menu);
+  return (
+    <div ref={menu} className="md:hidden">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="all-menu"
+        onClick={toggle}
+        className="press inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground hover:bg-white/10"
+      >
+        <Icon name={open ? "x" : "menu"} className="size-6" />
+        <span className="sr-only">Menu</span>
+      </button>
+      {open ? (
+        <nav aria-label="All pages">
+          {/* Placed against the header bar, so it has the whole width of a small phone. */}
+          <ExploreList id="all-menu" className="top-full right-0 left-0 mt-2" />
+        </nav>
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Top navigation from md up: Home, an Explore button that opens every feature, and the essentials
+ * (About, Help). Only one of this and TabBar is ever visible.
+ */
+export function TopNav({ className }: { className?: string }) {
+  const pathname = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLLIElement>(null);
+  const { open, toggle } = useMenu(menu);
+  const exploreActive = explore.some((item) => item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`)));
+  const homeActive = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+
+  // The pill under the active link slides to the new link instead of the highlight jumping.
+  useSlider(nav, '[data-current="true"]');
 
   return (
     <nav ref={nav} aria-label="Main" className={cn("group/nav relative isolate", className)}>
@@ -99,39 +168,14 @@ export function TopNav({ className }: { className?: string }) {
             aria-expanded={open}
             aria-controls="explore-menu"
             data-current={exploreActive ? "true" : undefined}
-            onClick={() => setOpenAt(open ? null : pathname)}
+            onClick={toggle}
             className={linkClass(exploreActive)}
           >
             Explore
             <Icon name="chevron-down" className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
           </button>
           {open ? (
-            <ul
-              id="explore-menu"
-              className="absolute top-full left-0 z-40 mt-3 grid w-[min(24rem,calc(100vw-2rem))] gap-1 rounded-2xl border border-white/20 bg-surface p-2 shadow-lift"
-            >
-              {explore.map((item) => {
-                const active = item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "flex min-h-11 items-start gap-3 rounded-xl p-3 no-underline hover:bg-white/10",
-                        active && "bg-white/10 ring-1 ring-brand ring-inset",
-                      )}
-                    >
-                      <Icon name={item.icon} className="mt-0.5 size-5 shrink-0 text-brand" />
-                      <span className="flex flex-col">
-                        <span className="font-semibold text-foreground">{item.label}</span>
-                        <span className="text-sm text-muted">{item.text}</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <ExploreList id="explore-menu" className="top-full left-0 mt-3 w-[min(24rem,calc(100vw-2rem))]" />
           ) : null}
         </li>
         {[

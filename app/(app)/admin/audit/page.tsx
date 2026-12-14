@@ -5,12 +5,12 @@ import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
-import { Pills } from "@/components/motion/pills";
+import { Segmented } from "@/components/ui/nav";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { PAGE_SIZE, VIEWS, type View, parsePosition, parseView, recordHref } from "@/lib/admin/trail";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
-import { cn } from "@/lib/ui/cn";
 
 import { loadRecord } from "../record";
 import { RecordList } from "../record-list";
@@ -42,7 +42,7 @@ const ABOUT: Record<View, { says: string; empty: string }> = {
 
 export default function AdminRecordPage({ searchParams }: PageProps<"/admin/audit">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <AdminRecord searchParams={searchParams} />
     </Suspense>
   );
@@ -57,27 +57,13 @@ async function AdminRecord({ searchParams }: Pick<PageProps<"/admin/audit">, "se
   const record = await loadRecord(await createClient(), view, PAGE_SIZE, before);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="reading">
       <PageHeader motif="check" title="Admin record" description="What was decided, newest first. Nothing can be changed here." />
 
-      <Pills label="Parts of the record">
-        <ul className="flex flex-wrap gap-2">
-          {(Object.keys(VIEWS) as View[]).map((key) => (
-            <li key={key}>
-              <Link
-                href={recordHref(key)}
-                aria-current={key === view ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline",
-                  key === view ? "border-transparent bg-accent text-on-brand" : "border-border text-foreground hover:bg-white/[0.06]",
-                )}
-              >
-                {VIEWS[key]}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Pills>
+      <Segmented
+        label="Parts of the record"
+        options={(Object.keys(VIEWS) as View[]).map((key) => ({ label: VIEWS[key], href: recordHref(key), active: key === view }))}
+      />
 
       <section aria-labelledby="view-heading" className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
@@ -113,6 +99,6 @@ async function AdminRecord({ searchParams }: Pick<PageProps<"/admin/audit">, "se
         <Link href="/admin">Back to Admin</Link>
         <Link href="/dashboard">Back to Home</Link>
       </p>
-    </div>
+    </Page>
   );
 }

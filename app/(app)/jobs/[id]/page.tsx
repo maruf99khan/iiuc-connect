@@ -325,7 +325,7 @@ async function Job({
 
   const apply = (
     <section aria-labelledby="apply-heading" className="flex flex-col gap-4">
-      <h2 id="apply-heading" className="text-lg font-bold">
+      <h2 id="apply-heading" className="scroll-mt-28 text-lg font-bold">
         Apply
       </h2>
       {mine ? (
@@ -399,6 +399,12 @@ async function Job({
       {header}
       {notices}
       <SidePanelLayout panel={panel} panelLabel="Apply">
+        {/* The form is below the whole description on a phone; this is the way straight to it. */}
+        {!mine && verified && open ? (
+          <a href="#apply-heading" className="button button-primary lg:hidden">
+            Apply for this job
+          </a>
+        ) : null}
         {about}
         {more.length > 0 ? (
           <section aria-labelledby="more-heading" className="flex flex-col gap-3">

@@ -37,7 +37,7 @@ export function redirectFor(url: URL, method: string, signedIn: boolean): string
   // Only page loads: a form posted to these addresses is left to its own action.
   if (method === "GET" && within(pathname, SIGNED_OUT_ONLY)) {
     const next = safeNextPath(searchParams.get("next"));
-    return within(next.split("?")[0], SIGNED_OUT_ONLY) ? "/dashboard" : next;
+    return within(new URL(next, url).pathname, SIGNED_OUT_ONLY) ? "/dashboard" : next;
   }
   return null;
 }

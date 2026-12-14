@@ -11,6 +11,7 @@ import { SidePanelLayout } from "@/components/ui/browse";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import { Segmented } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dhakaToday, notPastClosing, takesApplications } from "@/lib/jobs/closing";
@@ -18,6 +19,8 @@ import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
 import { createClient } from "@/lib/supabase/server";
 import { formatDay, relativeTime } from "@/lib/ui/format";
 import { isVerified } from "@/lib/verification/status";
+
+import { VerifyFirst } from "../verify-first";
 
 import { withdrawApplication } from "./actions";
 
@@ -254,35 +257,23 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
             ) : null}
           </div>
           {verified && !open.error && kinds.length > 1 ? (
-            <nav aria-label="Job type" className="flex flex-wrap gap-2">
-              {[{ key: null, label: "All", count: jobs.length }, ...kinds.map((k) => ({ key: k.key, label: JOB_TYPE_LABEL[k.key], count: k.count }))].map(
-                (pill) => (
-                  <Link
-                    key={pill.label}
-                    href={pill.key ? `/jobs?type=${pill.key}` : "/jobs"}
-                    aria-current={kind === pill.key ? "true" : undefined}
-                    className={`pill inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold no-underline ${
-                      kind === pill.key
-                        ? "border-transparent bg-accent text-on-brand"
-                        : "border-white/30 text-foreground hover:bg-white/10"
-                    }`}
-                  >
-                    {pill.label}
-                    <span className="font-medium tabular-nums">{pill.count}</span>
-                  </Link>
-                ),
-              )}
-            </nav>
+            <Segmented
+              label="Job type"
+              options={[
+                { label: "All", href: "/jobs", active: kind === null, count: jobs.length },
+                ...kinds.map((k) => ({
+                  label: JOB_TYPE_LABEL[k.key],
+                  href: `/jobs?type=${k.key}`,
+                  active: kind === k.key,
+                  count: k.count,
+                })),
+              ]}
+            />
           ) : null}
           {open.error ? (
             <Alert tone="danger">{LOAD_ERROR}</Alert>
           ) : !verified ? (
-            <EmptyState
-              icon="shield-check"
-              title="Jobs are for verified members"
-              description="Verify your IIUC affiliation to see and apply to jobs."
-              action={<LinkButton href="/verify">Verify your affiliation</LinkButton>}
-            />
+            <VerifyFirst title="Jobs are for verified members" description="Verify your IIUC affiliation to see and apply to jobs." />
           ) : shown.length === 0 ? (
             <EmptyState
               icon="briefcase"

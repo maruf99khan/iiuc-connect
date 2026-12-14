@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Segmented } from "@/components/ui/nav";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { chatHref, parseKind, readers } from "@/lib/chat/chat";
@@ -16,16 +17,14 @@ import { PAGE, loadMessages } from "./messages";
 
 export const metadata: Metadata = { title: "Chat" };
 
-const FRAME = "mx-auto flex w-full max-w-3xl flex-col gap-5";
-
 export default function ChatPage({ searchParams }: PageProps<"/chat">) {
   return (
     <Suspense
       fallback={
-        <div className={FRAME}>
+        <Page width="reading">
           <PageHeader title="Chat" />
           <Skeleton className="h-96 rounded-2xl" />
-        </div>
+        </Page>
       }
     >
       <Chat searchParams={searchParams} />
@@ -52,7 +51,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
   const { department, batch, section_letter, section_gender } = groups.data;
   if (!department || !batch || !section_letter || !section_gender) {
     return (
-      <div className={FRAME}>
+      <Page width="reading">
         <PageHeader title="Chat" />
         <EmptyState
           icon="clock"
@@ -64,7 +63,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
           }
           action={<Link href="/profile">See your groups</Link>}
         />
-      </div>
+      </Page>
     );
   }
 
@@ -73,7 +72,7 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
   if (first.error) console.error("chat messages failed:", first.error.code);
 
   return (
-    <div className={FRAME}>
+    <Page width="reading">
       <PageHeader title="Chat" />
       <Segmented
         label="Your groups"
@@ -101,6 +100,6 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
           initial={{ messages: first.messages, earlier: first.earlier }}
         />
       )}
-    </div>
+    </Page>
   );
 }

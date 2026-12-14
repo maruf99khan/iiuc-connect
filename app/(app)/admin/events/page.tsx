@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { EVENT_TYPE_LABEL, audienceLabel, eventWhen } from "@/lib/events/format";
@@ -26,7 +27,7 @@ const NOTICES: Record<string, string> = {
 
 export default function EventQueuePage({ searchParams }: PageProps<"/admin/events">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );
@@ -50,7 +51,7 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/events">, "searchP
   const notice = typeof params.done === "string" ? NOTICES[params.done] : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="reading">
       <PageHeader
         motif="check"
         title="Events to check"
@@ -105,6 +106,6 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/events">, "searchP
       <Link href="/dashboard" className="back-link">
         Back to Home
       </Link>
-    </div>
+    </Page>
   );
 }

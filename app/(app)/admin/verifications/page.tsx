@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { type DirectoryMatch, compareWithDirectory } from "@/lib/groups/match";
@@ -33,7 +34,7 @@ export default function VerificationRequestsPage({
   searchParams,
 }: PageProps<"/admin/verifications">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );
@@ -86,7 +87,7 @@ async function Queue({
     typeof params.done === "string" ? NOTICES[params.done] : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="form">
       <PageHeader motif="check"
         title="Verification requests"
         description="Compare each document with the details the member gave. Approve only when they match."
@@ -210,7 +211,7 @@ async function Queue({
         <Icon name="arrow-right" className="rotate-180" />
         Back to Home
       </Link>
-    </div>
+    </Page>
   );
 }
 

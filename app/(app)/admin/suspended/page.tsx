@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: "Suspended members" };
 
 export default function SuspendedPage() {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-3xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <SuspendedMembers />
     </Suspense>
   );
@@ -39,7 +40,7 @@ async function SuspendedMembers() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+    <Page width="reading">
       <PageHeader
         motif="check"
         title="Suspended members"
@@ -72,6 +73,6 @@ async function SuspendedMembers() {
       <Link href="/dashboard" className="back-link">
         Back to Home
       </Link>
-    </div>
+    </Page>
   );
 }

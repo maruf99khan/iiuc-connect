@@ -239,7 +239,8 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
         </Alert>
       ) : null}
 
-      <SidePanelLayout panel={panel} panelLabel="Going and managing">
+      {/* Someone deciding whether to go needs the button before the description. */}
+      <SidePanelLayout panel={panel} panelLabel="Going and managing" panelFirst={!organiser && !admin && open}>
         <Card className="flex flex-col gap-5">
           <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
             {[

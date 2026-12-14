@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CLOSING_MAX_DAYS, addDays, dhakaToday } from "@/lib/jobs/closing";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Post a job" };
 
 export default function NewJobPage() {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-2xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <NewJob />
     </Suspense>
   );
@@ -40,7 +41,7 @@ async function NewJob() {
   const today = dhakaToday();
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+    <Page width="form">
       <PageHeader motif="stairs"
         title="Post a job"
         description={
@@ -68,6 +69,6 @@ async function NewJob() {
         />
       )}
       {canPost ? null : <Link href="/jobs" className="back-link">Back to jobs</Link>}
-    </div>
+    </Page>
   );
 }

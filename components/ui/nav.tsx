@@ -11,23 +11,24 @@ export function Segmented({
   options,
 }: {
   label: string;
-  options: ReadonlyArray<{ label: string; href: string; active: boolean }>;
+  options: ReadonlyArray<{ label: string; href: string; active: boolean; count?: number }>;
 }) {
   return (
-    <Pills label={label} className="inline-flex flex-wrap gap-2">
+    <Pills label={label} className="flex flex-wrap gap-2">
       {options.map((o) => (
         <Link
           key={o.label}
           href={o.href}
           aria-current={o.active ? "true" : undefined}
           className={cn(
-            "press inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold no-underline",
+            "pill inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold no-underline",
             o.active
               ? "border-transparent bg-accent text-on-brand"
               : "border-white/30 text-foreground hover:bg-white/10",
           )}
         >
           {o.label}
+          {o.count === undefined ? null : <span className="font-medium tabular-nums">{o.count}</span>}
         </Link>
       ))}
     </Pills>

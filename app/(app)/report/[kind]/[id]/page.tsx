@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { chatHref } from "@/lib/chat/chat";
@@ -20,7 +21,7 @@ const paramsSchema = z.object({ kind: z.enum(Constants.public.Enums.report_kind)
 
 export default function ReportPage({ params }: PageProps<"/report/[kind]/[id]">) {
   return (
-    <Suspense fallback={<Skeleton className="mx-auto h-96 w-full max-w-2xl rounded-2xl" />}>
+    <Suspense fallback={<Page width="narrow"><Skeleton className="h-96 rounded-2xl" /></Page>}>
       <Report params={params} />
     </Suspense>
   );
@@ -59,7 +60,7 @@ async function Report({ params }: Pick<PageProps<"/report/[kind]/[id]">, "params
           : { href: `/${kind}s/${id}`, text: `Back to the ${kind}` };
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+    <Page width="narrow">
       <PageHeader
         motif="underline"
         title={`Report this ${kind}`}
@@ -74,7 +75,7 @@ async function Report({ params }: Pick<PageProps<"/report/[kind]/[id]">, "params
         <p className="rounded-xl bg-surface p-4 break-words whitespace-pre-wrap">{thing.text}</p>
       ) : null}
       <ReportForm kind={kind} targetId={id} back={back} />
-    </div>
+    </Page>
   );
 }
 

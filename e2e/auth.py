@@ -119,8 +119,8 @@ with sync_playwright() as p:
     page.wait_for_url(re.compile(r"/dashboard"), timeout=10000)
     check("signed-in visit to /sign-up goes to /dashboard", True)
     page.goto(f"{BASE}/help")
-    page.locator("header").get_by_role("link", name="Dashboard").wait_for(timeout=10000)
-    check("public header offers Dashboard, not Sign in, when signed in", page.locator("header").get_by_role("link", name="Sign in").count() == 0)
+    page.locator("header").get_by_role("link", name="Home").wait_for(timeout=10000)
+    check("public header offers Home, not Sign in, when signed in", page.locator("header").get_by_role("link", name="Sign in").count() == 0)
     page.goto(f"{BASE}/dashboard")
 
     # 7. Dark mode + desktop renders of the dashboard.
