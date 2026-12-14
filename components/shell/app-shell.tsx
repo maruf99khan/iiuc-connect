@@ -28,7 +28,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <SkipLink />
       <PushGuard />
 
-      <header className="sticky top-0 z-30 px-3 pt-3 sm:px-6">
+      {/* Above the tab bar, or the phone menu runs under it with large text. */}
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
         <div className="@container relative mx-auto flex h-16 w-full max-w-[63rem] items-center gap-2 rounded-full border border-white/20 bg-background/75 pr-2 pl-4 shadow-lift backdrop-blur-xl backdrop-saturate-150 lg:pl-5">
           <Link href="/dashboard" className="wordmark flex min-h-11 items-center gap-2.5">
             <Image src="/brand/iiuc-crest.webp" alt="" width={32} height={34} priority className="h-8 w-auto" />

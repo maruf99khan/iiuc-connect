@@ -91,7 +91,7 @@ function ExploreList({
     <ul
       id={id}
       className={cn(
-        "absolute z-40 grid max-h-[calc(100dvh-11rem)] gap-1 overflow-y-auto rounded-2xl border border-white/20 bg-surface p-2 shadow-lift",
+        "absolute z-40 grid max-h-[calc(100dvh-11rem)] grid-cols-1 gap-1 overflow-y-auto rounded-2xl border border-white/20 bg-surface p-2 shadow-lift",
         className,
       )}
     >
@@ -105,12 +105,13 @@ function ExploreList({
               onClick={onFollow}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-11 items-start gap-3 rounded-xl p-3 no-underline hover:bg-white/10",
+                "flex min-h-11 min-w-0 items-start gap-3 rounded-xl p-3 no-underline hover:bg-white/10 @max-[15rem]:px-2",
                 active && "bg-white/10 ring-1 ring-brand ring-inset",
               )}
             >
-              <Icon name={item.icon} className="mt-0.5 size-5 shrink-0 text-brand" />
-              <span className="flex flex-col">
+              {/* With large text on a phone the words need the room the icon takes. */}
+              <Icon name={item.icon} className="mt-0.5 size-5 shrink-0 text-brand @max-[15rem]:hidden" />
+              <span className="flex min-w-0 flex-col break-words">
                 <span className="font-semibold text-foreground">{item.label}</span>
                 <span className="text-sm text-muted max-md:sr-only">{item.text}</span>
               </span>
@@ -127,6 +128,9 @@ function ExploreList({
 export function PhoneMenu() {
   const menu = useRef<HTMLDivElement>(null);
   const { open, toggle, close } = useMenu(menu);
+  const pathname = usePathname();
+  // Pages with no tab and no header icon: the menu button stands for them, as Explore does above md.
+  const here = ["/events", "/chat", "/announcements"].some((m) => pathname === m || pathname.startsWith(`${m}/`));
   return (
     <div ref={menu} className="md:hidden">
       <button
@@ -134,7 +138,11 @@ export function PhoneMenu() {
         aria-expanded={open}
         aria-controls="all-menu"
         onClick={toggle}
-        className="press inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground hover:bg-white/10"
+        data-current={here ? "true" : undefined}
+        className={cn(
+          "press inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground hover:bg-white/10",
+          here && "bg-white/15 ring-2 ring-brand ring-inset",
+        )}
       >
         <Icon name={open ? "x" : "menu"} className="size-6" />
         <span className="sr-only">Menu</span>

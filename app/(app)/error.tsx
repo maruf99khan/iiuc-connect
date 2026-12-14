@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 
-import { LinkButton } from "@/components/ui/button";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -19,9 +18,10 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
         <button type="button" onClick={() => retry()} className="button button-primary">
           Try again
         </button>
-        <LinkButton href="/dashboard" variant="quiet">
+        {/* A full load: a client-side link to the failing page itself would leave this error up. */}
+        <a href="/dashboard" className="button button-quiet">
           Back to Home
-        </LinkButton>
+        </a>
       </div>
       {error.digest ? <p className="text-sm text-muted">Reference: {error.digest}</p> : null}
     </Page>

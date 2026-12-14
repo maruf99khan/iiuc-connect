@@ -155,6 +155,7 @@ with sync_playwright() as p:
 
     # 9. Sign out.
     page.goto(f"{BASE}/dashboard")
+    page.get_by_role("button", name="Menu").click()  # on a phone Sign out is in the menu
     page.get_by_role("button", name="Sign out").click()
     page.wait_for_url(f"{BASE}/", timeout=10000)
     check("sign out returns to the landing page", page.url == f"{BASE}/")

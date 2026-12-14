@@ -28,7 +28,7 @@ export function PageHeader({
 }) {
   const place = motif ? (PLACE[motif] ?? "below") : undefined;
   const heading = (
-    <h1 className="text-3xl leading-[1.1] font-extrabold break-words text-ink sm:text-4xl">
+    <h1 className="text-[length:min(1.875rem,9vw)] leading-[1.1] font-extrabold break-words text-ink sm:text-4xl">
       <RisingWords text={title} />
     </h1>
   );

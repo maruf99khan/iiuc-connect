@@ -125,6 +125,7 @@ with sync_playwright() as p:
     check("saving a new password signs the member in and lands on the dashboard", True)
 
     # 5. The old password no longer works; the new one does
+    page.get_by_role("button", name="Menu").click()  # on a phone Sign out is in the menu
     page.get_by_role("button", name="Sign out").click()
     page.wait_for_url(f"{BASE}/", timeout=10000)
     sign_in(page, OLD, expect_dashboard=False)
@@ -135,6 +136,7 @@ with sync_playwright() as p:
     check("the new password signs in", True)
 
     # 6. Unconfirmed account offers a resend
+    page.get_by_role("button", name="Menu").click()  # on a phone Sign out is in the menu
     page.get_by_role("button", name="Sign out").click()
     page.wait_for_url(f"{BASE}/", timeout=10000)
     sign_in(page, UNCONF, expect_dashboard=False)

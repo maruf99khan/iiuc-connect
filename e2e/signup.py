@@ -71,6 +71,7 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / "signup-dashboard-mobile.png"), full_page=True)
 
         # 3. Sign out, then sign in with the new credentials.
+        page.get_by_role("button", name="Menu").click()  # on a phone Sign out is in the menu
         page.get_by_role("button", name="Sign out").click()
         page.wait_for_url(f"{BASE}/", timeout=10000)
         page.goto(f"{BASE}/sign-in")
@@ -82,6 +83,7 @@ with sync_playwright() as p:
         check("the new member can sign out and back in", True)
 
         # 4. Same email again, signed out.
+        page.get_by_role("button", name="Menu").click()  # on a phone Sign out is in the menu
         page.get_by_role("button", name="Sign out").click()
         page.wait_for_url(f"{BASE}/", timeout=10000)
         page.goto(f"{BASE}/sign-up")

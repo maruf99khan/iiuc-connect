@@ -165,25 +165,12 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
   ].filter((row): row is [string, string] => Boolean(row[1]));
 
   return (
-    <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <div className="flex flex-col gap-4 lg:row-span-2">
+    <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <div className="lg:col-start-1 lg:row-start-1">
         <Portrait id={member.id} name={name} className="max-w-36 sm:max-w-56 lg:max-w-none" />
-        {glance.length > 0 ? (
-          <Card className="flex flex-col gap-3">
-            <h2 className="text-sm font-bold text-muted">At a glance</h2>
-            <dl className="cascade flex flex-col gap-3">
-              {glance.map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-4 border-t border-border pt-3 first:border-t-0 first:pt-0">
-                  <dt className="text-sm text-muted">{label}</dt>
-                  <dd className="text-right font-semibold break-words">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </Card>
-        ) : null}
       </div>
 
-      <div className="flex flex-col gap-8 lg:col-start-2">
+      <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {own ? (
           <Alert tone="info">
             This is how other members see your profile. <Link href="/profile">Edit it</Link>
@@ -363,12 +350,25 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
           <Link href="/directory">Back to Network</Link>
         </div>
         {!own && !hidden && me && isVerified(me.verification_status) ? <ReportLink kind="member" id={member.id} /> : null}
+        {admin && !own && member.role !== "admin" && member.verification_status !== "unverified" ? (
+          <AdminPanel userId={member.id} name={name} suspended={suspended} />
+        ) : null}
+        {admin && !own && verified && alumni ? <PosterSwitch userId={member.id} /> : null}
       </div>
 
-      {admin && !own && member.role !== "admin" && member.verification_status !== "unverified" ? (
-        <AdminPanel userId={member.id} name={name} suspended={suspended} />
+      {glance.length > 0 ? (
+        <Card className="flex flex-col gap-3 lg:col-start-1 lg:row-start-2">
+          <h2 className="text-sm font-bold text-muted">At a glance</h2>
+          <dl className="cascade flex flex-col gap-3">
+            {glance.map(([label, value]) => (
+              <div key={label} className="flex items-baseline justify-between gap-4 border-t border-border pt-3 first:border-t-0 first:pt-0">
+                <dt className="text-sm text-muted">{label}</dt>
+                <dd className="text-right font-semibold break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
       ) : null}
-      {admin && !own && verified && alumni ? <PosterSwitch userId={member.id} /> : null}
 
       {related.length > 0 ? (
         <section aria-labelledby="related-heading" className="flex flex-col gap-5 border-t border-border pt-8 lg:col-span-2">
