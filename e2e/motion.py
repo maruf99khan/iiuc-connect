@@ -115,6 +115,19 @@ def run(browser, size, width, height, touch):
         real = counts.first.locator(".sr-only").inner_text()
         check(f"{size}: 3 a count ends on the real number", shown == real, f"{shown} of {real}")
 
+    def glass():
+        go("/jobs", "Jobs")
+        bar = "() => { const s = getComputedStyle(document.querySelector('header .glass-nav')); return [s.backgroundColor, document.querySelector('header .glass-nav').getBoundingClientRect().width] }"
+        color, wide = page.evaluate(bar)
+        check(f"{size}: the bar is invisible at the top", color.endswith(", 0)"), color)
+        shot("bar-top")
+        page.mouse.wheel(0, 600) if not touch else page.evaluate("window.scrollTo(0, 600)")
+        settle(2000)
+        color, narrow = page.evaluate(bar)
+        check(f"{size}: scrolled, it is a narrower glass bar", color.endswith("0.74)") and narrow < wide, f"{color} {wide} to {narrow}")
+        shot("bar-scrolled")
+        overflow("the scrolled bar")
+
     def tabs():
         nav = "nav[aria-label=Main]:has(.slider-line)" if width < 768 else "header nav[aria-label=Main]"
         page.evaluate("window.scrollTo(0, 0)")
@@ -270,7 +283,7 @@ def run(browser, size, width, height, touch):
 
     extra = [("large text", large_text)] if touch else [("keyboard", keyboard)]
     extra.append(("joining", joining))
-    for name, fn in [("landing", landing), ("sign in", sign_in), ("home", home), ("tabs", tabs), ("pills", pills),
+    for name, fn in [("landing", landing), ("sign in", sign_in), ("home", home), ("bar", glass), ("tabs", tabs), ("pills", pills),
                      ("grow", grow), ("paging", paging), ("removal", removal), ("header", header),
                      ("time window", window_removed), *extra]:
         step(f"{size}: {name}", fn)

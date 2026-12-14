@@ -436,6 +436,18 @@ html {
     }
   }
 
+  /* Signed in, the bar holds more, so scrolled it is as wide as the narrow column and no narrower. */
+  .glass-app {
+    --shrink: max(1.5rem, 100% - 63rem);
+    --edge: max(1rem, calc((100vw - 75rem) / 2 + 1.5rem));
+  }
+
+  @media (min-width: 64rem) {
+    .glass-app {
+      --shrink: max(1.5rem, 100% - 63rem);
+    }
+  }
+
   .dot-grid {
     background-image: radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.05) 1px, transparent 0);
     background-size: 32px 32px;

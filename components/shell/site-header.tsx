@@ -1,46 +1,17 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
 
 import { SignInLink } from "./account-link";
+import { GlassBar } from "./glass-bar";
 
 /**
- * Top bar of the public pages. Shapeless over the top of the hero; on scroll it gathers into
- * a rounded glass bar (`.glass-nav`, driven by --glass from 0 to 1). It offers only "Sign in", or
+ * Top bar of the public pages (`GlassBar`). It offers only "Sign in", or
  * "Home" to a signed-in member: the landing page's one "Create an account" is in the hero.
  */
 export function SiteHeader() {
-  const bar = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let frameId = 0;
-    let shown: number | null = null;
-    const step = () => {
-      const goal = Math.min(1, window.scrollY / 340);
-      shown = shown === null ? goal : shown + (goal - shown) * 0.12;
-      if (Math.abs(goal - shown) < 0.002) shown = goal;
-      bar.current?.style.setProperty("--glass", shown.toFixed(3));
-      frameId = shown === goal ? 0 : requestAnimationFrame(step);
-    };
-    const wake = () => {
-      if (!frameId) frameId = requestAnimationFrame(step);
-    };
-    wake();
-    window.addEventListener("scroll", wake, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", wake);
-      cancelAnimationFrame(frameId);
-    };
-  }, []);
-
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30">
-      <div
-        ref={bar}
-        className="glass-nav pointer-events-auto mx-auto flex items-center justify-between gap-4 [&_:focus-visible]:outline-white"
-      >
+      <GlassBar className="justify-between gap-4 [&_:focus-visible]:outline-white">
         <Link
           href="/"
           className="flex min-h-11 items-center gap-2.5 text-lg font-extrabold tracking-tight text-white no-underline hover:no-underline"
@@ -51,7 +22,7 @@ export function SiteHeader() {
         <nav aria-label="Main" className="flex items-center">
           <SignInLink className="inline-flex min-h-11 items-center rounded-full border border-white/60 px-5 font-semibold text-white no-underline hover:bg-white/15 hover:no-underline" />
         </nav>
-      </div>
+      </GlassBar>
     </header>
   );
 }
