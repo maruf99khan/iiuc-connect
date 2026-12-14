@@ -1,6 +1,8 @@
 # Feature audit, 14 December 2026 (task C3h, D-083)
 
-Branch `audit-fixes`, cut from `origin/main` `343d62b`. Not live.
+Branch `audit-fixes`, cut from `origin/main` `343d62b`.
+
+**Released the same day** on the owner's yes: all 21 browser jobs passed at `16e78bc` (run 49249476585), merge `948adc6`, CI and Vercel deploy succeeded, and a signed-out visit to `/announcements` on the live site goes to sign-in. The "not run" notes below describe the audit before that.
 
 ## What was looked at
 

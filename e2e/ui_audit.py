@@ -48,7 +48,8 @@ AXE = ROOT.parent / "node_modules" / "axe-core" / "axe.min.js"
 
 PUBLIC = ["/", "/sign-in", "/sign-up", "/forgot-password", "/about", "/help", "/privacy", "/rules", "/no-such-page"]
 SIGNED_IN = ["/dashboard", "/directory", "/directory?q=python", "/jobs", "/jobs/new", "/sessions",
-             "/notifications", "/profile", "/profile?edit=1", "/profile/delete", "/verify"]
+             "/notifications", "/profile", "/profile?edit=1", "/profile/delete", "/verify",
+             "/events", "/events/new", "/chat", "/announcements"]
 SIZES = {"375": (375, 812), "768": (768, 1024), "1280": (1280, 800)}
 AXE_SIZES = {"375", "1280"}
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
@@ -88,12 +89,12 @@ def discover(browser, state):
     ctx = browser.new_context(storage_state=state, viewport={"width": 1280, "height": 800})
     page = ctx.new_page()
     found = []
-    for listing, prefix in (("/directory", "/members/"), ("/jobs", "/jobs/")):
+    for listing, prefix in (("/directory", "/members/"), ("/jobs", "/jobs/"), ("/events", "/events/")):
         page.goto(BASE + listing)
         page.wait_for_timeout(1500)
         for a in page.locator(f'main a[href^="{prefix}"]').all():
             href = a.get_attribute("href")
-            if href and href != "/jobs/new" and "/" not in href[len(prefix):]:
+            if href and not href.endswith("/new") and "/" not in href[len(prefix):]:
                 found.append(href)
                 break
     ctx.close()
@@ -119,6 +120,9 @@ def main():
                         storage_state=state if signed else None,
                     )
                     page = ctx.new_page()
+                    errors = []
+                    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+                    page.on("pageerror", lambda e: errors.append(str(e)))
                     page.goto(BASE + route, wait_until="load")
                     page.wait_for_timeout(1200)
                     over = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
@@ -134,6 +138,13 @@ def main():
                             if v["impact"] in ("serious", "critical"):
                                 nodes = "; ".join(n["target"][0] if n["target"] else "?" for n in v["nodes"][:3])
                                 problems.append(f"{route} {size} {scheme}: [{v['impact']}] {v['id']} - {v['help']} ({len(v['nodes'])}) e.g. {nodes}")
+                    # The missing page is meant to answer 404, which the browser reports as an error.
+                    for text in errors:
+                        if not (route == "/no-such-page" and "404" in text):
+                            problems.append(f"{route} {size} {scheme}: console error: {text[:200]}")
+                    if want_shots and signed and size == "375" and route == "/dashboard":
+                        page.get_by_role("button", name="Menu").click()
+                        page.screenshot(path=str(SHOTS / f"phone-menu-{scheme}.png"))
                     ctx.close()
             print(f"checked {route}")
         browser.close()

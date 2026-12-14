@@ -8,7 +8,8 @@ import { stopPush } from "@/lib/push/client";
  * Signs out and loads a new document. A redirect inside the app would leave the pages already
  * loaded, chat messages among them, in this tab for whoever uses a shared computer next.
  */
-export function SignOutButton() {
+/** `labelled` keeps the word beside the icon at every width, for a menu. */
+export function SignOutButton({ labelled = false }: { labelled?: boolean }) {
   return (
     <form
       action={async () => {
@@ -19,9 +20,9 @@ export function SignOutButton() {
         window.location.assign("/");
       }}
     >
-      <button type="submit" className="button button-quiet min-h-11 px-3 text-sm md:px-4">
+      <button type="submit" className={`button button-quiet min-h-11 px-3 text-sm md:px-4 ${labelled ? "w-full" : ""}`}>
         <Icon name="logout" />
-        <span className="sr-only md:not-sr-only">Sign out</span>
+        <span className={labelled ? undefined : "sr-only md:not-sr-only"}>Sign out</span>
       </button>
     </form>
   );

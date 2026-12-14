@@ -41,7 +41,7 @@ SQL
     events) block "-- BEFORE e2e/events.py" ;;
     loop) block "-- BEFORE e2e/loop.py" ;;
     ui_audit)
-      sql -f supabase/demo/demo_data.sql
+      for f in demo_data demo_data_more demo_directory demo_events; do sql -f "supabase/demo/$f.sql"; done
       sql -c "update public.profiles set role = 'admin' where full_name = 'Ayesha Audit'"
       ;;
     uat)

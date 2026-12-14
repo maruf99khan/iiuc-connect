@@ -8,6 +8,8 @@ import { useSlider } from "@/components/motion/flow";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
 
+import { SignOutButton } from "./sign-out-button";
+
 type Item = { href: string; label: string; tab: string; icon: IconName; match: string[] };
 
 const items: Item[] = [
@@ -72,7 +74,18 @@ function useMenu(menu: RefObject<HTMLElement | null>) {
   return { open, toggle: () => setOpenAt(open ? null : pathname), close: () => setOpenAt(null) };
 }
 
-function ExploreList({ id, className, onFollow }: { id: string; className: string; onFollow: () => void }) {
+function ExploreList({
+  id,
+  className,
+  onFollow,
+  children,
+}: {
+  id: string;
+  className: string;
+  onFollow: () => void;
+  /** A last row that is not a link: Sign out, in the phone menu. */
+  children?: ReactNode;
+}) {
   const pathname = usePathname();
   return (
     <ul
@@ -105,6 +118,7 @@ function ExploreList({ id, className, onFollow }: { id: string; className: strin
           </li>
         );
       })}
+      {children ? <li className="border-t border-border pt-2">{children}</li> : null}
     </ul>
   );
 }
@@ -128,7 +142,9 @@ export function PhoneMenu() {
       {open ? (
         <nav aria-label="All pages">
           {/* Placed against the header bar, so it has the whole width of a small phone. */}
-          <ExploreList id="all-menu" onFollow={close} className="top-full right-0 left-0 mt-2" />
+          <ExploreList id="all-menu" onFollow={close} className="top-full right-0 left-0 mt-2">
+            <SignOutButton labelled />
+          </ExploreList>
         </nav>
       ) : null}
     </div>
