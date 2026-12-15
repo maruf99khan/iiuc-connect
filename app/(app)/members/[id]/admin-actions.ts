@@ -25,15 +25,29 @@ export async function liftSuspension(_previous: NoteFormState, formData: FormDat
   );
 }
 
+export type PosterFormState = {
+  status: "idle" | "error";
+  message?: string;
+};
+
 /** Row Level Security lets only an admin change who may post, and only for a verified graduate. */
-export async function setPoster(formData: FormData) {
+export async function setPoster(
+  _previous: PosterFormState,
+  formData: FormData,
+): Promise<PosterFormState> {
   const userId = z.uuid().safeParse(formData.get("userId"));
-  if (!userId.success) return;
+  if (!userId.success) {
+    return { status: "error", message: "Invalid member." };
+  }
   const supabase = await createClient();
   const { error } =
     formData.get("allow") === "1"
       ? await supabase.from("announcement_posters").insert({ user_id: userId.data })
       : await supabase.from("announcement_posters").delete().eq("user_id", userId.data);
-  if (error) console.error("set poster failed:", error.code);
+  if (error) {
+    console.error("set poster failed:", error.code);
+    return { status: "error", message: "We could not update posting permission. Try again." };
+  }
   revalidatePath(`/members/${userId.data}`);
+  return { status: "idle" };
 }

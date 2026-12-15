@@ -89,7 +89,7 @@ On the site as it is now, with the made-up members.
 | [x] | C3 | Extend the made-up data so slots, events and jobs last until the defense | Nothing on the site has run out | C2 | `supabase/demo/demo_later.sql`, run on the hosted database; events to 30 January. `docs/evidence/2026-12-05_demo_until_defense.txt` |
 | [x] | C3a | Database assertions for rules that no test noticed when they were broken | Each new assertion is seen to fail on a planted fault | | `023_rule_gaps`, 11 of 12 seen to fail; 22 files, 898 tests in CI run 47519513432. `docs/evidence/2026-12-05_rule_gap_tests.txt` |
 | [x] | C3b | Large text on a phone: audit faults B1, B2 and B3 (header, tab bar, pager, titles) | Nothing cut off at 32 px text on 375 px, or at 320 px | | `e2e/zoom.py` 72/72 locally, failing first; browser scripts run 47519523149. `docs/evidence/2026-12-05_large_text.txt`. Live since 5 December |
-| [!] | C3c | Motion cannot be stopped (audit fault B5, WCAG 2.2.2). **Owner decides**: it reverses D-041 or D-043 | A way to stop the moving parts, or the finding stays in the limitations | | |
+| [x] | C3c | Motion cannot be stopped (audit fault B5, WCAG 2.2.2). **Owner approved** reversing D-043 on 15 December (D-089) | A way to stop the moving parts and respect `prefers-reduced-motion` | | `D-089` (uncommitted on `main`): `useReducedMotion()` restores real `prefers-reduced-motion` matching, `GlobeHero` stops auto-spinning, `EventsAndJobsCarousel` adds Pause/Play + respects reduced motion, `globals.css` stops infinite loops while keeping state transitions, `e2e/landing.py` updated |
 | [x] | C3d | Review of the whole frontend and the faults it found (asked for on 6 December). Branch `sprint-polish`, not released | Browser scripts pass in CI; release with the **owner's yes**. A person still has to look at the signed-in pages | | Public pages: axe 13 cases to 0, 432 unit tests, `e2e/landing.py` 0 failed. CI 47562041557 and all 15 browser jobs in 47562053933 passed at `bb8c8d6` (`ui_audit` 0 problems on 26 routes). No person has looked at the signed-in pages. Released on 6 December on the owner's yes. `docs/evidence/2026-12-06_frontend_review.txt` |
 | [x] | C3e | Audit of the whole repository and its fixes (10 December): a cap on files per member, purge that clears a backlog, old notices deleted | Findings fixed or listed | | Commit `e5542d4`; browser run 48391288877, 17 of 17; `docs/evidence/2026-12-10_audit_fixes.txt`, D-079. Migration and function applied to the hosted database before release. The cap was seen in a rolled-back test only, no pgTAP file |
 | [x] | C3f | One motion language across the app (13 motions, D-081), branch `motion-refine` | Browser scripts pass in CI; merge with the **owner's yes** | | `docs/evidence/2026-12-13_motion.txt`, run 49036246705. Merged into `main` on 13 December, owner's yes |
@@ -105,20 +105,25 @@ On the site as it is now, with the made-up members.
 | [ ] | C6 | Score it, compare with the first test, fix what stops people | Both results in one table | C5 | |
 | [ ] | C7 | Stop adding features | From here only faults are fixed | C6 | |
 
-Added on 13 December (D-082):
+Added on 13 December (D-082, D-088):
 
 | Status | ID | Task | Done when | Needs | Proof |
 |---|---|---|---|---|---|
+| [x] | E1 | Bring audit fixes (C3e, D-079) onto `main` before chat | `main` green, released | | Merge `3482b41` on 13 December |
+| [x] | E2 | Design single-gender section and batch group chat | **Owner's yes** | E1 | `docs/superpowers/specs/2026-12-13-group-chat-design.md`, approved 13 December |
+| [x] | E3 | Group chat, database | pgTAP proves refusal across gender, section, batch, unverified, suspended, visitors | E2 | `20261213100100_group_chat.sql`, `026_group_chat.test.sql`; released `330292c` |
+| [x] | E4 | Group chat, screens, privacy and help texts | Sent, read, deleted and reported at 375 px; released | E3 | `e2e/chat.py`, released `330292c` on 13 December (`docs/evidence/2026-12-13_group_chat_screens.txt`) |
 | [x] | E5 | Own coming sessions and events on the profile (a "Later" item of the Minhaz note, moved up by the owner on 13 December, D-082) | Browser scripts pass; released | | Browser run 49085175701 passed; released 13 December |
 | [x] | E6 | Announcements feed: admins and approved graduates post, no comments (D-082) | Spec approved, pgTAP, browser script, review of the new permission | | pgTAP 028, `e2e/announcements.py`, reviewer pass; released 13 December |
 | [~] | E7 | Phone alerts (D-082) | A real phone receives one | Owner: try it on a phone | Keys set; a test alert reached the owner's computer on 13 December. No phone tried yet |
 
-Added on 14 December (D-086):
+Added on 14–15 December (D-086 to D-088):
 
 | Status | ID | Task | Done when | Needs | Proof |
 |---|---|---|---|---|---|
 | [x] | D-086 | Audit and integrate validated supplied brand assets | Correct formats, dimensions, alpha and safe area; existing visual identity retained | | `docs/evidence/2026-12-14_brand_assets.md`; browser run 49346818086 (21/21), main CI 49352262219, production deploy for `52f3d66` READY |
 | [x] | D-087 | Replace the old crest with supplied transparent IIUC Connect logos in shared layouts | All former crest locations show the right full or symbol logo with no layout overflow | D-086 | `a615900`; lint, typecheck, 523 tests, CI run 49360353517, Vercel deployment READY; desktop and 375px public/sign-in views inspected |
+| [x] | D-088 | Final reconciliation against Minhajul's repo (`coder-minhazulalam/iiuc-connect` `b472475`) + Impeccable & 21st polish pass (G1–G7, D-089): OG/Twitter metadata, Dashboard stale-session recovery, Platform Admin hero + 4-stat real KPI grid + real-data Events/Jobs coverflow carousels (with Pause/Play & dots) + organiser waiting events, Directory unified pill search bar + polished `FilterPanel`, Profile `ProfileCover`, hover-open animated 2-column `Explore` menu + navbar `Chat` icon + hover-expanding `SignOutButton`, Notifications category icons & Unread filter, structured Admin `RecordList`, `PosterSwitch` inline error handling, image `sizes`/LCP fixes, token alignment, and reduced-motion support (`C3c`) | Checks pass; owner approves commit and release | | `21st check` (0 errors, 0 warnings after fixes), `npm run lint`, `npx tsc --noEmit`, `npm test` (40 files, 523 tests), `npm run build` (42/42 routes), `git diff --check`, and live signed-in browser check on `http://localhost:3000` across `/dashboard`, `/directory`, `/notifications`, `/profile`, `/admin/audit` at 1280×800 and 375×812; committed and pushed to `main` on owner approval |
 
 ## D. Evidence, report, defense
 

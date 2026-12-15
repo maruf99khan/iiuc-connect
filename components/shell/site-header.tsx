@@ -21,6 +21,7 @@ export function SiteHeader() {
             alt="IIUC Connect"
             width={1200}
             height={400}
+            sizes="144px"
             priority
             className="h-12 w-auto"
           />

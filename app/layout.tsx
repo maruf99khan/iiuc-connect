@@ -16,12 +16,35 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://iiuc-connect.vercel.app"),
   title: {
     default: "IIUC Connect",
     template: "%s · IIUC Connect",
   },
   description:
     "A verified alumni and professional network for International Islamic University Chittagong.",
+  openGraph: {
+    type: "website",
+    siteName: "IIUC Connect",
+    title: "IIUC Connect",
+    description:
+      "A verified alumni and professional network for International Islamic University Chittagong.",
+    images: [
+      {
+        url: "/icons/icon-512.png",
+        width: 512,
+        height: 512,
+        alt: "IIUC Connect",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary",
+    title: "IIUC Connect",
+    description:
+      "A verified alumni and professional network for International Islamic University Chittagong.",
+    images: ["/icons/icon-512.png"],
+  },
 };
 
 export const viewport: Viewport = {

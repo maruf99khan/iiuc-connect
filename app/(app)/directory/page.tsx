@@ -172,7 +172,14 @@ async function Directory({
       <PageHeader motif="network" title="Network" description={DESCRIPTION} />
 
       <div className="flex flex-col gap-4">
-        <SearchForm key={`search ${href(1)}`} q={q} who={who} filters={filters} />
+        <SearchForm
+          key={`search ${href(1)}`}
+          q={q}
+          who={who}
+          filters={filters}
+          batchChoices={choices.batch}
+          locationChoices={choices.location}
+        />
         <Segmented
           label="Show"
           options={pills.map((o) => ({ label: o.label, href: href(1, o.filter), active: who === o.filter }))}

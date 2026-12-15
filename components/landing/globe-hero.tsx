@@ -33,9 +33,8 @@ type Tip = { name: string; country: string; left: number; top: number };
 
 /**
  * The landing page's first two screens. One sticky stage; scrolling fades the hero out, moves the
- * globe to the bottom right and brings in the section about it. The globe spins for everyone,
- * including reduced-motion visitors (D-036, D-041); it stops only while it is off screen, being
- * dragged, or resting on a city.
+ * globe to the bottom right and brings in the section about it. Stops automatic spinning when the
+ * visitor prefers reduced motion (closes C3c / WCAG 2.2.2), while still allowing manual drag.
  */
 export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }) {
   const [tip, setTip] = useState<Tip | null>(null);
@@ -70,6 +69,13 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     const ctx = canvasEl?.getContext("2d");
     if (!trackEl || !stageEl || !canvasEl || !ctx) return;
 
+    const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduceMotion = reducedMedia.matches;
+    const onReducedChange = () => {
+      reduceMotion = reducedMedia.matches;
+    };
+    reducedMedia.addEventListener("change", onReducedChange);
+
     const dots = landDots();
     let frameId = 0;
     let last = 0;
@@ -84,7 +90,7 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
       const height = stageEl.clientHeight;
       const span = Math.max(1, trackEl.offsetHeight - height);
       const scrolled = Math.max(0, Math.min(span, -trackEl.getBoundingClientRect().top));
-      eased = last ? eased + (scrolled - eased) * (1 - Math.exp(-dt * 5)) : scrolled;
+      eased = last && !reduceMotion ? eased + (scrolled - eased) * (1 - Math.exp(-dt * 5)) : scrolled;
       last = time;
 
       const p = eased / span;
@@ -139,14 +145,14 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
       canvasEl.style.pointerEvents = live ? "auto" : "none";
       canvasEl.style.cursor = s.drag ? "grabbing" : s.over ? "grab" : "default";
 
-      const cruising = mix(SPIN.hero, SPIN.free, travel);
-      const hovering = s.onMark ? 0 : SPIN.hover;
+      const cruising = reduceMotion ? 0 : mix(SPIN.hero, SPIN.free, travel);
+      const hovering = reduceMotion || s.onMark ? 0 : SPIN.hover;
       const target = s.over ? hovering : cruising;
       const ease = Math.min(1, dt * (s.onMark ? 12 : 3));
-      s.speed = s.drag ? 0 : s.speed + (target - s.speed) * ease;
+      s.speed = s.drag || reduceMotion ? 0 : s.speed + (target - s.speed) * ease;
       if (Math.abs(target - s.speed) < 0.05) s.speed = target;
       s.view.lon -= s.speed * dt;
-      s.marks = drawGlobe(ctx, canvasEl.width, dots, s.view, time);
+      s.marks = drawGlobe(ctx, canvasEl.width, dots, s.view, reduceMotion ? 0 : time);
     };
 
     // Draw only while the stage is on screen.
@@ -157,6 +163,7 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     });
     observer.observe(trackEl);
     return () => {
+      reducedMedia.removeEventListener("change", onReducedChange);
       observer.disconnect();
       cancelAnimationFrame(frameId);
     };

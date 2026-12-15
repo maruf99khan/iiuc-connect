@@ -1365,4 +1365,24 @@ html {
   background-color: transparent;
 }
 
-/* No reduced-motion overrides: the site's motion runs for everyone (D-043, kept by D-081). */
+/* Respects prefers-reduced-motion (closes C3c / WCAG 2.2.2): stops infinite decorative loops
+   while keeping short state-change feedback transitions intact. */
+@media (prefers-reduced-motion: reduce) {
+  .ken-burns,
+  .glow,
+  .glow-main,
+  .glow-accent,
+  .dot-grid,
+  .swap-a,
+  .swap-b,
+  .badge-pop,
+  .notice,
+  .beacon,
+  .empty-icon {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

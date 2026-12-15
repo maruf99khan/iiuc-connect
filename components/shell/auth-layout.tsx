@@ -38,6 +38,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               alt="IIUC Connect"
               width={1200}
               height={400}
+              sizes="144px"
               className="h-12 w-auto"
             />
           </Link>
@@ -77,6 +78,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
                 alt="IIUC Connect"
                 width={1200}
                 height={400}
+                sizes="144px"
                 className="h-12 w-auto"
               />
             </Link>

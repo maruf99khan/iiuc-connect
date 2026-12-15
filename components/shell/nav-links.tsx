@@ -25,17 +25,19 @@ const profile: Item = { href: "/profile", label: "Profile", tab: "Profile", icon
 const isActive = (pathname: string, item: Item) =>
   item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
 
-/** Everything the site offers, shown by the Explore button. Phones have the tab bar instead. */
-const explore: { href: string; label: string; icon: IconName; text: string; match: string[] }[] = [
+/**
+ * Features shown in the Explore menu, sorted by importance.
+ * Excludes Home (top nav), Notifications (header bell icon), and Profile (header user icon / mobile tab)
+ * so nothing already on the navbar is duplicated inside Explore.
+ */
+const explore: { href: string; label: string; icon: IconName; text: string; match: string[]; fullRow?: boolean }[] = [
   { href: "/directory", label: "Network", icon: "users", text: "Find verified students and graduates", match: ["/directory", "/members"] },
   { href: "/sessions", label: "Mentoring", icon: "clock", text: "Book or offer short sessions", match: ["/sessions"] },
-  { href: "/events", label: "Events", icon: "calendar", text: "Workshops and meetings for your batch", match: ["/events"] },
   { href: "/jobs", label: "Jobs", icon: "briefcase", text: "Jobs posted by graduates", match: ["/jobs"] },
+  { href: "/events", label: "Events", icon: "calendar", text: "Workshops and meetings for your batch", match: ["/events"] },
   { href: "/chat", label: "Chat", icon: "chat", text: "Your section and batch, men and women apart", match: ["/chat"] },
   { href: "/announcements", label: "Announcements", icon: "bell", text: "News from admins and chosen graduates", match: ["/announcements"] },
-  { href: "/notifications", label: "Notifications", icon: "bell", text: "What happened to your requests", match: ["/notifications"] },
-  { href: "/profile", label: "Profile", icon: "user", text: "Your details, groups and privacy", match: ["/profile"] },
-  { href: "/verify", label: "Verification", icon: "check", text: "Send proof of your IIUC affiliation", match: ["/verify"] },
+  { href: "/verify", label: "Verification", icon: "check", text: "Send proof of your IIUC affiliation", match: ["/verify"], fullRow: true },
 ];
 
 const linkClass = (active: boolean) =>
@@ -71,17 +73,24 @@ function useMenu(menu: RefObject<HTMLElement | null>) {
     };
   }, [open, menu]);
 
-  return { open, toggle: () => setOpenAt(open ? null : pathname), close: () => setOpenAt(null) };
+  return {
+    open,
+    openMenu: () => setOpenAt(pathname),
+    toggle: () => setOpenAt(open ? null : pathname),
+    close: () => setOpenAt(null),
+  };
 }
 
 function ExploreList({
   id,
   className,
+  columns = 1,
   onFollow,
   children,
 }: {
   id: string;
   className: string;
+  columns?: 1 | 2;
   onFollow: () => void;
   /** A last row that is not a link: Sign out, in the phone menu. */
   children?: ReactNode;
@@ -91,14 +100,18 @@ function ExploreList({
     <ul
       id={id}
       className={cn(
-        "absolute z-40 grid max-h-[calc(100dvh-11rem)] grid-cols-1 gap-1 overflow-y-auto rounded-2xl border border-white/20 bg-surface p-2 shadow-lift",
+        "grid max-h-[calc(100dvh-11rem)] gap-1 overflow-y-auto rounded-2xl border border-white/20 bg-surface p-2 shadow-lift",
+        columns === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1",
         className,
       )}
     >
       {explore.map((item) => {
         const active = item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
         return (
-          <li key={item.href}>
+          <li
+            key={item.href}
+            className={cn(columns === 2 && item.fullRow && "md:col-span-2 md:border-t md:border-border md:pt-1")}
+          >
             <Link
               href={item.href}
               // Followed: shut, so it is not found open on the way back to this page.
@@ -150,7 +163,7 @@ export function PhoneMenu() {
       {open ? (
         <nav aria-label="All pages">
           {/* Placed against the header bar, so it has the whole width of a small phone. */}
-          <ExploreList id="all-menu" onFollow={close} className="top-full right-0 left-0 mt-2">
+          <ExploreList id="all-menu" onFollow={close} className="absolute top-full right-0 left-0 z-40 mt-2">
             <SignOutButton labelled />
           </ExploreList>
         </nav>
@@ -160,16 +173,60 @@ export function PhoneMenu() {
 }
 
 /**
- * Top navigation from md up: Home, an Explore button that opens every feature, and the essentials
- * (About, Help). Only one of this and TabBar is ever visible.
+ * Top navigation from md up: Home, an Explore menu that opens on hover (and click/keyboard)
+ * in two columns sorted by importance, and the essentials (About, Help).
  */
 export function TopNav({ className }: { className?: string }) {
   const pathname = usePathname();
   const nav = useRef<HTMLElement>(null);
   const menu = useRef<HTMLLIElement>(null);
-  const { open, toggle, close } = useMenu(menu);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverOpened = useRef(false);
+  const { open, openMenu, toggle, close } = useMenu(menu);
   const exploreActive = explore.some((item) => item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`)));
   const homeActive = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
+
+  const clearCloseTimer = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+
+  useEffect(() => clearCloseTimer, []);
+
+  const handleMouseEnter = () => {
+    clearCloseTimer();
+    if (!open) {
+      hoverOpened.current = true;
+      openMenu();
+    }
+  };
+
+  const handleMouseLeave = () => {
+    clearCloseTimer();
+    closeTimer.current = setTimeout(() => {
+      hoverOpened.current = false;
+      close();
+    }, 150);
+  };
+
+  const handleClick = () => {
+    clearCloseTimer();
+    // Clicking right after a pointer hover pins the menu open instead of immediately closing it.
+    if (open && hoverOpened.current) {
+      hoverOpened.current = false;
+      return;
+    }
+    hoverOpened.current = false;
+    toggle();
+  };
+
+  const handleFollow = () => {
+    clearCloseTimer();
+    hoverOpened.current = false;
+    close();
+  };
 
   // The pill under the active link slides to the new link instead of the highlight jumping.
   useSlider(nav, '[data-current="true"]');
@@ -188,21 +245,41 @@ export function TopNav({ className }: { className?: string }) {
             Home
           </Link>
         </li>
-        <li ref={menu} className="relative">
+        <li
+          ref={menu}
+          className="relative"
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+        >
           <button
             type="button"
             aria-expanded={open}
             aria-controls="explore-menu"
             data-current={exploreActive ? "true" : undefined}
-            onClick={toggle}
-            className={linkClass(exploreActive)}
+            onClick={handleClick}
+            className={cn(linkClass(exploreActive), "cursor-pointer")}
           >
             Explore
             <Icon name="chevron-down" className={cn("size-4 transition-transform duration-200", open && "rotate-180")} />
           </button>
-          {open ? (
-            <ExploreList id="explore-menu" onFollow={close} className="top-full left-0 mt-3 w-[min(24rem,calc(100vw-2rem))]" />
-          ) : null}
+          {/* Always mounted so CSS smoothly animates both open and close; inert/invisible hides it when closed. */}
+          <div
+            inert={!open}
+            aria-hidden={!open}
+            className={cn(
+              "absolute top-full left-0 z-40 origin-top-left pt-3 transition-[opacity,transform,visibility] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)]",
+              open
+                ? "pointer-events-auto visible translate-y-0 scale-100 opacity-100"
+                : "pointer-events-none invisible -translate-y-1.5 scale-[0.97] opacity-0",
+            )}
+          >
+            <ExploreList
+              id="explore-menu"
+              columns={2}
+              onFollow={handleFollow}
+              className="w-[min(34rem,calc(100vw-14rem))]"
+            />
+          </div>
         </li>
         {[
           { href: "/about", label: "About" },

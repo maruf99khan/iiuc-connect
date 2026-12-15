@@ -26,19 +26,25 @@ import { approach } from "@/lib/ui/approach";
  */
 
 /**
- * D-043: the site does not follow the OS reduced-motion setting. Windows "animation effects: off"
- * (the owner's laptop, D-036) made every desktop browser report it, so the pinned scenes, reveals
- * and demos showed their finished state and never moved. The site's motion is scroll-driven and
- * short, and runs for everyone, as the globe already did (D-036, D-041).
+ * Respects the visitor's OS reduced-motion preference (reverses D-043 / closes C3c for WCAG 2.2.2).
+ * Content stays visible and state transitions remain clear, while continuous motion and reveals settle immediately.
  */
-const reducedNow = () => false;
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
 
-function watchReduced() {
-  return () => {};
+function reducedNow() {
+  return typeof window !== "undefined" && window.matchMedia(REDUCED_QUERY).matches;
 }
 
-/** Always false (D-043). Kept so callers need no change if the policy is reversed. */
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+function watchReduced(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const media = window.matchMedia(REDUCED_QUERY);
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+/** True when the visitor prefers reduced motion. */
 export function useReducedMotion() {
   return useSyncExternalStore(watchReduced, reducedNow, () => false);
 }

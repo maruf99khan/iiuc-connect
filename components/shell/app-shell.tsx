@@ -33,12 +33,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* A fixed height, so the content does not move as the bar inside it gathers. */}
       <header className="pointer-events-none sticky top-0 z-40 h-20">
         <GlassBar className="glass-app @container relative gap-2">
-          <Link href="/dashboard" className="wordmark flex min-h-11 items-center gap-2.5">
+          <Link href="/dashboard" className="wordmark flex min-h-11 shrink-0 items-center gap-2.5">
             <Image
               src="/brand/logos/logo-compact-horizontal.png"
               alt="IIUC Connect"
               width={1200}
               height={400}
+              sizes="120px"
               priority
               className="h-10 w-auto md:max-lg:hidden @max-[15rem]:hidden"
             />
@@ -47,6 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               alt="IIUC Connect"
               width={1024}
               height={1024}
+              sizes="32px"
               priority
               className="hidden size-8 md:max-lg:block @max-[15rem]:block"
             />
@@ -62,6 +64,19 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Suspense>
             {/* Which page is open is request-time data, like the highlight in the top navigation. */}
             {/* Until then the same links stand there unmarked, so the header never waits to be usable. */}
+            <Suspense
+              fallback={
+                <Link href="/chat" className={`${iconLink} @max-[15rem]:hidden`}>
+                  <Icon name="chat" className="size-6" />
+                  <span className="tip">Chat</span>
+                </Link>
+              }
+            >
+              <IconLink href="/chat" className={`${iconLink} @max-[15rem]:hidden`}>
+                <Icon name="chat" className="size-6" />
+                <span className="tip">Chat</span>
+              </IconLink>
+            </Suspense>
             <Suspense
               fallback={
                 <Link href="/notifications" className={`${iconLink} bell`}>

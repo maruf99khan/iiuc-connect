@@ -24,7 +24,8 @@ export function SiteFooter() {
             alt="IIUC Connect"
             width={1200}
             height={400}
-            className="h-10 w-auto"
+            sizes="120px"
+            className="h-10 w-auto shrink-0"
           />
           <div>
             <p className="mt-1 max-w-md text-sm text-muted">

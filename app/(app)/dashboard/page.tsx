@@ -4,7 +4,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import {
+  EventsAndJobsCarousel,
+  type DashboardEventCardItem,
+  type DashboardJobCardItem,
+} from "@/components/dashboard/events-and-jobs-carousel";
 import { CountUp, Headline, Reveal } from "@/components/motion/primitives";
+import { SignOutButton } from "@/components/shell/sign-out-button";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -15,7 +21,9 @@ import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import { chatHref } from "@/lib/chat/chat";
 import { audienceFilter } from "@/lib/events/audience";
+import { EVENT_TYPE_LABEL, eventWhen } from "@/lib/events/format";
 import { dhakaToday, notPastClosing } from "@/lib/jobs/closing";
+import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
 import { bookableAfter, formatDhaka } from "@/lib/mentorship/time";
 import { notificationText } from "@/lib/notifications/text";
 import { profileStrength } from "@/lib/profile/strength";
@@ -28,7 +36,7 @@ import {
 } from "@/lib/verification/status";
 
 import { MemberCard, type Member } from "../directory/member-card";
-import { EVENT_COLUMNS, EventCard } from "../events/event-card";
+import { EVENT_COLUMNS } from "../events/event-card";
 
 import { WaitingForYou, WaitingSkeleton } from "./waiting";
 
@@ -73,7 +81,16 @@ async function AccountStatus() {
     .maybeSingle();
 
   if (error || !profile) {
-    return <Alert tone="danger">We could not load your account. Refresh the page to try again.</Alert>;
+    return (
+      <Page width="narrow">
+        <Alert tone="danger">
+          We could not load your account. Refresh the page, or sign out and sign in again if this keeps happening.
+        </Alert>
+        <div className="self-start">
+          <SignOutButton labelled />
+        </div>
+      </Page>
+    );
   }
 
   if (profile.verification_status === "suspended") redirect("/verify");
@@ -157,16 +174,21 @@ async function AccountStatus() {
 
   // A verified member's home: who can be asked for time, and what is new. Every query runs as
   // the member, so Row Level Security decides what comes back.
-  const [people, jobs, mentors, slots, mine, upcoming, recent, groups, places, unread] = await Promise.all([
+  const [people, alumniCount, jobs, mentors, slots, mine, upcoming, recent, groups, places, unread] = await Promise.all([
     supabase.rpc("search_members", { p_query: "", p_limit: 4, p_offset: 0 }),
     supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("affiliation", "alumni")
+      .in("verification_status", ["verified_alumni", "trusted_member"]),
+    supabase
       .from("jobs")
-      .select("id, title, company, closes_on, created_at", { count: "exact" })
+      .select("id, title, company, location, job_type, closes_on, created_at", { count: "exact" })
       .eq("status", "active")
       .or(notPastClosing(dhakaToday()))
       .neq("poster_id", user.id)
       .order("created_at", { ascending: false })
-      .limit(4),
+      .limit(6),
     supabase
       .from("mentor_profiles")
       .select("id", { count: "exact" })
@@ -206,16 +228,78 @@ async function AccountStatus() {
     supabase.rpc("chat_unread").maybeSingle(),
   ]);
   if (unread.error) console.error("home chat failed:", unread.error.code);
-  const events = await supabase
-    .from("events")
-    .select(EVENT_COLUMNS)
-    .or(audienceFilter(groups.data))
-    .eq("status", "approved")
-    .gt("ends_at", new Date().toISOString())
-    .order("starts_at")
-    .limit(3);
-  if (events.error) console.error("home events failed:", events.error.code);
+  const eventNow = new Date().toISOString();
+  const [communityEvents, myUpcomingEvents] = await Promise.all([
+    supabase
+      .from("events")
+      .select(EVENT_COLUMNS)
+      .or(audienceFilter(groups.data))
+      .eq("status", "approved")
+      .gt("ends_at", eventNow)
+      .order("starts_at")
+      .limit(6),
+    // Organisers also see their own upcoming events awaiting admin review.
+    supabase
+      .from("events")
+      .select(EVENT_COLUMNS)
+      .eq("organiser_id", user.id)
+      .in("status", ["waiting", "approved"])
+      .gt("ends_at", eventNow)
+      .order("starts_at")
+      .limit(6),
+  ]);
+  const eventsError = Boolean(communityEvents.error ?? myUpcomingEvents.error);
+  if (communityEvents.error) console.error("home events failed:", communityEvents.error.code);
+  if (myUpcomingEvents.error) console.error("home organiser events failed:", myUpcomingEvents.error.code);
+  const mergedEvents = [
+    ...new Map(
+      [...(communityEvents.data ?? []), ...(myUpcomingEvents.data ?? [])].map((e) => [e.id, e] as const),
+    ).values(),
+  ]
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+    .slice(0, 6);
   const going = new Map((places.data ?? []).map((p) => [p.event_id, p.state] as const));
+
+  const eventCards: DashboardEventCardItem[] = mergedEvents.map((event) => {
+    const state = going.get(event.id);
+    const statusBadge =
+      event.status === "waiting"
+        ? "Waiting for approval"
+        : state === "going"
+          ? "Going"
+          : state === "waiting"
+            ? "On waiting list"
+            : undefined;
+    return {
+      id: event.id,
+      badge: EVENT_TYPE_LABEL[event.type],
+      statusBadge,
+      title: event.title,
+      subtitle: event.topic || "IIUC community event",
+      meta: `${eventWhen(event.starts_at, event.ends_at)} · ${event.place || "Online"}`,
+      href: `/events/${event.id}`,
+    };
+  });
+
+  const companyInitials = (company: string) =>
+    company
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0]?.toUpperCase() ?? "")
+      .join("") || "II";
+
+  const jobCards: DashboardJobCardItem[] = (jobs.data ?? []).map((job) => ({
+    id: job.id,
+    initials: companyInitials(job.company),
+    company: job.company,
+    location: job.location || "IIUC alumni opportunity",
+    type: JOB_TYPE_LABEL[job.job_type],
+    title: job.title,
+    postedBy: job.closes_on ? `Apply by ${formatDay(job.closes_on)}` : `Posted ${relativeTime(job.created_at)}`,
+    href: `/jobs/${job.id}`,
+    badgeRight: "Graduate posted",
+  }));
 
   const otherIds = [
     ...new Set((upcoming.data ?? []).map((s) => (s.mentor_id === user.id ? s.mentee_id : s.mentor_id))),
@@ -254,54 +338,146 @@ async function AccountStatus() {
   const counts = [
     // The search leaves out the viewer, hence "other".
     { value: people.data?.[0]?.total, label: "other members" },
+    { value: alumniCount.count, label: "alumni in network" },
     { value: mentors.count, label: "mentors taking requests" },
     { value: jobs.count, label: "open jobs" },
   ].filter((c) => c.value !== undefined && c.value !== null);
 
   return (
     <>
-      <section className="grid items-stretch overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-[1.25fr_1fr]">
-        <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
-          {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
-          <PageHeader motif="arc" title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
-          {/* On a phone this line and the picture give way, so that what waits is on the first screen. */}
-          <p className="max-w-prose text-lg max-sm:hidden">
-            {graduate
-              ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."
-              : "Ask a graduate who has been where you are going. A short session is enough to start."}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <LinkButton href="/directory">
-              Find people
-            </LinkButton>
-            <LinkButton href="/jobs" variant="quiet">
-              See open jobs
-            </LinkButton>
-          </div>
-        </div>
-        <div className="relative min-h-44 overflow-hidden max-sm:hidden lg:min-h-64">
+      {profile.role === "admin" ? (
+        <section className="relative overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-lift sm:p-10">
           <Image
             src="/brand/campus-aerial.webp"
             alt=""
             fill
-            sizes="(min-width: 1024px) 34rem, 100vw"
-            className="ken-burns object-cover"
+            loading="eager"
+            sizes="100vw"
+            className="ken-burns object-cover object-right opacity-35 max-sm:hidden"
           />
-          <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-surface/80 via-transparent to-transparent lg:bg-linear-to-r lg:from-surface lg:via-surface/10" />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-r from-background via-background/90 to-background/35"
+          />
           <div aria-hidden="true" className="glow glow-accent" />
-        </div>
-      </section>
+
+          <div className="relative z-10 flex flex-col gap-6">
+            <div className="flex flex-col items-start gap-3">
+              <Badge tone="accent" icon="shield-check">
+                Platform Admin
+              </Badge>
+              <PageHeader title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
+              <p className="max-w-xl text-sm leading-relaxed text-muted max-sm:hidden sm:text-base">
+                Students and graduates rely on verified trust. Review pending claims, check upcoming events, and keep the IIUC CSE network safe.
+              </p>
+            </div>
+
+            <div className="border-t border-white/10 pt-5">
+              <div className="flex flex-col gap-4 rounded-2xl border border-border bg-background/85 p-4 backdrop-blur-xl sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+                <div className="flex shrink-0 items-center gap-2.5 pr-1">
+                  <span className="flex size-9 items-center justify-center rounded-xl bg-brand/15 text-brand">
+                    <Icon name="shield-check" className="size-4" />
+                  </span>
+                  <div className="leading-tight">
+                    <p className="text-xs font-bold text-foreground">Admin Tools</p>
+                    <p className="text-xs text-muted">Control Panel</p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href="/admin"
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-foreground no-underline transition-colors hover:border-brand/50 hover:bg-white/10"
+                  >
+                    Admin overview
+                  </Link>
+                  <Link
+                    href="/admin/verifications"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand/50 bg-brand/15 px-4 text-xs font-semibold text-foreground no-underline shadow-card transition-colors hover:bg-brand/25"
+                  >
+                    <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
+                    <span>Members to verify</span>
+                    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-xs font-bold text-on-brand tabular-nums">
+                      {waitingClaims?.count ?? 0}
+                    </span>
+                    <span aria-hidden="true" className="text-brand">›</span>
+                  </Link>
+                  <Link
+                    href="/admin/directory"
+                    className="inline-flex min-h-11 items-center rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-foreground no-underline transition-colors hover:border-brand/50 hover:bg-white/10"
+                  >
+                    Student directory
+                  </Link>
+                  <Link
+                    href="/admin/events"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-foreground no-underline transition-colors hover:border-brand/50 hover:bg-white/10"
+                  >
+                    <span>Events to check</span>
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold tabular-nums">
+                      {waitingEvents?.count ?? 0}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/admin/reports"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-foreground no-underline transition-colors hover:border-brand/50 hover:bg-white/10"
+                  >
+                    <span>Reports</span>
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold tabular-nums">
+                      {reports?.count ?? 0}
+                    </span>
+                  </Link>
+                  <Link
+                    href="/admin/suspended"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 text-xs font-semibold text-foreground no-underline transition-colors hover:border-brand/50 hover:bg-white/10"
+                  >
+                    <span>Suspended members</span>
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs font-bold tabular-nums">
+                      {suspended?.count ?? 0}
+                    </span>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="grid items-stretch overflow-hidden rounded-2xl border border-border bg-surface lg:grid-cols-[1.25fr_1fr]">
+          <div className="flex flex-col justify-center gap-5 p-6 sm:p-10">
+            {/* A verified member does not need to be told again that they are verified; the headline greets them. */}
+            <PageHeader motif="arc" title={`Welcome back${firstName ? `, ${firstName}` : ""}`} />
+            {/* On a phone this line and the picture give way, so that what waits is on the first screen. */}
+            <p className="max-w-prose text-lg max-sm:hidden">
+              {graduate
+                ? "Students are looking for someone who has been where they are going. Set your times and they can ask for a session."
+                : "Ask a graduate who has been where you are going. A short session is enough to start."}
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <LinkButton href="/directory">
+                Find people
+              </LinkButton>
+              <LinkButton href="/jobs" variant="quiet">
+                See open jobs
+              </LinkButton>
+            </div>
+          </div>
+          <div className="relative min-h-44 overflow-hidden max-sm:hidden lg:min-h-64">
+            <Image
+              src="/brand/campus-aerial.webp"
+              alt=""
+              fill
+              loading="eager"
+              sizes="(min-width: 1024px) 34rem, 100vw"
+              className="ken-burns object-cover"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-surface/80 via-transparent to-transparent lg:bg-linear-to-r lg:from-surface lg:via-surface/10" />
+            <div aria-hidden="true" className="glow glow-accent" />
+          </div>
+        </section>
+      )}
 
       <Suspense fallback={<WaitingSkeleton />}>
         <WaitingForYou userId={user.id} graduate={graduate} />
       </Suspense>
-
-      {adminLink ? (
-        <Card as="section" className="flex flex-col gap-3">
-          <h2 className="text-xl font-extrabold">Admin</h2>
-          {adminLink}
-        </Card>
-      ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
 
@@ -342,7 +518,7 @@ async function AccountStatus() {
       </Card>
       </div>
 
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {counts.map((c) => (
           <Reveal as="li" from="rise" key={c.label} data-glow="" className="glow-card flex items-baseline gap-2 rounded-2xl border border-border bg-surface px-6 py-5">
             <span className="text-4xl font-extrabold text-accent tabular-nums">
@@ -465,27 +641,12 @@ async function AccountStatus() {
         </section>
       ) : null}
 
-      <section aria-labelledby="events-heading" className="flex flex-col gap-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="events-heading" className="text-2xl font-extrabold">
-            Events
-          </h2>
-          <Link href="/events">All events</Link>
-        </div>
-        {events.error ? (
-          <p className="text-muted">We could not load the events.</p>
-        ) : events.data.length === 0 ? (
-          <p className="text-muted">
-            No events yet. <Link href="/events/new">Create the first one</Link>
-          </p>
-        ) : (
-          <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {events.data.map((event) => (
-              <EventCard key={event.id} event={event} mine={going.get(event.id)} />
-            ))}
-          </ul>
-        )}
-      </section>
+      <EventsAndJobsCarousel
+        events={eventCards}
+        jobs={jobCards}
+        eventsError={eventsError}
+        jobsError={Boolean(jobs.error)}
+      />
 
       <section aria-labelledby="people-heading" className="flex flex-col gap-5">
         <div className="flex items-baseline justify-between gap-3">
@@ -500,39 +661,6 @@ async function AccountStatus() {
           <ul className="grid gap-4 md:grid-cols-2">
             {shown.map((member) => (
               <MemberCard key={member.id} member={member} mentoring={accepting.has(member.id)} row />
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="latest-jobs-heading" className="flex flex-col gap-2">
-        <div className="flex items-baseline justify-between gap-3">
-          <Headline id="latest-jobs-heading" className="text-2xl font-extrabold">
-            Latest jobs
-          </Headline>
-          <Link href="/jobs">All jobs</Link>
-        </div>
-        {jobs.error || !jobs.data || jobs.data.length === 0 ? (
-          <p className="text-muted">No open jobs yet.</p>
-        ) : (
-          <ul className="flex flex-col">
-            {jobs.data.map((job) => (
-              <Reveal as="li" from="rise" key={job.id} className="border-t border-border">
-                <Link
-                  href={`/jobs/${job.id}`}
-                  className="row-link group flex min-h-20 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 text-foreground no-underline"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-lg font-bold break-words group-hover:underline">
-                      {job.title}
-                    </span>
-                    <span className="block text-sm text-muted">{job.company}</span>
-                  </span>
-                  <span className="text-sm text-muted">
-                    {job.closes_on ? `Apply by ${formatDay(job.closes_on)}` : relativeTime(job.created_at)}
-                  </span>
-                </Link>
-              </Reveal>
             ))}
           </ul>
         )}

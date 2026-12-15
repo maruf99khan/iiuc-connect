@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { ProfileCover } from "@/components/profile/profile-cover";
 import { CountUp } from "@/components/motion/primitives";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -43,7 +44,7 @@ async function Profile({
   const { data: profile } = await supabase
     .from("profiles")
     .select(
-      "id, full_name, headline, bio, job_title, company, location, industry, skills, linkedin_url, portfolio_url, github_url, visibility, verification_status, affiliation, department, batch, graduation_year, updated_at",
+      "id, full_name, headline, bio, job_title, company, location, industry, skills, linkedin_url, portfolio_url, github_url, visibility, verification_status, affiliation, role, department, batch, graduation_year, updated_at",
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -101,6 +102,14 @@ async function Profile({
     : { data: null, error: null };
 
   return (
+    <div className="flex flex-col gap-6">
+      <ProfileCover
+        department={profile.department}
+        batch={profile.batch}
+        graduationYear={profile.graduation_year}
+        affiliation={profile.affiliation}
+        isAdmin={profile.role === "admin"}
+      />
     <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Portrait id={profile.id} name={profile.full_name} className="max-w-36 sm:max-w-48 lg:max-w-none" />
 
@@ -285,6 +294,7 @@ async function Profile({
         </p>
       </div>
       </div>
+    </div>
     </div>
   );
 }
