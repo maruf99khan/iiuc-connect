@@ -54,7 +54,8 @@ async function Queue({
       "id, created_at, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender, claimed_graduation_year, profiles!verification_requests_user_id_fkey(full_name, verification_status), verification_documents(id, kind, storage_path)",
     )
     .eq("status", "pending")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .limit(100);
 
   if (error) {
     return <Alert tone="danger">We could not load the requests. Refresh the page to try again.</Alert>;

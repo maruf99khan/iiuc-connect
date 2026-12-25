@@ -44,7 +44,8 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/events">, "searchP
     .select(`${EVENT_COLUMNS}, description, created_at, organiser:profiles!events_organiser_id_fkey(id, full_name), event_links(url)`)
     .eq("status", "waiting")
     .gt("starts_at", new Date().toISOString())
-    .order("starts_at");
+    .order("starts_at")
+    .limit(100);
   if (error) {
     console.error("event queue failed:", error.code);
     return <Alert tone="danger">We could not load the events. Refresh the page to try again.</Alert>;
