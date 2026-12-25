@@ -68,7 +68,7 @@ def sign_in(page, creds):
 def names(page):
     page.get_by_role("heading", level=1).wait_for(timeout=15000)
     page.wait_for_timeout(300)
-    return page.locator("main ul li h2 a").all_inner_texts()
+    return page.locator("main .network-card h3 a").all_inner_texts()
 
 
 def status(page):
@@ -105,11 +105,11 @@ with sync_playwright() as p:
 
     vctx, v = new_ctx()
     sign_in(v, VIEWER)
-    body = v.inner_text("main")
-    check("dashboard links to the directory and the profile editor", "Find people" in body and "Edit your profile" in body)
+    check("dashboard links to the directory", v.locator('main a[href="/directory"]').first.is_visible())
     nav = v.get_by_role("navigation", name="Main")
-    nav.get_by_role("button", name="Explore").click()
-    check("the Explore menu has Network and Profile", nav.get_by_role("link", name="Network").is_visible() and nav.get_by_role("link", name="Profile").is_visible())
+    v.get_by_role("button", name="Profile and settings").click()
+    check("Network and Profile are reachable", nav.get_by_role("link", name="Network").is_visible() and v.get_by_role("link", name="My profile").is_visible())
+    check("profile menu links to the editor", v.get_by_role("link", name="Edit profile and privacy").get_attribute("href") == "/profile?edit=1")
     v.keyboard.press("Escape")
 
     # Browsing and paging

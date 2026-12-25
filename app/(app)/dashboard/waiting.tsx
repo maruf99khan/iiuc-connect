@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 const SHOWN = 6;
 
 export function WaitingSkeleton() {
-  return <Skeleton className="h-40 rounded-2xl" />;
+  return <Skeleton className="h-14 rounded-2xl" />;
 }
 
 /**
@@ -29,6 +29,7 @@ export async function WaitingForYou({ userId, graduate }: { userId: string; grad
       .eq("mentor_id", userId)
       .eq("status", "pending")
       .gt("expires_at", at)
+      .order("expires_at")
       .limit(20),
     supabase
       .from("help_requests")
@@ -36,6 +37,7 @@ export async function WaitingForYou({ userId, graduate }: { userId: string; grad
       .eq("graduate_id", userId)
       .eq("status", "open")
       .gt("expires_at", at)
+      .order("expires_at")
       .limit(20),
     supabase
       .from("sessions")
@@ -45,6 +47,7 @@ export async function WaitingForYou({ userId, graduate }: { userId: string; grad
       .or(`mentor_id.eq.${userId},mentee_id.eq.${userId}`)
       .eq("status", "scheduled")
       .lt("starts_at", at)
+      .order("starts_at", { ascending: false })
       .limit(20),
     supabase
       .from("help_requests")
@@ -105,33 +108,69 @@ export async function WaitingForYou({ userId, graduate }: { userId: string; grad
     now.getTime(),
   );
 
+  if (items.length === 0 && failed.length === 0) {
+    return (
+      <div
+        role="status"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-surface/60 px-4 py-3 text-sm text-muted"
+      >
+        <span className="inline-flex items-center gap-2">
+          <Icon name="check" className="size-4 shrink-0 text-brand" />
+          <span>Nothing waits for your answer right now.</span>
+        </span>
+        {graduate ? (
+          <Link href="/sessions#help-switch" className="font-semibold text-brand no-underline hover:underline">
+            Manage mentoring &amp; help →
+          </Link>
+        ) : (
+          <Link href="/directory" className="font-semibold text-brand no-underline hover:underline">
+            Find a graduate →
+          </Link>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <section aria-labelledby="waiting-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 sm:p-7">
-      <h2 id="waiting-heading" className="text-2xl font-extrabold">
-        Waiting for you
-      </h2>
+    <section aria-labelledby="waiting-heading" className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="waiting-heading" className="text-xl font-extrabold sm:text-2xl">
+          Waiting for you
+        </h2>
+        {items.length > 0 ? (
+          <span className="inline-flex min-w-7 items-center justify-center rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-on-brand tabular-nums">
+            {items.length} waiting
+          </span>
+        ) : null}
+      </div>
       {failed.length > 0 ? (
         <p role="alert" className="text-danger">
-          Part of this list could not be loaded. Reload the page.
+          Part of this list could not be loaded. <Link href="/dashboard?retry=1">Try again</Link>
         </p>
       ) : null}
       {items.length > 0 ? (
         <>
           <ul className="flex flex-col gap-2">
-            {items.slice(0, SHOWN).map((item) => (
+            {items.slice(0, SHOWN).map((item, index) => (
               <li key={item.key}>
                 <Link
                   href={item.href}
-                  className="flex min-h-14 items-center gap-4 rounded-xl border border-border bg-background p-4 text-foreground no-underline transition-colors duration-200 hover:border-brand"
+                  className="group flex min-h-14 items-center gap-4 rounded-xl border border-border bg-background/70 p-4 text-foreground no-underline transition-colors duration-200 hover:border-brand/60 hover:bg-surface-2"
                 >
                   <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on-brand">
                     <Icon name={item.icon} className="size-5" />
                   </span>
                   <span className="min-w-0 flex-1">
+                    {index === 0 && item.due !== undefined && (
+                      <span className="mb-1 block text-xs font-bold tracking-wider text-brand uppercase">Up next</span>
+                    )}
                     <span className="block font-bold break-words">{item.title}</span>
                     <span className="block text-sm break-words text-muted">{item.detail}</span>
                   </span>
-                  <Icon name="arrow-right" className="size-5 shrink-0 text-muted max-sm:hidden" />
+                  <Icon
+                    name="arrow-right"
+                    className="size-5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand max-sm:hidden"
+                  />
                 </Link>
               </li>
             ))}
@@ -142,20 +181,6 @@ export async function WaitingForYou({ userId, graduate }: { userId: string; grad
             </p>
           ) : null}
         </>
-      ) : failed.length === 0 ? (
-        <p className="max-w-prose leading-7 text-muted">
-          Nothing waits for your answer.{" "}
-          {graduate ? (
-            <>
-              Written help and times for sessions are set on{" "}
-              <Link href="/sessions#help-switch">Mentoring</Link>.
-            </>
-          ) : (
-            <>
-              Have a question? <Link href="/directory">Find a graduate</Link> and ask for help or a session.
-            </>
-          )}
-        </p>
       ) : null}
     </section>
   );

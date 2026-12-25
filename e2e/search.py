@@ -75,7 +75,7 @@ def sign_in(page, creds):
 def names(page):
     page.get_by_role("heading", level=1).wait_for(timeout=15000)
     page.wait_for_timeout(300)
-    return page.locator("main ul li h2 a").all_inner_texts()
+    return page.locator("main .network-card h3 a").all_inner_texts()
 
 
 def status(page):
@@ -135,7 +135,7 @@ with sync_playwright() as p:
     v.goto(f"{BASE}/directory")
     v.get_by_role("heading", level=1).wait_for()
     v.locator("#directory-q").fill("zymurgi")
-    v.get_by_role("button", name="Search").click()
+    v.get_by_role("search").get_by_role("button", name="Search", exact=True).click()
     v.wait_for_url(re.compile(r"q=zymurgi"), timeout=15000)
     check("typing a misspelt word into the form and pressing Search works", names(v) == RANKED, str(names(v)))
 

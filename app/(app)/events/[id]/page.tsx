@@ -12,6 +12,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Alert, Skeleton } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
+import { HeaderCardSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { EVENT_TYPE_LABEL, audienceLabel, eventWhen, seatsLabel, toDhakaInput } from "@/lib/events/format";
 import { createClient } from "@/lib/supabase/server";
@@ -44,12 +45,31 @@ export default function EventPage({ params, searchParams }: PageProps<"/events/[
 function EventSkeleton() {
   return (
     <>
-      <Grow>
-        <Skeleton className="h-28 rounded-2xl" />
+      <Grow className="flex flex-col gap-4">
+        <HeaderCardSkeleton />
+        <div aria-hidden="true" className="flex gap-2">
+          <Skeleton className="h-6 w-20 rounded-full" />
+          <Skeleton className="h-6 w-24 rounded-full" />
+        </div>
       </Grow>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
-        <Skeleton className="h-64 rounded-2xl" />
-        <Skeleton className="h-48 rounded-2xl" />
+      <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+        <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Skeleton className="h-12 w-48 rounded-md" />
+            <Skeleton className="h-12 w-48 rounded-md" />
+          </div>
+          <Skeleton className="h-12 w-40 rounded-md" />
+          <div className="flex flex-col gap-2 border-t border-border pt-4">
+            <Skeleton className="h-6 w-40 rounded-md" />
+            <Skeleton className="h-4 w-full rounded-md" />
+            <Skeleton className="h-4 w-3/4 rounded-md" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 rounded-2xl rounded-tr-[2.75rem] border border-border bg-surface p-6">
+          <Skeleton className="h-6 w-32 rounded-md" />
+          <Skeleton className="h-5 w-40 rounded-md" />
+          <Skeleton className="h-12 w-full rounded-full" />
+        </div>
       </div>
     </>
   );
@@ -206,7 +226,7 @@ async function Event({ params, searchParams }: Pick<PageProps<"/events/[id]">, "
 
   return (
     <>
-      <Grow path={`/events/${event.id}`} className="flex flex-col gap-8">
+      <Grow path={`/events/${event.id}`} className="flex flex-col gap-4">
         <PageHeader motif="orbit" title={event.title} />
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="ink">{EVENT_TYPE_LABEL[event.type]}</Badge>

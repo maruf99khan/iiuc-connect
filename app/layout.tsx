@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from "next";
 
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Geist } from "next/font/google";
 
 import { NavDirection } from "@/components/motion/flow";
 import { PointerGlow } from "@/components/motion/primitives";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 
 import "./globals.css";
+import "./studio.css";
+import { DisplayPreferences } from "@/components/shell/display-controls";
+import { cn } from "@/lib/ui/cn";
+
+const geist = Geist({subsets:['latin'],variable:'--font-geist'});
 
 /** Self-hosted by Next at build time; the variable font keeps this to one small file. */
 const jakarta = Plus_Jakarta_Sans({
@@ -50,14 +55,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  colorScheme: "dark",
-  themeColor: "#071812",
+  colorScheme: "dark light",
+  themeColor: "#061713",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${jakarta.variable} h-full antialiased`}>
+    <html lang="en" className={cn("h-full", "antialiased", jakarta.variable, "font-sans", geist.variable)}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
+        <DisplayPreferences />
         {children}
         <PointerGlow />
         <NavDirection />

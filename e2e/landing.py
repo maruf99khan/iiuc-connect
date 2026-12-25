@@ -1,4 +1,4 @@
-"""Landing page check (D-034): motion, scroll states, drag, tooltip, pause, sizes, reduced motion, axe.
+"""Landing page check (D-034): motion, scroll states, drag, tooltip, cards, sizes, reduced motion, axe.
 
     python e2e/landing.py      # against npm run dev or a production build on :3000; no account needed
 """
@@ -54,6 +54,7 @@ with sync_playwright() as p:
     page = ctx.new_page()
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("localStorage.setItem('iiuc-display-paused', 'true')")
     page.goto(BASE, wait_until="networkidle")
     page.wait_for_timeout(2500)
     page.screenshot(path=str(OUT / "1-hero.png"))
@@ -112,7 +113,7 @@ with sync_playwright() as p:
         page.screenshot(path=str(OUT / "4-tooltip.png"))
     page.mouse.move(200, 100)
 
-    check("no pause or play button is shown (D-041)", page.get_by_role("button", name="motion").count() == 0)
+    check("no pause or resume control", page.locator('button[aria-label$=" animations"]').count() == 0)
 
     gaps = page.evaluate("""() => new Promise(done => { const gaps = []; let last = performance.now(), y = 0;
         const step = t => { gaps.push(t - last); last = t; y += 12; window.scrollTo(0, 1300 - Math.abs(1300 - y % 2600));
@@ -131,9 +132,16 @@ with sync_playwright() as p:
                 if (++n < 45) requestAnimationFrame(tick); else done(seen.size) }};
             requestAnimationFrame(tick) }})""")
 
-    for selector, start, label in ((".route-link", -400, "route between sections"), (".pinned", 500, "pinned steps")):
-        frames = jump(selector, start)
-        check(f"one wheel jump glides in the {label}", frames >= 15, f"{frames} distinct frames")
+    frames = jump(".route-link", -400)
+    check("one wheel jump glides between sections", frames >= 15, f"{frames} distinct frames")
+
+    # The old pinned panel is now three selectable cards.
+    card = page.locator('[data-step-index="1"] button')
+    card.scroll_into_view_if_needed()
+    page.wait_for_timeout(400)
+    card.click()
+    check("step card activates", card.get_attribute("aria-pressed") == "true")
+    check("step card has a transition", card.evaluate("el => parseFloat(getComputedStyle(el).transitionDuration) > 0"))
 
     page.evaluate("() => window.scrollTo({top: 0, behavior: 'instant'})")
     page.wait_for_timeout(1500)
@@ -201,7 +209,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(2000)
     a = pixels(page)
     page.wait_for_timeout(700)
-    check("reduced motion: globe stays still (closes C3c / WCAG 2.2.2)", a == pixels(page))
+    check("reduced motion: globe still spins (D-043)", a != pixels(page))
     page.screenshot(path=str(OUT / "reduced-hero.png"))
     scroll(page, 1300)
     page.screenshot(path=str(OUT / "reduced-section.png"))

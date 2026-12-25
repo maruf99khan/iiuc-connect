@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Segmented } from "@/components/ui/nav";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReadingFeedSkeleton } from "@/components/ui/page-skeletons";
 import { PAGE_SIZE, VIEWS, type View, parsePosition, parseView, recordHref } from "@/lib/admin/trail";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -42,7 +43,7 @@ const ABOUT: Record<View, { says: string; empty: string }> = {
 
 export default function AdminRecordPage({ searchParams }: PageProps<"/admin/audit">) {
   return (
-    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ReadingFeedSkeleton withTabs rows={4} />}>
       <AdminRecord searchParams={searchParams} />
     </Suspense>
   );

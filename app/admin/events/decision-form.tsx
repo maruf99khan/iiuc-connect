@@ -4,7 +4,7 @@ import { useActionState, useId } from "react";
 
 import type { EventFormState } from "@/lib/events/form-state";
 
-import { Field, aria } from "../../field";
+import { Field, aria } from "@/app/(app)/field";
 
 import { decideEvent } from "./actions";
 

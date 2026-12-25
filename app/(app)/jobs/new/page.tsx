@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
-import { EmptyState, Skeleton } from "@/components/ui/feedback";
+import { EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { FormPageSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CLOSING_MAX_DAYS, addDays, dhakaToday } from "@/lib/jobs/closing";
 import { createClient } from "@/lib/supabase/server";
@@ -17,7 +18,7 @@ export const metadata: Metadata = { title: "Post a job" };
 
 export default function NewJobPage() {
   return (
-    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<FormPageSkeleton width="form" sections={3} />}>
       <NewJob />
     </Suspense>
   );

@@ -2,7 +2,21 @@
 
 The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disagrees, this file wins.
 
-**Goal:** a student with a real question gets useful help from a graduate who knows, and the thesis can show it.
+**Current direction · 19 December 2026 · D-094.** [PRD v2.0](product-audit/FINAL-PRD.md) governs future behavior. Help verified CSE members find relevant people, act on opportunities and sustain professional relationships across graduation. Pre-defense target 16 January 2027. Earlier dates, the December feature freeze and prior scope checklists below are historical where superseded. D-071, O2 and O6 still apply.
+
+**Version 2 · 22 December 2026 · D-097.** Local implementation is underway on `ui-audit` at `eb6a372`. [Recovery and checks](../evidence/2026-12-22_v2-recovery.md) supersede the planning-only status below.
+
+- [x] Save the [design plan](Page_Design_Plan.md) and [Antigravity prompts](Antigravity_Prompts.md) for individual assignments. [Coverage](../evidence/2026-12-22_prompt-check.md) checked on `ui-audit`. Implementation is paused pending the owner's choice of task, starting with L1.1.
+- [x] **Landing page redesign (Hero Option A + L3–L6; preserving `GlobeHero` & `TrustStack3D`).** Restored original centered-globe hero with Option A 3-line caption (`Find your people` / `at IIUC.` / `Build what's next.`), kept `#globe` and `TrustStack3D` intact per owner direction, and redesigned L3 (`how-it-works-stage.tsx`), L4 (`demos.tsx` + `app/page.tsx`), L5 (`audience-spotlight.tsx`), and L6 (FAQ + `site-footer.tsx`). Typecheck, focused ESLint, 523 unit tests, `e2e/landing.py` (36/36), and 13/13 landing browser/axe checks passed. [Evidence](../evidence/2026-12-25_landing-redesign/README.md).
+- [x] **Site-wide motion restoration, section spacing, and Public/Auth/Member/Admin UI redesign pass (`ui-audit`).** Restored lively motion on Windows laptops (`html[data-motion="reduce"]`), fixed Suspense skeleton `data-entered` blocking signed-in entrances/motifs, kept Chat fast & minimal (preserving staged `app/(app)/chat/*`), added section breathing room, fixed `Announcements` header wrap, light-mode navbar/admin/profile tokens, and Dashboard sliding tabs. Typecheck, focused ESLint, 523 unit tests, `test_animations.py` (11/11), `e2e/landing.py` (36/36), `verify_public_auth.py` (24/24), and `verify_member_redesign.py` (33/33 real checks, 0 axe serious/critical) passed. Evidence: [Public & Auth](../evidence/2026-12-25_public-auth-redesign/README.md), [Member & Motion](../evidence/2026-12-25_member-redesign/README.md). Admin live-browser QA and `npm run build` remain to be run when ready.
+
+- [x] Verify member filters, keyboard focus, phone text resizing and return from a member profile. Fix the dashboard account label and carousel contrast. Typecheck, 523 tests and targeted Chromium checks passed locally.
+- [x] Compare staged and working chat, check five relocated admin files and correct admin count handling. [Parity evidence](../evidence/2026-12-22_v2-parity.md) covers simulated member guards and isolated UI checks.
+- [~] Verify pending-member access against an approved database fixture. Application checks passed with simulated data. Hosted row policies remain unverified here.
+- [x] **Closing QA, polish, and independent `reviewer` (Rounds 1–2) + `qa` gates on `ui-audit`.** Fixed 3D coverflow side-card clicks + focus pause + roving tab keys, exposed site-wide `Reduce motion` toggle across all pages including `/` (`GlobeHero` wired to `displaychange`), surfaced `help_requests` errors in `/sessions`, fixed light-mode tokens on `CommandPalette` & `.campus-spark`, aligned all 26 route `<Suspense>` skeletons including `ChatSkeleton`, and passed Round-2 independent review on Option B's hardened SQL/RLS (`20261222000100_chat_delete_body.sql`). Verified `npm run lint` (0 errors), `npm run typecheck`, `npm test` (523/523), `npm run build` (42/42 routes), `e2e/landing.py` (36/36), 20/20 fix checks, and 7/7 landing motion & 320px checks. Evidence: `docs/evidence/2026-12-25_closing-qa/`.
+- [x] **Applied Option B hardening migration `chat_delete_body` (`20261225185413`) to hosted Supabase `zhogqnudiosaqihzvkiq`** on explicit owner approval (`chat_soft_delete` was already applied 16 Dec). Verified live RLS policies, `SELECT`-only authenticated grants on `public.chat_messages`, and `get_advisors(security)` (0 `ERROR`s, 0 mutable `search_path` warnings). Found 5 legacy soft-deleted rows with non-empty `body` — now hidden by RLS and untouched in storage pending separate owner approval if wiping is desired. CI `database` pgTAP (`026_group_chat.test.sql`, `023_rule_gaps.test.sql`) will verify fresh migration replay on push/PR.
+
+**Earlier plan · 19 December 2026 · D-096.** The owner selected the [second directory study](../evidence/2026-12-19_network-studio/README.md). The [free component catalogue](product-audit/COMPONENT-CATALOGUE.md) and [page-by-page rollout](product-audit/V2-ROLLOUT.md) are ready. Next, review the rollout and approve the first implementation step. Begin with preserving all chat versions and comparing the five changed admin files before reconciliation. No application edits, E8, Task 5, migrations, recruitment or release in this planning pass.
 
 ## How this list works
 
@@ -15,6 +29,8 @@ The one list of work. Agreed on 4 December 2026 (D-064). Where another plan disa
 **Tools, unless a task says otherwise:** pgTAP in CI for every database change (red first); Vitest for logic; Playwright scripts in `e2e/` with the lasting test accounts, 375 px, with axe; Supabase migration, types and security advisors; the `reviewer` and `qa` agents once per phase; `impeccable` only for a new screen's polish; context7 for library questions.
 
 ## Where we are
+
+Browser foundation check (17 Dec, `ui-audit`): authenticated dashboard screenshots and tool-capability proof are saved in `docs/evidence/2026-12-17_browser_infrastructure.md`. Task 5 UI work is paused; dashboard axe findings, tablet layout, group-fixture eligibility and empty/loading/error states remain open. The existing chat index conflict is preserved.
 
 | Phase | By | State |
 |---|---|---|
@@ -125,6 +141,12 @@ Added on 14–15 December (D-086 to D-088):
 | [x] | D-087 | Replace the old crest with supplied transparent IIUC Connect logos in shared layouts | All former crest locations show the right full or symbol logo with no layout overflow | D-086 | `a615900`; lint, typecheck, 523 tests, CI run 49360353517, Vercel deployment READY; desktop and 375px public/sign-in views inspected |
 | [x] | D-088 | Final reconciliation against Minhajul's repo (`coder-minhazulalam/iiuc-connect` `b472475`) + Impeccable & 21st polish pass (G1–G7, D-089): OG/Twitter metadata, Dashboard stale-session recovery, Platform Admin hero + 4-stat real KPI grid + real-data Events/Jobs coverflow carousels (with Pause/Play & dots) + organiser waiting events, Directory unified pill search bar + polished `FilterPanel`, Profile `ProfileCover`, hover-open animated 2-column `Explore` menu + navbar `Chat` icon + hover-expanding `SignOutButton`, Notifications category icons & Unread filter, structured Admin `RecordList`, `PosterSwitch` inline error handling, image `sizes`/LCP fixes, token alignment, and reduced-motion support (`C3c`) | Checks pass; owner approves commit and release | | `21st check` (0 errors, 0 warnings after fixes), `npm run lint`, `npx tsc --noEmit`, `npm test` (40 files, 523 tests), `npm run build` (42/42 routes), `git diff --check`, and live signed-in browser check on `http://localhost:3000` across `/dashboard`, `/directory`, `/notifications`, `/profile`, `/admin/audit` at 1280×800 and 375×812; committed and pushed to `main` on owner approval |
 
+Added on 17 December (Antigravity handoff, D-090):
+
+| Status | ID | Task | Done when | Needs | Proof |
+|---|---|---|---|---|---|
+| [~] | E8 | Continue the approved UI/UX overhaul one route group at a time from `docs/superpowers/plans/2026-12-16-ui-ux-overhaul.md` | Each route group is implemented, checked at 375px and desktop, and the final review passes; real database data and current permissions are preserved | D-088 | On `ui-audit`; landing and admin implementations are present, Home now has group shortcuts, a 2×2 Network Pulse and Events/Jobs tabs. Typecheck, focused lint and 523 unit tests pass. Signed-in dashboard browser QA and remaining route groups are open. See `docs/evidence/2026-12-17_handoff_dashboard.txt` |
+
 ## D. Evidence, report, defense
 
 | | # | Task | Finished when | Needs | Proof |
@@ -182,3 +204,13 @@ In an order that real use decides. None is started.
 - [ ] Statistics page for admins
 - [ ] Graduates confirmed by batchmates
 - [ ] Who runs the site after the authors graduate
+
+## Product decision checkpoint · 18 December
+
+- [x] Resume the master product audit on `ui-audit` and verify all nine documents, including the 27-section [PRD](product-audit/FINAL-PRD.md). [Proof](../evidence/2026-12-18_product_audit.md). Uncommitted documentation only. Existing implementation changes and unmerged chat preserved.
+- [x] Owner completed all 15 rounds. D-094 supersedes D-092 and D-093 for product direction. [v1.1 comparison protocol](product-audit/IMPLEMENTATION-ROADMAP-v1.1.md#comparison-and-stop-rules) retained for optional research.
+
+## Product specification checkpoint · 19 December 2026
+
+- [x] PRD v2.0, [decision register](product-audit/DECISION-REGISTER.md), [comparison](product-audit/BEFORE-AFTER.md) and [document verification](../evidence/2026-12-19_prd-v2-verification.md). Branch ui-audit at eb6a372, uncommitted planning and earlier application changes including UU chat page and MM chat-room. No product release.
+- [ ] Inventory local components and external sources. Deliver a shortlist with license, customization, mobile, desktop, accessibility, compatibility and performance considerations. No installation or implementation.

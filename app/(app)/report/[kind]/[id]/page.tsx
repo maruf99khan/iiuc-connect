@@ -3,9 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
 
-import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Alert } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { NarrowTaskSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { chatHref } from "@/lib/chat/chat";
 import type { ReportKind } from "@/lib/moderation/report";
@@ -21,7 +22,7 @@ const paramsSchema = z.object({ kind: z.enum(Constants.public.Enums.report_kind)
 
 export default function ReportPage({ params }: PageProps<"/report/[kind]/[id]">) {
   return (
-    <Suspense fallback={<Page width="narrow"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<NarrowTaskSkeleton />}>
       <Report params={params} />
     </Suspense>
   );
@@ -70,10 +71,11 @@ async function Report({ params }: Pick<PageProps<"/report/[kind]/[id]">, "params
             : "Only admins read it. The person is not told that you reported them."
         }
       />
-      {thing.name ? <p className="text-lg font-bold break-words">{thing.name}</p> : null}
-      {thing.text ? (
-        <p className="rounded-xl bg-surface p-4 break-words whitespace-pre-wrap">{thing.text}</p>
-      ) : null}
+      <section className="rounded-2xl border border-border bg-surface p-5">
+        <h2 className="text-sm font-semibold text-muted">What you’re reporting</h2>
+        {thing.name && <p className="mt-2 text-lg font-bold">{thing.name}</p>}
+        {thing.text && <blockquote className="mt-3 max-h-64 overflow-auto border-l-2 border-brand pl-4 whitespace-pre-wrap [overflow-wrap:anywhere]">{thing.text}</blockquote>}
+      </section>
       <ReportForm kind={kind} targetId={id} back={back} />
     </Page>
   );
@@ -91,6 +93,7 @@ async function find(
       .select("body, sender_id, section_letter, sender:profiles!chat_messages_sender_id_fkey(full_name)")
       .eq("id", id)
       .is("removed_at", null)
+      .is("deleted_at", null)
       .maybeSingle();
     return {
       name: data ? data.sender?.full_name || "A member" : undefined,

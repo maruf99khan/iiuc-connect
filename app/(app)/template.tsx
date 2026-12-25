@@ -6,5 +6,9 @@ import type { ReactNode } from "react";
  * blocks stay direct children of the shell's flex column.
  */
 export default function AppTemplate({ children }: { children: ReactNode }) {
-  return <div className="page-enter contents">{children}</div>;
+  return (
+    <div className="page-enter contents" suppressHydrationWarning>
+      {children}
+    </div>
+  );
 }

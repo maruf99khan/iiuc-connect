@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { Grow } from "@/components/motion/flow";
+import { Reveal } from "@/components/motion/primitives";
 import { Portrait } from "@/components/ui/avatar";
 import { Badge, Chip } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
@@ -45,12 +46,39 @@ export default function MemberPage({ params, searchParams }: PageProps<"/members
 function MemberSkeleton() {
   return (
     <Grow>
-      <div className="grid gap-10 lg:grid-cols-[20rem_minmax(0,1fr)]">
-        <Skeleton className="aspect-[10/11] max-w-56 rounded-tr-[2.75rem] lg:max-w-none" />
-        <div className="flex flex-col gap-4">
-          <Skeleton className="h-14 w-3/4" />
-          <Skeleton className="h-6 w-1/2" />
-          <Skeleton className="h-40" />
+      <div aria-hidden="true" className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+        <div className="flex flex-col gap-8">
+          <Skeleton className="aspect-[10/11] max-w-36 rounded-tr-[2.75rem] sm:max-w-56 lg:max-w-none" />
+          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
+            <Skeleton className="h-4 w-24 rounded-md" />
+            <Skeleton className="h-5 w-full rounded-md" />
+            <Skeleton className="h-5 w-full rounded-md" />
+            <Skeleton className="h-5 w-4/5 rounded-md" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-8">
+          <div className="flex flex-col gap-3">
+            <Skeleton className="h-12 w-3/5 rounded-xl" />
+            <Skeleton className="h-5 w-3/4 rounded-md" />
+            <div className="flex gap-2">
+              <Skeleton className="h-7 w-20 rounded-full" />
+              <Skeleton className="h-7 w-24 rounded-full" />
+              <Skeleton className="h-7 w-40 rounded-md" />
+            </div>
+          </div>
+          <div className="flex flex-col gap-3 border-t border-border/70 pt-8">
+            <Skeleton className="h-7 w-24 rounded-md" />
+            <Skeleton className="h-4 w-full max-w-xl rounded-md" />
+            <Skeleton className="h-4 w-4/5 max-w-xl rounded-md" />
+          </div>
+          <div className="flex flex-col gap-3 border-t border-border/70 pt-8">
+            <Skeleton className="h-7 w-20 rounded-md" />
+            <div className="flex flex-wrap gap-2">
+              <Skeleton className="h-8 w-24 rounded-full" />
+              <Skeleton className="h-8 w-20 rounded-full" />
+              <Skeleton className="h-8 w-28 rounded-full" />
+            </div>
+          </div>
         </div>
       </div>
     </Grow>
@@ -165,12 +193,12 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
   ].filter((row): row is [string, string] => Boolean(row[1]));
 
   return (
-    <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+    <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
       <div className="lg:col-start-1 lg:row-start-1">
         <Portrait id={member.id} name={name} className="max-w-36 sm:max-w-56 lg:max-w-none" />
       </div>
 
-      <div className="flex flex-col gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="flex flex-col gap-10 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         {own ? (
           <Alert tone="info">
             This is how other members see your profile. <Link href="/profile">Edit it</Link>
@@ -223,7 +251,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
         {helpState === "open" || helpState === "full" ? (
           <section
             aria-labelledby="help-heading"
-            className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface p-6 sm:p-8"
+            className="flex flex-col items-start gap-3 rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8"
           >
             <h2 id="help-heading" className="text-2xl font-extrabold">
               Written help
@@ -249,7 +277,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
         {mentor ? (
           <section
             aria-labelledby="request-heading"
-            className="rounded-2xl border border-border bg-surface p-6 sm:p-8"
+            className="rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8"
           >
             <h2 id="request-heading" className="text-2xl font-extrabold">
               Request a session
@@ -299,16 +327,16 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
         ) : null}
 
         {member.bio ? (
-          <section aria-labelledby="about-heading" className="flex flex-col gap-3 border-t border-border pt-6">
+          <section aria-labelledby="about-heading" className="flex flex-col gap-3 border-t border-border/70 pt-8">
             <h2 id="about-heading" className="text-2xl font-extrabold">
               About
             </h2>
-            <p className="max-w-prose text-lg break-words whitespace-pre-line">{member.bio}</p>
+            <p className="max-w-prose text-lg leading-relaxed break-words whitespace-pre-line">{member.bio}</p>
           </section>
         ) : null}
 
         {member.skills.length > 0 ? (
-          <section aria-labelledby="skills-heading" className="flex flex-col gap-4 border-t border-border pt-6">
+          <section aria-labelledby="skills-heading" className="flex flex-col gap-4 border-t border-border/70 pt-8">
             <h2 id="skills-heading" className="text-2xl font-extrabold">
               Skills
             </h2>
@@ -323,7 +351,7 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
         ) : null}
 
         {links.length > 0 ? (
-          <section aria-labelledby="links-heading" className="flex flex-col gap-2 border-t border-border pt-6">
+          <section aria-labelledby="links-heading" className="flex flex-col gap-2 border-t border-border/70 pt-8">
             <h2 id="links-heading" className="text-2xl font-extrabold">
               Links
             </h2>
@@ -371,16 +399,16 @@ async function Member({ params, searchParams }: PageProps<"/members/[id]">) {
       ) : null}
 
       {related.length > 0 ? (
-        <section aria-labelledby="related-heading" className="flex flex-col gap-5 border-t border-border pt-8 lg:col-span-2">
+        <Reveal as="section" aria-labelledby="related-heading" className="mt-4 flex flex-col gap-6 border-t border-border/70 pt-10 lg:col-span-2">
           <h2 id="related-heading" className="text-2xl font-extrabold">
             More from {member.department?.toUpperCase()}
           </h2>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-x-6">
+          <ul className="cascade grid grid-cols-1 gap-4 min-[43rem]:grid-cols-2 xl:grid-cols-4">
             {related.map((m) => (
               <MemberCard key={m.id} member={m} />
             ))}
           </ul>
-        </section>
+        </Reveal>
       ) : null}
     </div>
   );

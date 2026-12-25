@@ -13,7 +13,7 @@ export const PAGE = 50;
 export async function loadMessages(supabase: SupabaseClient<Database>, kind: ChatKind, g: ChatGroup, count: number) {
   const query = supabase
     .from("chat_messages")
-    .select("id, body, created_at, removed_at, sender_id, sender:profiles!chat_messages_sender_id_fkey(full_name)")
+    .select("id, body, created_at, removed_at, deleted_at, sender_id, sender:profiles!chat_messages_sender_id_fkey(full_name)")
     .eq("department", g.department)
     .eq("batch", g.batch)
     .eq("section_gender", g.section_gender)
@@ -23,7 +23,11 @@ export async function loadMessages(supabase: SupabaseClient<Database>, kind: Cha
   const { data, error } = await (kind === "section"
     ? query.eq("section_letter", g.section_letter)
     : query.is("section_letter", null));
-  return { error, earlier: (data?.length ?? 0) > count, messages: (data ?? []).slice(0, count).reverse() };
+  const messages = (data ?? [])
+    .slice(0, count)
+    .reverse()
+    .map((m) => (m.deleted_at || m.removed_at ? { ...m, body: "" } : m));
+  return { error, earlier: (data?.length ?? 0) > count, messages };
 }
 
 export type Message = Awaited<ReturnType<typeof loadMessages>>["messages"][number];

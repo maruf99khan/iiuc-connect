@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SignInLink } from "./account-link";
 
 const linkClass =
-  "inline-flex min-h-11 min-w-11 items-center text-sm font-semibold text-foreground no-underline hover:underline";
+  "inline-flex min-h-11 min-w-11 items-center text-sm font-semibold text-foreground/90 no-underline transition-colors hover:text-brand hover:underline";
 
 const links = [
   { href: "/about", label: "About" },
@@ -17,8 +17,8 @@ const links = [
 export function SiteFooter() {
   return (
     <footer className="border-t border-border bg-background">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
-        <div className="flex items-start gap-3">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex min-w-0 flex-wrap items-center gap-4">
           <Image
             src="/brand/logos/logo-compact-horizontal.png"
             alt="IIUC Connect"
@@ -27,8 +27,8 @@ export function SiteFooter() {
             sizes="120px"
             className="h-10 w-auto shrink-0"
           />
-          <div>
-            <p className="mt-1 max-w-md text-sm text-muted">
+          <div className="min-w-0 flex-[1_1_14rem] [overflow-wrap:anywhere]">
+            <p className="max-w-md text-sm leading-relaxed text-muted">
               A CSE undergraduate thesis project for International Islamic University Chittagong. Free to use.
             </p>
           </div>

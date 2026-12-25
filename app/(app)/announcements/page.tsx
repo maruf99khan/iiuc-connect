@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { Card } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReadingFeedSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { formatDay } from "@/lib/ui/format";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Announcements" };
 
 export default function AnnouncementsPage({ searchParams }: PageProps<"/announcements">) {
   return (
-    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ReadingFeedSkeleton rows={3} />}>
       <Announcements searchParams={searchParams} />
     </Suspense>
   );
@@ -68,13 +69,14 @@ async function Announcements({ searchParams }: Pick<PageProps<"/announcements">,
       ) : list.data.length === 0 ? (
         <EmptyState icon="bell" title="Nothing has been announced yet." />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="cascade flex flex-col gap-5">
           {list.data.map((a) => (
-            <Card as="li" key={a.id} className="flex flex-col gap-3">
+            <Card as="li" key={a.id} className="listing-card flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <span className="font-semibold text-brand">{a.author?.full_name || "A member"}</span>
+                <time dateTime={a.created_at} className="text-muted">{formatDay(a.created_at)}</time>
+              </div>
               <h2 className="text-lg font-bold break-words">{a.title}</h2>
-              <p className="text-sm text-muted">
-                {a.author?.full_name || "A member"} · {formatDay(a.created_at)}
-              </p>
               <p className="break-words whitespace-pre-line">{a.body}</p>
               <div className="flex flex-wrap items-start gap-x-6 gap-y-2">
                 {a.author_id !== user.id && isVerified(me.verification_status) ? (

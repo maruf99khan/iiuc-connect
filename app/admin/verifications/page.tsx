@@ -6,10 +6,11 @@ import { Suspense } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReadingFeedSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { type DirectoryMatch, compareWithDirectory } from "@/lib/groups/match";
 import { sectionCode } from "@/lib/groups/section";
@@ -34,7 +35,7 @@ export default function VerificationRequestsPage({
   searchParams,
 }: PageProps<"/admin/verifications">) {
   return (
-    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ReadingFeedSkeleton width="form" rows={3} />}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );
@@ -53,7 +54,8 @@ async function Queue({
       "id, created_at, claimed_affiliation, claimed_student_id, claimed_department, claimed_batch, claimed_section_letter, claimed_section_gender, claimed_graduation_year, profiles!verification_requests_user_id_fkey(full_name, verification_status), verification_documents(id, kind, storage_path)",
     )
     .eq("status", "pending")
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: true })
+    .limit(100);
 
   if (error) {
     return <Alert tone="danger">We could not load the requests. Refresh the page to try again.</Alert>;

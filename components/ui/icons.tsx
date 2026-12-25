@@ -49,6 +49,21 @@ const paths = {
       <path d="m20 20-4.2-4.2" />
     </>
   ),
+  sidebarOpen: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M9 4v16" />
+      <path d="m13 9.5 3 2.5-3 2.5" />
+    </>
+  ),
+  sidebarClose: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="3" />
+      <path d="M9 4v16" />
+      <path d="M5.5 8v8" />
+      <path d="m16 9.5-3 2.5 3 2.5" />
+    </>
+  ),
   "shield-check": (
     <>
       <path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z" />

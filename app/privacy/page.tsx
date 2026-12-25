@@ -62,61 +62,69 @@ export default function PrivacyPage() {
       title="Privacy, in plain words"
       intro="What IIUC Connect keeps, who can see it, where it lives, and what you can change."
     >
-      <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <nav aria-label="Privacy topics" className="mt-6 flex flex-wrap gap-2.5">
+        <a href="#kept-heading" className="pill inline-flex min-h-11 items-center rounded-full border border-border bg-surface/80 px-4 text-sm font-semibold text-foreground no-underline hover:border-brand hover:text-brand">Records</a>
+        <a href="#seen-heading" className="pill inline-flex min-h-11 items-center rounded-full border border-border bg-surface/80 px-4 text-sm font-semibold text-foreground no-underline hover:border-brand hover:text-brand">Access</a>
+        <a href="#where-heading" className="pill inline-flex min-h-11 items-center rounded-full border border-border bg-surface/80 px-4 text-sm font-semibold text-foreground no-underline hover:border-brand hover:text-brand">Storage</a>
+        <a href="#choices-heading" className="pill inline-flex min-h-11 items-center rounded-full border border-border bg-surface/80 px-4 text-sm font-semibold text-foreground no-underline hover:border-brand hover:text-brand">Your choices</a>
+      </nav>
+      <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {summary.map((item, i) => (
-          <Reveal as="li" key={item.title} delay={i * 80} data-glow="" className="glow-card rounded-2xl border border-white/12 bg-white/[0.04] p-6">
+          <Reveal as="li" key={item.title} delay={i * 75} className="rounded-2xl border border-border bg-surface/85 p-6 shadow-card">
             <Icon name={item.icon} className="size-7 text-brand" />
-            <h2 className="mt-4 text-lg font-bold">{item.title}</h2>
-            <p className="mt-2 text-muted">{item.body}</p>
+            <h2 className="mt-4 text-lg font-bold text-foreground">{item.title}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">{item.body}</p>
           </Reveal>
         ))}
       </ul>
 
-      <hr className="my-16 border-white/12 sm:my-20" />
+      <hr className="my-20 border-border sm:my-24" />
 
       <section aria-labelledby="kept-heading" className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-        <div>
-          <Headline id="kept-heading" className="text-3xl font-extrabold sm:text-4xl">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <p className="text-sm font-semibold tracking-[0.06em] text-brand">Records</p>
+          <Headline id="kept-heading" className="mt-2 text-3xl font-extrabold sm:text-4xl">
             What we keep
           </Headline>
-          <Reveal delay={120} className="mt-4 text-lg leading-8 text-muted">
+          <Reveal delay={100} className="mt-4 text-base leading-8 text-muted sm:text-lg">
             <p>Only what the features need. Nothing is sold, and nothing is sent to advertisers.</p>
           </Reveal>
         </div>
         <dl>
           {kept.map(([what, detail], i) => (
-            <Reveal key={what} delay={i * 50} className="grid gap-1 border-t border-white/12 py-5 sm:grid-cols-[11rem_1fr] sm:gap-8">
-              <dt className="font-bold">{what}</dt>
-              <dd className="text-muted">{detail}</dd>
+            <Reveal key={what} delay={Math.min(i, 6) * 40} className="grid gap-1 border-t border-border py-5 sm:grid-cols-[11rem_1fr] sm:gap-8">
+              <dt className="font-bold text-foreground">{what}</dt>
+              <dd className="leading-7 text-muted">{detail}</dd>
             </Reveal>
           ))}
         </dl>
       </section>
 
-      <hr className="my-16 border-white/12 sm:my-20" />
+      <hr className="my-20 border-border sm:my-24" />
 
       <section aria-labelledby="seen-heading" className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-        <div>
-          <Headline id="seen-heading" className="text-3xl font-extrabold sm:text-4xl">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <p className="text-sm font-semibold tracking-[0.06em] text-brand">Access</p>
+          <Headline id="seen-heading" className="mt-2 text-3xl font-extrabold sm:text-4xl">
             Who can see it
           </Headline>
-          <Reveal delay={120} className="mt-4 text-lg leading-8 text-muted">
+          <Reveal delay={100} className="mt-4 text-base leading-8 text-muted sm:text-lg">
             <p>These rules are enforced inside the database, not only on the screens.</p>
           </Reveal>
         </div>
         <dl>
           {seen.map(([what, who], i) => (
-            <Reveal key={what} delay={i * 50} className="grid gap-1 border-t border-white/12 py-5 sm:grid-cols-[13rem_1fr] sm:gap-8">
-              <dt className="font-bold">{what}</dt>
-              <dd className="text-muted">{who}</dd>
+            <Reveal key={what} delay={Math.min(i, 6) * 40} className="grid gap-1 border-t border-border py-5 sm:grid-cols-[13rem_1fr] sm:gap-8">
+              <dt className="font-bold text-foreground">{what}</dt>
+              <dd className="leading-7 text-muted">{who}</dd>
             </Reveal>
           ))}
         </dl>
       </section>
 
       <div className="mt-24 grid gap-6 lg:grid-cols-2">
-        <Reveal as="section" from="left" aria-labelledby="where-heading" className="rounded-2xl border border-white/12 bg-white/[0.04] p-6 sm:p-8">
-          <h2 id="where-heading" className="text-2xl font-extrabold">
+        <Reveal as="section" from="left" aria-labelledby="where-heading" className="rounded-3xl border border-border bg-surface/85 p-6 shadow-card sm:p-8">
+          <h2 id="where-heading" className="text-2xl font-extrabold text-foreground">
             Where it is kept
           </h2>
           <p className="mt-3 leading-7 text-muted">
@@ -124,8 +132,8 @@ export default function PrivacyPage() {
             A sign-in cookie keeps you signed in; we do not set advertising or analytics cookies.
           </p>
         </Reveal>
-        <Reveal as="section" from="right" delay={100} aria-labelledby="choices-heading" className="rounded-2xl border border-white/12 bg-white/[0.04] p-6 sm:p-8">
-          <h2 id="choices-heading" className="text-2xl font-extrabold">
+        <Reveal as="section" from="right" delay={100} aria-labelledby="choices-heading" className="rounded-3xl border border-border bg-surface/85 p-6 shadow-card sm:p-8">
+          <h2 id="choices-heading" className="text-2xl font-extrabold text-foreground">
             Your choices
           </h2>
           <ul className="mt-3 flex flex-col gap-2 leading-7 text-muted">

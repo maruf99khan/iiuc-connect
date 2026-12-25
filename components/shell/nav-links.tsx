@@ -1,5 +1,6 @@
 "use client";
 
+import { BookOpen, BriefcaseBusiness, CalendarDays, GraduationCap, House, MessagesSquare, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -8,22 +9,22 @@ import { useSlider } from "@/components/motion/flow";
 import { Icon, type IconName } from "@/components/ui/icons";
 import { cn } from "@/lib/ui/cn";
 
+import { initials } from "@/lib/ui/avatar";
+import { setDisplay, useDisplay } from "./display-controls";
 import { SignOutButton } from "./sign-out-button";
 
-type Item = { href: string; label: string; tab: string; icon: IconName; match: string[] };
-
-const items: Item[] = [
-  { href: "/dashboard", label: "Home", tab: "Home", icon: "home", match: ["/dashboard"] },
-  { href: "/directory", label: "Network", tab: "Network", icon: "users", match: ["/directory", "/members"] },
-  { href: "/sessions", label: "Mentoring", tab: "Mentoring", icon: "calendar", match: ["/sessions"] },
-  { href: "/events", label: "Events", tab: "Events", icon: "calendar", match: ["/events"] },
-  { href: "/jobs", label: "Jobs", tab: "Jobs", icon: "briefcase", match: ["/jobs"] },
+const destinations = [
+  { href: "/dashboard", name: "Home", icon: House },
+  { href: "/directory", name: "Network", icon: Users },
+  { href: "/sessions", name: "Mentoring", icon: GraduationCap },
+  { href: "/jobs", name: "Opportunities", icon: BriefcaseBusiness },
+  { href: "/chat", name: "Messages", icon: MessagesSquare },
 ];
-
-const profile: Item = { href: "/profile", label: "Profile", tab: "Profile", icon: "user", match: ["/profile", "/verify"] };
-
-const isActive = (pathname: string, item: Item) =>
-  item.match.some((m) => pathname === m || pathname.startsWith(`${m}/`));
+const waiting = [
+  destinations[0]!,
+  { href: "/verify", name: "Verification", icon: BookOpen },
+  { href: "/profile", name: "Profile", icon: Users },
+];
 
 /**
  * Features shown in the Explore menu, sorted by importance.
@@ -57,7 +58,7 @@ function useMenu(menu: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     if (!open) return;
-    const away = (event: PointerEvent) => {
+    const away = (event: PointerEvent | FocusEvent) => {
       if (!menu.current?.contains(event.target as Node)) setOpenAt(null);
     };
     const escape = (event: KeyboardEvent) => {
@@ -66,9 +67,11 @@ function useMenu(menu: RefObject<HTMLElement | null>) {
       menu.current?.querySelector<HTMLElement>("button")?.focus();
     };
     document.addEventListener("pointerdown", away);
+    document.addEventListener("focusin", away);
     document.addEventListener("keydown", escape);
     return () => {
       document.removeEventListener("pointerdown", away);
+      document.removeEventListener("focusin", away);
       document.removeEventListener("keydown", escape);
     };
   }, [open, menu]);
@@ -137,37 +140,33 @@ function ExploreList({
   );
 }
 
-/** Below md: every part of the site, for the pages the tab bar has no place for. */
-export function PhoneMenu() {
+/** Profile and infrequent destinations remain available at every width. */
+export function AccountMenu({ name, admin }: { name?: string; admin: boolean }) {
   const menu = useRef<HTMLDivElement>(null);
   const { open, toggle, close } = useMenu(menu);
-  const pathname = usePathname();
-  // Pages with no tab and no header icon: the menu button stands for them, as Explore does above md.
-  const here = ["/events", "/chat", "/announcements"].some((m) => pathname === m || pathname.startsWith(`${m}/`));
+  const dock = useDisplay("dock") === "true";
   return (
-    <div ref={menu} className="md:hidden">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="all-menu"
-        onClick={toggle}
-        data-current={here ? "true" : undefined}
-        className={cn(
-          "press inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-foreground hover:bg-white/10",
-          here && "bg-white/15 ring-2 ring-brand ring-inset",
-        )}
-      >
-        <Icon name={open ? "x" : "menu"} className="size-6" />
-        <span className="sr-only">Menu</span>
+    <div ref={menu} className="relative">
+      <button type="button" title="Profile and settings"
+        aria-expanded={open} onClick={toggle} className="display-control account-toggle">
+        {name ? initials(name) : <Icon name="user" />}
+        <span className="sr-only">Profile and settings</span>
       </button>
-      {open ? (
-        <nav aria-label="All pages">
-          {/* Placed against the header bar, so it has the whole width of a small phone. */}
-          <ExploreList id="all-menu" onFollow={close} className="absolute top-full right-0 left-0 z-40 mt-2">
-            <SignOutButton labelled />
-          </ExploreList>
+      {open && (
+        <nav aria-label="Account" className="studio-menu">
+          <Link href="/profile" onClick={close}>My profile</Link>
+          <Link href="/profile?edit=1" onClick={close}>Edit profile and privacy</Link>
+          <Link href="/verify" onClick={close}>Verification</Link>
+          <Link href="/announcements" onClick={close}>Announcements</Link>
+          {admin && <Link href="/admin" onClick={close}>Admin console</Link>}
+          <Link href="/help" onClick={close}>Help</Link>
+          <button type="button" className="max-lg:hidden" onClick={() => {
+            setDisplay("dock", String(!dock));
+            close();
+          }}>{dock ? "Use top navigation" : "Use side dock"}</button>
+          <SignOutButton labelled />
         </nav>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -310,40 +309,41 @@ export function IconLink({ href, className, children }: { href: string; classNam
   );
 }
 
-/** Fixed bottom tab bar below md: five places, thumb height, labelled. Phones reach Events from Home. */
-export function TabBar() {
+/** One set of links, positioned in the header or at the phone's lower edge. */
+export function MemberNav({ verified }: { verified: boolean }) {
   const pathname = usePathname();
   const bar = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLLIElement>(null);
+  const { open, toggle, close } = useMenu(menu);
   useSlider(bar, '[aria-current="page"]');
+
   return (
-    <nav
-      ref={bar}
-      aria-label="Main"
-      className="@container fixed inset-x-0 bottom-0 z-30 border-t border-white/15 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
-    >
-      <span aria-hidden="true" className="slider slider-line @max-[19rem]:[translate:0_calc(var(--pill-h)-2px)]" />
-      {/* With large text the five labels cannot share a row: two rows, words without icons. */}
-      <ul className="mx-auto grid max-w-lg grid-cols-5 @max-[19rem]:grid-cols-3">
-        {[...items.filter((item) => item.href !== "/events"), profile].map((item) => {
-          const active = isActive(pathname, item);
+    <nav ref={bar} aria-label="Main" className="member-nav">
+      <span aria-hidden="true" className="slider slider-line" />
+      <ul>
+        {(verified ? destinations : waiting).map(({ href, name, icon: Glyph }) => {
+          const opportunities = href === "/jobs";
+          const current = pathname === href || pathname.startsWith(href + "/")
+            || (opportunities && pathname.startsWith("/events"))
+            || (href === "/directory" && pathname.startsWith("/members/"));
+          if (opportunities) return (
+            <li key={href} ref={menu}>
+              <button type="button" onClick={toggle} aria-current={current ? "page" : undefined}
+                aria-expanded={open} className="member-tab">
+                <Glyph /> {name}
+              </button>
+              {open && (
+                <div className="studio-menu">
+                  <Link href="/jobs" onClick={close}><BriefcaseBusiness size={18} /> Jobs</Link>
+                  <Link href="/events" onClick={close}><CalendarDays size={18} /> Events</Link>
+                </div>
+              )}
+            </li>
+          );
           return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "press relative flex min-h-16 @max-[19rem]:min-h-14 flex-col items-center justify-center gap-1 text-xs font-semibold no-underline",
-                  active ? "text-brand" : "text-muted",
-                )}
-              >
-                <Icon
-                  name={item.icon}
-                  className={cn(
-                    "size-6 transition-transform duration-300 [transition-timing-function:var(--ease-out)] @max-[19rem]:hidden",
-                    active && "-translate-y-0.5 scale-110 stroke-[2.25]",
-                  )}
-                />
-                {item.tab}
+            <li key={href}>
+              <Link href={href} aria-current={current ? "page" : undefined} className="member-tab">
+                <Glyph /> {name}
               </Link>
             </li>
           );

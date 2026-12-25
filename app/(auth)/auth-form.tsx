@@ -46,8 +46,8 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
 
   if (state.status === "sent" && state !== dismissed) {
     return (
-      <div role="status" className="flex flex-col gap-4">
-        <h2 className="text-xl font-semibold">Check your email</h2>
+      <div role="status" className="flex flex-col gap-4 [animation:rise-in_400ms_var(--ease-out)]">
+        <h2 className="text-xl font-bold text-foreground">Check your email</h2>
         <div className="flex flex-col gap-1">
           <p className="leading-7 text-muted">We sent a confirmation link to</p>
           {/* On its own line and full strength, so a typo is hard to miss. */}
@@ -150,7 +150,7 @@ export function AuthForm({ mode, next, notice }: AuthFormProps) {
               onClick={() => setShowPassword((shown) => !shown)}
               aria-pressed={showPassword}
               aria-label="Show password"
-              className="absolute inset-y-0 right-0 min-w-16 rounded-r-xl px-4 text-sm font-medium text-brand"
+              className="absolute inset-y-0 right-0 min-w-16 cursor-pointer rounded-r-xl px-4 text-sm font-semibold text-brand transition-colors hover:text-brand-strong"
             >
               {showPassword ? "Hide" : "Show"}
             </button>

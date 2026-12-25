@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Alert } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { FormPageSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { HELP_KIND_LABEL, idSchema } from "@/lib/help/schemas";
 import { effectiveStatus, graduateStatus } from "@/lib/help/status";
@@ -23,7 +24,7 @@ export const metadata: Metadata = { title: "Written question" };
 
 export default function HelpRequestPage({ params }: PageProps<"/sessions/help/[id]">) {
   return (
-    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<FormPageSkeleton width="form" sections={2} />}>
       <HelpRequest params={params} />
     </Suspense>
   );

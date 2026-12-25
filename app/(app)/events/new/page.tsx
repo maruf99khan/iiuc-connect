@@ -5,9 +5,10 @@ import { Suspense } from "react";
 import { z } from "zod";
 
 import { LinkButton } from "@/components/ui/button";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { FormPageSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { EventFormState } from "@/lib/events/form-state";
 import { sectionLabel } from "@/lib/groups/section";
@@ -20,7 +21,7 @@ export const metadata: Metadata = { title: "Create an event" };
 
 export default function NewEventPage({ searchParams }: PageProps<"/events/new">) {
   return (
-    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<FormPageSkeleton width="form" sections={3} />}>
       <NewEvent searchParams={searchParams} />
     </Suspense>
   );

@@ -1,3 +1,4 @@
+import "./network.css";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -7,8 +8,7 @@ import { Suspense } from "react";
 import { MovingList } from "@/components/motion/flow";
 import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
-import { Icon } from "@/components/ui/icons";
-import { Pagination, Segmented } from "@/components/ui/nav";
+import { Pagination } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUser } from "@/lib/auth/session";
 import {
@@ -32,6 +32,8 @@ import { isVerified } from "@/lib/verification/status";
 
 import { VerifyFirst } from "../verify-first";
 
+import { Network, Info } from "lucide-react";
+import { CampusPath } from "./campus-path";
 import { FilterPanel } from "./filter-panel";
 import { MemberCard } from "./member-card";
 import { SearchForm } from "./search-form";
@@ -52,15 +54,53 @@ export default function DirectoryPage({
 
 function DirectorySkeleton() {
   return (
-    <>
-      <PageHeader motif="network" title="Network" description={DESCRIPTION} />
-      <Skeleton className="h-12" />
-      <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
-        {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="aspect-[10/11] rounded-tr-[2.75rem]" />
-        ))}
+    <div aria-hidden="true" className="network">
+      <div className="py-5 sm:py-7">
+        <Skeleton className="h-4 w-44 rounded-md" />
+        <Skeleton className="mt-3 h-11 w-72 max-w-full rounded-xl sm:h-13 sm:w-96" />
+        <Skeleton className="mt-4 h-14 w-full max-w-[38rem] rounded-2xl" />
       </div>
-    </>
+      <div className="network-layout">
+        <div className="network-rail flex flex-col gap-5">
+          <Skeleton className="h-6 w-24 rounded-md" />
+          <div className="flex flex-col gap-2.5 border-b border-border pb-4">
+            <Skeleton className="h-4 w-28 rounded-md" />
+            <Skeleton className="h-8 w-3/4 rounded-md" />
+            <Skeleton className="h-8 w-2/3 rounded-md" />
+            <Skeleton className="h-8 w-2/3 rounded-md" />
+          </div>
+          <div className="flex flex-col gap-2.5">
+            <Skeleton className="h-4 w-24 rounded-md" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+            <Skeleton className="h-11 w-full rounded-xl" />
+          </div>
+        </div>
+        <Skeleton className="network-heading h-8 w-44 rounded-lg" />
+        <Skeleton className="h-8 w-28 rounded-lg" />
+        <div className="network-results">
+          <div className="network-grid">
+            {Array.from({ length: 6 }, (_, i) => (
+              <div key={i} className="flex flex-col gap-3.5 rounded-[1.35rem] border border-border bg-surface p-5">
+                <Skeleton className="size-18 rounded-full" />
+                <div className="flex flex-col gap-2">
+                  <Skeleton className="h-6 w-2/3 rounded-md" />
+                  <Skeleton className="h-4 w-full rounded-md" />
+                  <Skeleton className="h-3.5 w-1/2 rounded-md" />
+                </div>
+                <div className="flex gap-2">
+                  <Skeleton className="h-6 w-20 rounded-md" />
+                  <Skeleton className="h-6 w-16 rounded-md" />
+                </div>
+                <div className="mt-auto flex justify-between border-t border-border pt-3">
+                  <Skeleton className="h-4 w-16 rounded-md" />
+                  <Skeleton className="h-4 w-24 rounded-md" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -161,34 +201,30 @@ async function Directory({
     : { data: null };
   const mentoring = new Set((mentors ?? []).map((m) => m.id));
 
-  const pills = [
-    { label: "Students and graduates", filter: null },
-    { label: "Graduates", filter: "alumni" as const },
-    { label: "Students", filter: "student" as const },
-  ];
+  const heading = q.trim() ? "Search results" : who === "student" ? "Students" : who === "alumni" ? "Graduates" : chosen ? "Matching members" : "All members";
 
   return (
-    <>
-      <PageHeader motif="network" title="Network" description={DESCRIPTION} />
-
-      <div className="flex flex-col gap-4">
-        <SearchForm
-          key={`search ${href(1)}`}
-          q={q}
-          who={who}
-          filters={filters}
-          batchChoices={choices.batch}
-          locationChoices={choices.location}
-        />
-        <Segmented
-          label="Show"
-          options={pills.map((o) => ({ label: o.label, href: href(1, o.filter), active: who === o.filter }))}
-        />
-        {options.error ? (
-          <p className="text-sm text-muted">Filters are unavailable right now. Search still works.</p>
-        ) : (
-          <FilterPanel key={`filters ${href(1)}`} q={q} who={who} filters={filters} choices={choices} />
-        )}
+    <div className="network">
+      <header className="network-hero">
+        <CampusPath />
+        <p className="flex items-center gap-2 text-xs font-semibold tracking-[.15em] text-brand uppercase">
+          <Network size={17} /> IIUC member directory
+        </p>
+        <h1>Find your <em className="display-script">people.</em></h1>
+        <SearchForm key={href(1)} q={q} who={who} filters={filters} />
+      </header>
+      <div className="network-layout">
+        <FilterPanel available={!options.error} q={q} who={who} filters={filters} choices={choices} />
+        <h2 className="network-heading">{heading} {!pastTheEnd && <span>{total}</span>}</h2>
+        <details className="network-info">
+          <summary aria-label="How search works" title="How search works">
+            <Info size={18} /> <span className="max-sm:sr-only">How search works</span>
+          </summary>
+          <p>
+            {DESCRIPTION} Search uses names, roles, skills, companies and bios. It allows small spelling mistakes and can suggest related terms. Use the filters to narrow the list.
+          </p>
+        </details>
+        <div className="network-results">
         {chips.length > 0 ? (
           <ul aria-label="Chosen filters" className="flex flex-wrap items-center gap-2">
             {chips.map((chip) => (
@@ -211,38 +247,8 @@ async function Directory({
           </ul>
         ) : null}
         {degraded ? <Alert tone="info">Showing word matches only for now.</Alert> : null}
-        {!q.trim() ? (
-          <div className="cascade flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-muted">Try</span>
-            {["software engineer", "python", "product", "cse", "Dhaka"].map((example) => (
-              <Link
-                key={example}
-                href={directoryHref({ q: example, who, filters })}
-                className="pill inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-sm font-semibold text-foreground no-underline hover:bg-white/10"
-              >
-                {example}
-              </Link>
-            ))}
-          </div>
-        ) : null}
-        <details className="group max-w-prose rounded-xl border border-border bg-surface">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-sm font-semibold marker:hidden [&::-webkit-details-marker]:hidden">
-            How search works
-            <Icon name="chevron-down" className="size-4 text-muted transition-transform duration-300 group-open:rotate-180" />
-          </summary>
-          <p className="faq-answer px-4 pb-4 text-sm leading-6 text-muted">
-            Type a name, skill, company, department or batch, in any mix. Results are ranked best match first: a
-            name counts for most, then skills and job title, then company and department. A small typo still finds
-            people, and so does a different word with the same meaning: &quot;lawyer&quot; can find someone who
-            studies law. Those matches come after the exact ones. Filters narrow the results to members whose
-            profile has exactly that value, whatever the capitals. Members who chose &quot;Only me&quot; do not
-            appear.
-          </p>
-        </details>
-      </div>
-
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p role="status" className="text-sm font-semibold text-muted">
+          <p role="status" className={related || pastTheEnd || page > 1 ? "text-sm font-semibold text-muted" : "sr-only"}>
             {pastTheEnd
               ? "There is no page " + page + " of these results."
               : total === 0
@@ -264,9 +270,9 @@ async function Directory({
 
         {/* A new page slides in (`key`); on the same page, a change of filters moves the people. */}
         {members && members.length > 0 ? (
-          <MovingList key={page} className="page-turn grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
+          <MovingList key={page} className="page-turn network-grid">
             {members.map((member) => (
-              <MemberCard key={member.id} member={member} mentoring={mentoring.has(member.id)} />
+              <MemberCard key={member.id} member={member} query={q} mentoring={mentoring.has(member.id)} />
             ))}
           </MovingList>
         ) : pastTheEnd ? null : (
@@ -293,6 +299,8 @@ async function Directory({
           previousLabel="Previous page"
           nextLabel="Next page"
         />
-    </>
+        </div>
+      </div>
+    </div>
   );
 }

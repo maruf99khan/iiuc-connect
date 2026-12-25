@@ -18,5 +18,5 @@ export type PageWidth = keyof typeof WIDTH;
 
 /** The column a page sits in. Use it for the page's skeleton too, so nothing jumps when data lands. */
 export function Page({ width, className, children }: { width: PageWidth; className?: string; children: ReactNode }) {
-  return <div className={cn("mx-auto flex w-full min-w-0 flex-col gap-6 sm:gap-8", WIDTH[width], className)}>{children}</div>;
+  return <div className={cn("mx-auto flex w-full min-w-0 flex-col gap-7 sm:gap-8", WIDTH[width], className)}>{children}</div>;
 }

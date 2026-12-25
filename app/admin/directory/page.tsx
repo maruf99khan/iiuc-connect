@@ -5,9 +5,10 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { FormPageSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { createClient } from "@/lib/supabase/server";
 import { VERIFIED_STATUSES } from "@/lib/verification/status";
@@ -20,7 +21,7 @@ const MEMBERS_SHOWN = 500;
 
 export default function StudentDirectoryPage() {
   return (
-    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<FormPageSkeleton width="form" sections={2} />}>
       <Directory />
     </Suspense>
   );

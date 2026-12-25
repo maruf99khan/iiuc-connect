@@ -5,10 +5,11 @@ import { Suspense, type ReactNode } from "react";
 
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Alert } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { Page as PageColumn } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { FormPageSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { sectionCode } from "@/lib/groups/section";
 import { publicEnv } from "@/lib/env";
@@ -23,7 +24,7 @@ export const metadata: Metadata = { title: "Verify your affiliation" };
 
 export default function VerifyPage({ searchParams }: PageProps<"/verify">) {
   return (
-    <Suspense fallback={<PageColumn width="narrow"><Skeleton className="h-96 rounded-2xl" /></PageColumn>}>
+    <Suspense fallback={<FormPageSkeleton width="form" sections={3} />}>
       <VerifyContent searchParams={searchParams} />
     </Suspense>
   );

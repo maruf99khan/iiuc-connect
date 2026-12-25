@@ -3,14 +3,14 @@ import type { ReactNode } from "react";
 import { avatarTint, initials } from "@/lib/ui/avatar";
 import { cn } from "@/lib/ui/cn";
 
-/** Six greens from the theme; the same id always gets the same one. */
+/** The same person keeps their color from discovery through to the profile. */
 const tints = [
-  "bg-accent text-on-brand",
-  "bg-[#d1fae5] text-on-brand",
-  "bg-surface-2 text-brand",
-  "bg-[#0f5132] text-[#d1fae5]",
-  "bg-brand text-on-brand",
-  "bg-[#bbf7d0] text-on-brand",
+  "bg-[#bdf2cf] text-[#0b4836]",
+  "bg-[#dccbff] text-[#452c68]",
+  "bg-[#ffd0b2] text-[#5b281c]",
+  "bg-[#b2e3ff] text-[#153e59]",
+  "bg-[#ffc2cd] text-[#5e2237]",
+  "bg-[#ffe8a8] text-[#503908]",
 ] as const;
 
 const sizes = {

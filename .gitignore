@@ -54,3 +54,8 @@ e2e/perf_results*.json
 
 # The official student directory is personal data and this repository is public (D-060)
 private-data/
+
+.projectmem/events.jsonl
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json

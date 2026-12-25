@@ -11,10 +11,10 @@ import sys
 
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:3000"
+BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 EMAIL = os.environ.get("ZOOM_EMAIL", "tmp-forms-2@example.com")
 PASSWORD = os.environ["FORMS_PASSWORD"]
-OUT = pathlib.Path(__file__).resolve().parent / "shots" / "zoom"
+OUT = pathlib.Path(os.environ.get("ZOOM_SHOTS", pathlib.Path(__file__).resolve().parent / "shots" / "zoom"))
 OUT.mkdir(parents=True, exist_ok=True)
 ROUTES = ["/dashboard", "/directory", "/jobs", "/events", "/sessions", "/profile", "/notifications"]
 failed = []
@@ -25,15 +25,15 @@ MEASURE = r"""() => {
   const shown = el => { const s = getComputedStyle(el); const r = el.getBoundingClientRect();
     return s.visibility !== 'hidden' && s.display !== 'none' && r.width > 1 && r.height > 1; };
   const name = el => (el.innerText || el.getAttribute('aria-label') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 30);
-  const controls = [...document.querySelectorAll('header a, header button, nav a, main nav a, main button, main a.button')].filter(shown);
+  const controls = [...document.querySelectorAll('header a, header button, nav a, nav button, main nav a, main button, main a.button')].filter(shown);
   const outside = controls.filter(el => { const r = el.getBoundingClientRect();
     if (el.closest('[data-scrolls]')) return false; return r.right > width + 0.5 || r.left < -0.5; })
     .map(el => name(el) + ' ' + Math.round(el.getBoundingClientRect().left) + '..' + Math.round(el.getBoundingClientRect().right));
-  const tabs = [...document.querySelectorAll('nav.fixed li a')].filter(shown);
+  const tabs = [...document.querySelectorAll('nav.member-nav .member-tab')].filter(shown);
   const spill = tabs.filter(el => { const box = el.getBoundingClientRect(); const range = document.createRange();
     range.selectNodeContents(el); const text = range.getBoundingClientRect();
     return text.left < box.left - 0.5 || text.right > box.right + 0.5; }).map(name);
-  const crest = document.querySelector('header .wordmark img');
+  const crest = document.querySelector('header .studio-brand img');
   const split = [];
   for (const h of document.querySelectorAll('main h1')) {
     const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
@@ -45,7 +45,7 @@ MEASURE = r"""() => {
       }
     }
   }
-  return { width, outside, spill, split, page: document.documentElement.scrollWidth - width,
+  return { width, outside, spill, split, tabs: tabs.length, page: document.documentElement.scrollWidth - width,
     crest: crest ? Math.round(crest.getBoundingClientRect().width) : 0 };
 }"""
 
@@ -78,7 +78,7 @@ with sync_playwright() as p:
             m = page.evaluate(MEASURE)
             at = f"{route} at {width}px, {font}px text"
             check(f"every control is on the screen: {at}", not m["outside"], "; ".join(m["outside"][:6]))
-            check(f"tab labels stay in their tabs: {at}", not m["spill"], ", ".join(m["spill"]))
+            check(f"tab labels stay in their tabs: {at}", m["tabs"] == 5 and not m["spill"], ", ".join(m["spill"]))
             check(f"no word of the page title is broken in two: {at}", not m["split"], ", ".join(m["split"]))
             check(f"no sideways scrolling: {at}", m["page"] <= 0, m["page"])
             check(f"the crest, the way home, keeps its width: {at}", m["crest"] >= 20, m["crest"])
@@ -104,7 +104,7 @@ with sync_playwright() as p:
         window.scrollTo({ top: scrollY + r.top + r.height / 2, behavior: 'instant' }); }""")
     page.wait_for_timeout(1500)
     pin = page.evaluate("""() => ({ buttons: Math.max(...[...document.querySelectorAll('.form-pin .button')].map(b => b.getBoundingClientRect().bottom)),
-        bar: document.querySelector('nav.fixed').getBoundingClientRect().top,
+        bar: document.querySelector('nav.member-nav').getBoundingClientRect().top,
         font: getComputedStyle(document.documentElement).fontSize })""")
     check("form buttons are not behind the tab bar, half way down a form", pin["buttons"] <= pin["bar"] + 0.5 or pin["buttons"] > 812, pin)
     page.screenshot(path=str(OUT / "profile-middle-375-32.png"))
@@ -113,7 +113,7 @@ with sync_playwright() as p:
     end = page.evaluate("""() => [...document.querySelectorAll('.form-pin .button')].map(b => { const box = b.getBoundingClientRect();
         const range = document.createRange(); range.selectNodeContents(b); const text = range.getBoundingClientRect();
         return { name: b.innerText, fits: text.left >= box.left - 0.5 && text.right <= box.right + 0.5 && text.top >= box.top - 0.5 && text.bottom <= box.bottom + 0.5,
-                 clear: box.bottom <= document.querySelector('nav.fixed').getBoundingClientRect().top + 0.5 }; })""")
+                 clear: box.bottom <= document.querySelector('nav.member-nav').getBoundingClientRect().top + 0.5 }; })""")
     check("at the end of the form both buttons show their words, clear of the bar", len(end) == 2 and all(b["fits"] and b["clear"] for b in end), end)
     page.screenshot(path=str(OUT / "profile-end-375-32.png"))
     context.close()

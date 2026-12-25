@@ -16,7 +16,7 @@ create temp table _tap_out (seq serial primary key, line text not null);
 grant all on _tap_out to public;
 grant all on sequence _tap_out_seq_seq to public;
 
-insert into _tap_out (line) select extensions.plan(82);
+insert into _tap_out (line) select extensions.plan(89);
 
 create function pg_temp.person(n int) returns uuid language sql as $$
   select ('a1300000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid;
@@ -41,14 +41,6 @@ $$;
 create function pg_temp.reads() returns text language sql as $$
   select coalesce(string_agg(m.body, ' | ' order by m.body), 'nothing')
     from public.chat_messages m where m.batch in ('993', '994') and m.body like 'Chatcheck%';
-$$;
-create function pg_temp.rows_changed(q text) returns bigint language plpgsql as $$
-declare n bigint;
-begin
-  execute q;
-  get diagnostics n = row_count;
-  return n;
-end;
 $$;
 
 insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
@@ -191,16 +183,16 @@ insert into _tap_out (line) select extensions.throws_ok(
   $$ update public.chat_messages set body = 'Chatcheck edited' where body = 'Chatcheck men D' $$, '42501', null, 'a message cannot be edited');
 insert into _tap_out (line) select extensions.throws_ok(
   $$ update public.member_sections set section_gender = 'F' $$, '42501', null, 'nor can he change his section');
-insert into _tap_out (line) select extensions.is(
-  pg_temp.rows_changed($$ delete from public.chat_messages where body like 'Chatcheck women%' $$), 0::bigint,
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ delete from public.chat_messages where body like 'Chatcheck women%' $$, '42501', null,
   'he cannot delete what he cannot read');
 select pg_temp.act(2);
-insert into _tap_out (line) select extensions.is(
-  pg_temp.rows_changed($$ delete from public.chat_messages where body = 'Chatcheck women D' $$), 0::bigint,
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ delete from public.chat_messages where body = 'Chatcheck women D' $$, '42501', null,
   'nobody deletes the message of somebody else');
 select pg_temp.act(11);
-insert into _tap_out (line) select extensions.is(
-  pg_temp.rows_changed($$ delete from public.chat_messages where body = 'Chatcheck women D' $$), 0::bigint,
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ delete from public.chat_messages where body = 'Chatcheck women D' $$, '42501', null,
   'not an admin of the same section either');
 
 -- 4. New or not ------------------------------------------------------------------
@@ -283,13 +275,28 @@ insert into _tap_out (line) select extensions.throws_ok(
   '22023', null, 'a report about a member removes no message');
 
 select pg_temp.act(13);
-insert into _tap_out (line) select extensions.is(
-  pg_temp.rows_changed($$ delete from public.chat_messages where id = (select bad from _m) $$), 0::bigint, 'its sender cannot clear away that it was removed');
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ delete from public.chat_messages where id = (select bad from _m) $$, '42501', null, 'its sender cannot clear away that it was removed');
 
 -- 6. Deleting one's own ------------------------------------------------------------
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select public.delete_chat_message((select bad from _m)) $$, '42501', null, 'a removed message cannot be sender-deleted');
+select pg_temp.act(2);
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select public.delete_chat_message((select fine from _m)) $$, '42501', null, 'a peer cannot delete by id');
 select pg_temp.act(1);
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ delete from public.chat_messages where id = (select fine from _m) $$, '42501', null, 'even the sender cannot hard-delete');
+insert into _tap_out (line) select extensions.lives_ok(
+  $$ select public.delete_chat_message((select fine from _m)) $$, 'the sender deletes their own message');
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select public.delete_chat_message((select fine from _m)) $$, '42501', null, 'cannot delete twice');
+select pg_temp.act(2);
 insert into _tap_out (line) select extensions.is(
-  pg_temp.rows_changed($$ delete from public.chat_messages where body = 'Chatcheck women D' $$), 1::bigint, 'the sender deletes their own message');
+  (select body from public.chat_messages where id = (select fine from _m) and deleted_at is not null and removed_at is null),
+  '', 'a peer reads only an empty sender-deleted placeholder');
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select public.send_report('message', (select fine from _m), 'spam') $$, '42501', null, 'no new report after deletion');
 select pg_temp.act(8);
 insert into _tap_out (line) select extensions.is(
   (select split_part(r.snapshot, E'\n', 3) from _m, pg_temp.report_of(_m.fine) r), 'Chatcheck women D', 'the copy in a report outlives it');
@@ -311,7 +318,7 @@ select pg_temp.act(12);
 select public.send_chat_message('section', 'Limit ' || n) from generate_series(1, 10) n;
 insert into _tap_out (line) select extensions.throws_ok(
   $$ select public.send_chat_message('batch', 'Limit 11') $$, '54000', 'too fast', 'the eleventh in a minute is refused, in either group');
-delete from public.chat_messages where body = 'Limit 1';
+select public.delete_chat_message((select id from public.chat_messages where body = 'Limit 1'));
 insert into _tap_out (line) select extensions.throws_ok(
   $$ select public.send_chat_message('batch', 'Limit 11') $$, '54000', 'too fast', 'deleting a message does not make room for another');
 insert into _tap_out (line) select extensions.throws_ok(
@@ -332,6 +339,9 @@ select public.send_chat_message('section', 'Chatcheck before suspension');
 select pg_temp.act(8);
 select public.suspend_member(pg_temp.person(10), 'A made-up reason for this test.');
 select pg_temp.act(10);
+insert into _tap_out (line) select extensions.throws_ok(
+  $$ select public.delete_chat_message((pg_temp.msg('Chatcheck before suspension')).id) $$,
+  '42501', null, 'a suspended sender cannot erase a message by id');
 insert into _tap_out (line) select extensions.is(pg_temp.reads(), 'nothing', 'a suspended member reads nothing');
 insert into _tap_out (line) select extensions.throws_ok(
   $$ select public.send_chat_message('section', 'Chatcheck suspended') $$, '42501', null, 'and writes nothing');

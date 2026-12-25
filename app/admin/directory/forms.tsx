@@ -6,7 +6,7 @@ import { FileDrop } from "@/components/form/file-drop";
 import { Alert } from "@/components/ui/feedback";
 import type { DirectoryFormState } from "@/lib/groups/form-state";
 
-import { Field, aria } from "../../field";
+import { Field, aria } from "@/app/(app)/field";
 
 import { applyPlacement, correctBatch, importDirectory } from "./actions";
 

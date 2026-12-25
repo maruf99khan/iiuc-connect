@@ -1,5 +1,7 @@
 # IIUC Connect — Master File v2.1
 
+> Historical baseline. D-094 on 19 December 2026 adopts [Master PRD v2.0](product-audit/FINAL-PRD.md) for future product scope and [the updated roadmap](product-audit/IMPLEMENTATION-ROADMAP.md) for sequencing. The Master File and PRD have distinct version series. Keep this original text for the thesis and comparison. Check [Tasks](Tasks.md) for authorization and [Build State](Build_State.md) for actual status.
+
 Last updated: 2026-11-16 · Supersedes `iiucconnectmasterfile.pdf` (v1) and v2.0
 
 **Team**: Maruf Khan and Md Minhajul Alam · **Supervisor**: Jamil As-ad, Associate Professor, Dept. of CSE, IIUC · **Pre-defense**: 5 December 2026

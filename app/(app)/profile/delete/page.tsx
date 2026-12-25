@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { Alert, Skeleton } from "@/components/ui/feedback";
+import { Alert } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { NarrowTaskSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,7 +33,7 @@ const STAYS = [
 
 export default function DeleteAccountPage() {
   return (
-    <Suspense fallback={<Page width="narrow"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<NarrowTaskSkeleton />}>
       <DeleteAccount />
     </Suspense>
   );

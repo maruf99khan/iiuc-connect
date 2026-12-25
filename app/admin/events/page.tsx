@@ -5,15 +5,16 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReadingFeedSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { EVENT_TYPE_LABEL, audienceLabel, eventWhen } from "@/lib/events/format";
 import { createClient } from "@/lib/supabase/server";
 import { relativeTime } from "@/lib/ui/format";
 
-import { EVENT_COLUMNS } from "../../events/event-card";
+import { EVENT_COLUMNS } from "@/app/(app)/events/event-card";
 
 import { EventDecisionForm } from "./decision-form";
 
@@ -27,7 +28,7 @@ const NOTICES: Record<string, string> = {
 
 export default function EventQueuePage({ searchParams }: PageProps<"/admin/events">) {
   return (
-    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ReadingFeedSkeleton rows={3} />}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );
@@ -43,7 +44,8 @@ async function Queue({ searchParams }: Pick<PageProps<"/admin/events">, "searchP
     .select(`${EVENT_COLUMNS}, description, created_at, organiser:profiles!events_organiser_id_fkey(id, full_name), event_links(url)`)
     .eq("status", "waiting")
     .gt("starts_at", new Date().toISOString())
-    .order("starts_at");
+    .order("starts_at")
+    .limit(100);
   if (error) {
     console.error("event queue failed:", error.code);
     return <Alert tone="danger">We could not load the events. Refresh the page to try again.</Alert>;
