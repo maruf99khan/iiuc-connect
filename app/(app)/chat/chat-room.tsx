@@ -119,9 +119,14 @@ export function ChatRoom({
       .channel(`chat-${kind}-${group.department}-${group.batch}-${group.section_gender}-${group.section_letter}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "chat_messages" },
+        {
+          event: "*",
+          schema: "public",
+          table: "chat_messages",
+          filter: `batch=eq.${group.batch}`,
+        },
         () => {
-          if (document.visibilityState === "visible") void refresh();
+          ask();
         },
       )
       .subscribe();

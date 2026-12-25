@@ -9,7 +9,7 @@ import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import "./globals.css";
 import "./studio.css";
 import { DisplayPreferences } from "@/components/shell/display-controls";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/ui/cn";
 
 const geist = Geist({subsets:['latin'],variable:'--font-geist'});
 

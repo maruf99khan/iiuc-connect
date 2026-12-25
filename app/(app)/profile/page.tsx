@@ -22,6 +22,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { ProfileForm } from "./profile-form";
+import { YourSessionsAndEvents } from "./yours";
 
 export const metadata: Metadata = { title: "Your profile" };
 
@@ -265,6 +266,12 @@ async function Profile({
               </div>
             ))}
           </dl>
+        ) : null}
+
+        {verified ? (
+          <Suspense fallback={<Skeleton className="h-44 rounded-2xl" />}>
+            <YourSessionsAndEvents userId={user.id} />
+          </Suspense>
         ) : null}
 
         <p className="border-t border-border pt-4 text-sm max-xl:hidden">

@@ -13,6 +13,7 @@ import { getCurrentAdmin } from "@/lib/auth/admin";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
+import { getAdminQueueCounts } from "./counts";
 import { loadRecord } from "./record";
 import { RecordList } from "./record-list";
 
@@ -53,15 +54,8 @@ async function Overview() {
   if (!admin) redirect("/dashboard");
 
   const supabase = await createClient();
-  const [claims, events, reports, suspended, verifiedMembers, latest] = await Promise.all([
-    supabase.from("verification_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase
-      .from("events")
-      .select("id", { count: "exact", head: true })
-      .eq("status", "waiting")
-      .gt("starts_at", new Date().toISOString()),
-    supabase.from("reports").select("id", { count: "exact", head: true }).is("closed_at", null),
-    supabase.from("profiles").select("id", { count: "exact", head: true }).eq("verification_status", "suspended"),
+  const [counts, verifiedMembers, latest] = await Promise.all([
+    getAdminQueueCounts(),
     supabase
       .from("profiles")
       .select("id", { count: "exact", head: true })
@@ -69,16 +63,15 @@ async function Overview() {
     loadRecord(supabase, "decisions", LATEST),
   ]);
 
-  const number = ({ count, error, status }: { count: number | null; error: object | null; status: number }) => {
-    if (error) console.error("admin overview count failed with status", status);
-    return error ? null : count;
-  };
+  if (verifiedMembers.error) {
+    console.error("admin verifiedMembers count failed with status", verifiedMembers.status);
+  }
 
-  const claimsCount = number(claims);
-  const eventsCount = number(events);
-  const reportsCount = number(reports);
-  const suspendedCount = number(suspended);
-  const verifiedCount = number(verifiedMembers);
+  const claimsCount = counts.verifications;
+  const eventsCount = counts.events;
+  const reportsCount = counts.reports;
+  const suspendedCount = counts.suspended;
+  const verifiedCount = verifiedMembers.error ? null : verifiedMembers.count;
 
   return (
     <Page width="wide">

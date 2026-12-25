@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type CSSProperties, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { useSlider } from "@/components/motion/flow";
 import { useInView, useReducedMotion } from "@/components/motion/primitives";
@@ -106,16 +106,31 @@ function SlideDots({
   label,
   running,
   onSelect,
+  onStep,
 }: {
   count: number;
   active: number;
   label: string;
   running: boolean;
   onSelect: (index: number) => void;
+  onStep: (delta: number) => void;
 }) {
   if (count <= 1) return null;
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-center" role="group" aria-label={label}>
+    <div
+      className="mt-4 flex flex-wrap items-center justify-center"
+      role="group"
+      aria-label={label}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          onStep(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          onStep(1);
+        }
+      }}
+    >
       {Array.from({ length: count }, (_, i) => {
         const current = i === active;
         return (
@@ -150,9 +165,183 @@ function SlideDots({
   );
 }
 
+interface CoverflowPanelProps<T extends { id: string; href: string }> {
+  id: string;
+  tabId: string;
+  headingId: string;
+  title: string;
+  subtitle: string;
+  noun: string;
+  allHref: string;
+  allLabel: string;
+  active: boolean;
+  inView: boolean;
+  reduced: boolean;
+  items: T[];
+  error: boolean;
+  errorText: string;
+  emptyState: ReactNode;
+  stageHeightClass: string;
+  cardHeightClass: string;
+  tintSeed: (item: T) => string;
+  renderCard: (item: T, isCenter: boolean) => ReactNode;
+}
+
+const canRotate = () => !document.hidden && !document.querySelector("dialog[open], [role=dialog]");
+
+function CoverflowPanel<T extends { id: string; href: string }>({
+  id,
+  tabId,
+  headingId,
+  title,
+  subtitle,
+  noun,
+  allHref,
+  allLabel,
+  active,
+  inView,
+  reduced,
+  items,
+  error,
+  errorText,
+  emptyState,
+  stageHeightClass,
+  cardHeightClass,
+  tintSeed,
+  renderCard,
+}: CoverflowPanelProps<T>) {
+  const [index, setIndex] = useState(items.length > 2 ? 1 : 0);
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+
+  const paused = reduced || !inView || hover || focus || userPaused || !active;
+  const step = useCallback(
+    (delta: number) => {
+      if (items.length <= 1) return;
+      setIndex((prev) => (prev + delta + items.length) % items.length);
+    },
+    [items.length],
+  );
+
+  useEffect(() => {
+    if (paused || items.length <= 1) return;
+    const timer = setInterval(() => {
+      if (canRotate()) step(1);
+    }, AUTO_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [paused, items.length, step]);
+
+  return (
+    <section
+      id={id}
+      role="tabpanel"
+      aria-labelledby={tabId}
+      hidden={!active}
+      className={active ? "flex flex-col gap-5" : "hidden"}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 pr-1">
+        <div>
+          <h2 id={headingId} className="text-2xl font-extrabold">
+            {title}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">{subtitle}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {items.length > 1 ? (
+            <div className="flex items-center gap-1" aria-label={`${noun} carousel controls`}>
+              {!reduced ? (
+                <button
+                  type="button"
+                  onClick={() => setUserPaused((v) => !v)}
+                  aria-pressed={userPaused}
+                  aria-label={userPaused ? `Resume ${noun.toLowerCase()} rotation` : `Pause ${noun.toLowerCase()} rotation`}
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
+                >
+                  <Icon name={userPaused ? "play" : "pause"} className="size-4" />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label={`Previous ${noun.toLowerCase()}`}
+                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
+              >
+                <Icon name="arrow-left" className="size-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label={`Next ${noun.toLowerCase()}`}
+                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
+              >
+                <Icon name="arrow-right" className="size-4" />
+              </button>
+            </div>
+          ) : null}
+          <Link
+            href={allHref}
+            className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand no-underline hover:underline"
+          >
+            {allLabel} <span aria-hidden="true">↗</span>
+          </Link>
+        </div>
+      </div>
+
+      {error ? (
+        <p className="text-muted">{errorText}</p>
+      ) : items.length === 0 ? (
+        <p className="text-muted">{emptyState}</p>
+      ) : (
+        <div
+          className="relative flex flex-col items-center overflow-x-clip py-2"
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+          onFocusCapture={() => setFocus(true)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setFocus(false);
+          }}
+        >
+          <div className={`coverflow-stage relative flex ${stageHeightClass} w-full items-center justify-center`}>
+            {items.map((item, i) => {
+              const offset = ringOffset(i, index, items.length);
+              const isCenter = offset === 0;
+              return (
+                <article
+                  key={item.id}
+                  data-glow=""
+                  onClick={() => {
+                    if (!isCenter) setIndex(i);
+                  }}
+                  style={cardMotionStyle(offset, tintFor(tintSeed(item)))}
+                  className={`coverflow-card absolute flex ${cardHeightClass} w-[min(21rem,calc(100vw-3rem))] flex-col justify-between overflow-hidden rounded-[1.5rem] border bg-surface p-6 shadow-lift sm:w-[23.5rem] sm:p-7 xl:w-[26rem] ${
+                    isCenter
+                      ? "border-brand/55 ring-1 ring-brand/20"
+                      : "cursor-pointer border-border hover:border-brand/40"
+                  }`}
+                >
+                  {renderCard(item, isCenter)}
+                </article>
+              );
+            })}
+          </div>
+          <SlideDots
+            count={items.length}
+            active={index}
+            label={`Choose ${noun.toLowerCase()}`}
+            running={!paused}
+            onSelect={setIndex}
+            onStep={step}
+          />
+        </div>
+      )}
+    </section>
+  );
+}
+
 /**
  * Elevated 3D coverflow carousels for real Events and real Jobs on Home.
- * Smooth 920ms swipe-to-front transitions, 4.8s auto-advance with hover/Pause support,
+ * Smooth 920ms swipe-to-front transitions, 4.8s auto-advance with hover/focus/Pause support,
  * structured editorial card surfaces (no campus photo background), and full dark/light theme craft.
  */
 export function EventsAndJobsCarousel({
@@ -168,57 +357,11 @@ export function EventsAndJobsCarousel({
 }) {
   const reduced = useReducedMotion();
   const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.05 });
-  const canRotate = () => !document.hidden && !document.querySelector("dialog[open], [role=dialog]");
   const [activeFeed, setActiveFeed] = useState<"events" | "jobs">(() =>
     events.length > 0 || jobs.length === 0 ? "events" : "jobs",
   );
   const tabRef = useRef<HTMLDivElement>(null);
   useSlider(tabRef, '[aria-selected="true"]');
-
-  const [eventIdx, setEventIdx] = useState(events.length > 2 ? 1 : 0);
-  const [eventHover, setEventHover] = useState(false);
-  const [eventFocus, setEventFocus] = useState(false);
-  const [eventUserPaused, setEventUserPaused] = useState(false);
-
-  const [jobIdx, setJobIdx] = useState(jobs.length > 2 ? 1 : 0);
-  const [jobHover, setJobHover] = useState(false);
-  const [jobFocus, setJobFocus] = useState(false);
-  const [jobUserPaused, setJobUserPaused] = useState(false);
-
-  const eventPaused = reduced || !inView || eventHover || eventFocus || eventUserPaused || activeFeed !== "events";
-  const jobPaused = reduced || !inView || jobHover || jobFocus || jobUserPaused || activeFeed !== "jobs";
-
-  const stepEvent = useCallback(
-    (delta: number) => {
-      if (events.length <= 1) return;
-      setEventIdx((prev) => (prev + delta + events.length) % events.length);
-    },
-    [events.length],
-  );
-
-  const stepJob = useCallback(
-    (delta: number) => {
-      if (jobs.length <= 1) return;
-      setJobIdx((prev) => (prev + delta + jobs.length) % jobs.length);
-    },
-    [jobs.length],
-  );
-
-  useEffect(() => {
-    if (eventPaused || events.length <= 1) return;
-    const timer = setInterval(() => {
-      if (canRotate()) stepEvent(1);
-    }, AUTO_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [eventPaused, events.length, stepEvent]);
-
-  useEffect(() => {
-    if (jobPaused || jobs.length <= 1) return;
-    const timer = setInterval(() => {
-      if (canRotate()) stepJob(1);
-    }, AUTO_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [jobPaused, jobs.length, stepJob]);
 
   return (
     <div ref={ref} className="relative z-0 flex flex-col gap-7">
@@ -261,351 +404,177 @@ export function EventsAndJobsCarousel({
         ))}
       </div>
 
-      {/* EVENTS CAROUSEL */}
-      <section
+      <CoverflowPanel
         id="events-panel"
-        role="tabpanel"
-        aria-labelledby="events-tab"
-        hidden={activeFeed !== "events"}
-        className={activeFeed === "events" ? "flex flex-col gap-5" : "hidden"}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 pr-1">
-          <div>
-            <h2 id="events-heading" className="text-2xl font-extrabold">
-              Events
-            </h2>
-            <p className="mt-0.5 text-sm text-muted">Upcoming workshops and gatherings across IIUC CSE</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {events.length > 1 ? (
-              <div className="flex items-center gap-1" aria-label="Event carousel controls">
-                {!reduced ? (
-                  <button
-                    type="button"
-                    onClick={() => setEventUserPaused((v) => !v)}
-                    aria-pressed={eventUserPaused}
-                    aria-label={eventUserPaused ? "Resume event rotation" : "Pause event rotation"}
-                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
-                  >
-                    <Icon name={eventUserPaused ? "play" : "pause"} className="size-4" />
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => stepEvent(-1)}
-                  aria-label="Previous event"
-                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
-                >
-                  <Icon name="arrow-left" className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepEvent(1)}
-                  aria-label="Next event"
-                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
-                >
-                  <Icon name="arrow-right" className="size-4" />
-                </button>
-              </div>
-            ) : null}
-            <Link
-              href="/events"
-              className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand no-underline hover:underline"
-            >
-              All events <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </div>
-
-        {eventsError ? (
-          <p className="text-muted">We could not load the events.</p>
-        ) : events.length === 0 ? (
-          <p className="text-muted">
+        tabId="events-tab"
+        headingId="events-heading"
+        title="Events"
+        subtitle="Upcoming workshops and gatherings across IIUC CSE"
+        noun="Event"
+        allHref="/events"
+        allLabel="All events"
+        active={activeFeed === "events"}
+        inView={inView}
+        reduced={reduced}
+        items={events}
+        error={eventsError}
+        errorText="We could not load the events."
+        emptyState={
+          <>
             No events yet. <Link href="/events/new">Create the first one</Link>
-          </p>
-        ) : (
-          <div
-            className="relative flex flex-col items-center overflow-x-clip py-2"
-            onMouseEnter={() => setEventHover(true)}
-            onMouseLeave={() => setEventHover(false)}
-            onFocusCapture={() => setEventFocus(true)}
-            onBlurCapture={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) setEventFocus(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") stepEvent(-1);
-              else if (e.key === "ArrowRight") stepEvent(1);
-            }}
-          >
-            <div className="coverflow-stage relative flex h-[22.5rem] w-full items-center justify-center">
-              {events.map((item, index) => {
-                const offset = ringOffset(index, eventIdx, events.length);
-                const isCenter = offset === 0;
-                const tint = tintFor(item.id + item.badge);
-                return (
-                  <article
-                    key={item.id}
-                    data-glow=""
-                    onClick={() => {
-                      if (!isCenter) setEventIdx(index);
-                    }}
-                    style={cardMotionStyle(offset, tint)}
-                    className={`coverflow-card absolute flex h-[20.75rem] w-[min(21rem,calc(100vw-3rem))] flex-col justify-between overflow-hidden rounded-[1.5rem] border bg-surface p-6 shadow-lift sm:w-[23.5rem] sm:p-7 xl:w-[26rem] ${
-                      isCenter
-                        ? "border-brand/55 ring-1 ring-brand/20"
-                        : "cursor-pointer border-border hover:border-brand/40"
-                    }`}
-                  >
-                    {/* Top: Date block + Event badges */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        {item.dateMonth && item.dateDay ? (
-                          <div className="flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-2xl border border-brand/30 bg-brand/12 text-center">
-                            <span className="text-[10px] leading-none font-bold tracking-wider text-brand uppercase">
-                              {item.dateMonth}
-                            </span>
-                            <span className="mt-0.5 text-lg leading-none font-extrabold text-foreground tabular-nums">
-                              {item.dateDay}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-brand/30 bg-brand/12 text-brand">
-                            <Icon name="calendar" className="size-5" />
-                          </span>
-                        )}
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="inline-flex items-center rounded-full border border-brand/30 bg-brand/15 px-3 py-1 text-xs font-semibold text-brand-strong">
-                            {item.badge}
-                          </span>
-                          {item.statusBadge ? (
-                            <span className="inline-flex items-center rounded-full border border-border bg-background/80 px-2.5 py-1 text-xs font-semibold text-foreground">
-                              {item.statusBadge}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Middle: Title + Topic + Structured Schedule/Place */}
-                    <div className="min-w-0 space-y-2.5">
-                      <div>
-                        <h3 className="line-clamp-2 text-xl leading-snug font-extrabold text-foreground">
-                          {item.title}
-                        </h3>
-                        <p className="mt-1 line-clamp-1 text-sm text-muted">{item.subtitle}</p>
-                      </div>
-                      <div className="flex flex-col gap-1.5 rounded-xl border border-border/70 bg-background/55 px-3.5 py-2.5 text-xs text-muted">
-                        <p className="flex items-center gap-2 font-semibold text-brand">
-                          <Icon name="clock" className="size-3.5 shrink-0" />
-                          <span className="truncate">{item.when ?? item.meta}</span>
-                        </p>
-                        {item.where ? (
-                          <p className="flex items-center gap-2">
-                            <Icon name="map-pin" className="size-3.5 shrink-0" />
-                            <span className="truncate">{item.where}</span>
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    {/* Footer: CTA + Seats */}
-                    <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3.5">
-                      <Link
-                        href={item.href}
-                        tabIndex={isCenter ? 0 : -1}
-                        aria-hidden={!isCenter}
-                        onClick={(e) => {
-                          if (!isCenter) e.preventDefault();
-                        }}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-5 text-sm font-bold text-on-brand no-underline shadow-card transition-colors hover:bg-brand"
-                      >
-                        Explore <span aria-hidden="true">↗</span>
-                      </Link>
-                      {item.seats ? (
-                        <span className="flex items-center gap-1.5 truncate text-xs font-medium text-muted tabular-nums">
-                          <Icon name="users" className="size-3.5 shrink-0 text-brand" />
-                          <span className="truncate">{item.seats}</span>
-                        </span>
-                      ) : null}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-            <SlideDots
-              count={events.length}
-              active={eventIdx}
-              label="Choose event"
-              running={!eventPaused}
-              onSelect={setEventIdx}
-            />
-          </div>
-        )}
-      </section>
-
-      {/* JOBS CAROUSEL */}
-      <section
-        id="jobs-panel"
-        role="tabpanel"
-        aria-labelledby="jobs-tab"
-        hidden={activeFeed !== "jobs"}
-        className={activeFeed === "jobs" ? "flex flex-col gap-5" : "hidden"}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 pr-1">
-          <div>
-            <h2 id="latest-jobs-heading" className="text-2xl font-extrabold">
-              Latest jobs
-            </h2>
-            <p className="mt-0.5 text-sm text-muted">Verified openings shared directly by IIUC graduates</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {jobs.length > 1 ? (
-              <div className="flex items-center gap-1" aria-label="Job carousel controls">
-                {!reduced ? (
-                  <button
-                    type="button"
-                    onClick={() => setJobUserPaused((v) => !v)}
-                    aria-pressed={jobUserPaused}
-                    aria-label={jobUserPaused ? "Resume job rotation" : "Pause job rotation"}
-                    className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
-                  >
-                    <Icon name={jobUserPaused ? "play" : "pause"} className="size-4" />
-                  </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => stepJob(-1)}
-                  aria-label="Previous job"
-                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
-                >
-                  <Icon name="arrow-left" className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepJob(1)}
-                  aria-label="Next job"
-                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:border-brand/50 hover:bg-surface-2"
-                >
-                  <Icon name="arrow-right" className="size-4" />
-                </button>
+          </>
+        }
+        stageHeightClass="h-[22.5rem]"
+        cardHeightClass="h-[20.75rem]"
+        tintSeed={(item) => item.id + item.badge}
+        renderCard={(item, isCenter) => (
+          <>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {item.dateMonth && item.dateDay ? (
+                  <div className="flex h-13 w-13 shrink-0 flex-col items-center justify-center rounded-2xl border border-brand/30 bg-brand/12 text-center">
+                    <span className="text-[10px] leading-none font-bold tracking-wider text-brand uppercase">
+                      {item.dateMonth}
+                    </span>
+                    <span className="mt-0.5 text-lg leading-none font-extrabold text-foreground tabular-nums">
+                      {item.dateDay}
+                    </span>
+                  </div>
+                ) : (
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl border border-brand/30 bg-brand/12 text-brand">
+                    <Icon name="calendar" className="size-5" />
+                  </span>
+                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center rounded-full border border-brand/30 bg-brand/15 px-3 py-1 text-xs font-semibold text-brand-strong">
+                    {item.badge}
+                  </span>
+                  {item.statusBadge ? (
+                    <span className="inline-flex items-center rounded-full border border-border bg-background/80 px-2.5 py-1 text-xs font-semibold text-foreground">
+                      {item.statusBadge}
+                    </span>
+                  ) : null}
+                </div>
               </div>
-            ) : null}
-            <Link
-              href="/jobs"
-              className="inline-flex min-h-11 items-center gap-1 px-1 text-sm font-semibold text-brand no-underline hover:underline"
-            >
-              All jobs <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </div>
-
-        {jobsError ? (
-          <p className="text-muted">We could not load jobs. Refresh the page to try again.</p>
-        ) : jobs.length === 0 ? (
-          <p className="text-muted">No open jobs yet.</p>
-        ) : (
-          <div
-            className="relative flex flex-col items-center overflow-x-clip py-2"
-            onMouseEnter={() => setJobHover(true)}
-            onMouseLeave={() => setJobHover(false)}
-            onFocusCapture={() => setJobFocus(true)}
-            onBlurCapture={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget)) setJobFocus(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") stepJob(-1);
-              else if (e.key === "ArrowRight") stepJob(1);
-            }}
-          >
-            <div className="coverflow-stage relative flex h-[22rem] w-full items-center justify-center">
-              {jobs.map((job, index) => {
-                const offset = ringOffset(index, jobIdx, jobs.length);
-                const isCenter = offset === 0;
-                const tint = tintFor(job.company);
-                return (
-                  <article
-                    key={job.id}
-                    data-glow=""
-                    onClick={() => {
-                      if (!isCenter) setJobIdx(index);
-                    }}
-                    style={cardMotionStyle(offset, tint)}
-                    className={`coverflow-card absolute flex h-[20.25rem] w-[min(21rem,calc(100vw-3rem))] flex-col justify-between overflow-hidden rounded-[1.5rem] border bg-surface p-6 shadow-lift sm:w-[23.5rem] sm:p-7 xl:w-[26rem] ${
-                      isCenter
-                        ? "border-brand/55 ring-1 ring-brand/20"
-                        : "cursor-pointer border-border hover:border-brand/40"
-                    }`}
-                  >
-                    {/* Top: Company monogram + Name/Location + Type pill */}
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex min-w-0 items-center gap-3.5">
-                        <div className="coverflow-monogram flex size-13 shrink-0 items-center justify-center rounded-2xl border border-brand/30 text-base font-extrabold tracking-tight text-foreground">
-                          {job.initials}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-foreground">{job.company}</p>
-                          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
-                            <Icon name="map-pin" className="size-3.5 shrink-0 text-brand" />
-                            <span className="truncate">{job.location}</span>
-                          </p>
-                        </div>
-                      </div>
-                      <span className="shrink-0 rounded-full border border-brand/30 bg-brand/15 px-3 py-1 text-xs font-semibold text-brand-strong">
-                        {job.type}
-                      </span>
-                    </div>
-
-                    {/* Middle: Prominent Role Title + Structured Closing/Posted Metadata */}
-                    <div className="min-w-0 space-y-3">
-                      <h3 className="line-clamp-2 text-xl leading-snug font-extrabold text-foreground">
-                        {job.title}
-                      </h3>
-                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-background/55 px-3.5 py-2.5 text-xs">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
-                          <Icon name="calendar" className="size-3.5 shrink-0" />
-                          {job.postedBy}
-                        </span>
-                        {job.postedAgo && job.postedAgo !== job.postedBy ? (
-                          <span className="inline-flex items-center gap-1 text-muted">
-                            <Icon name="clock" className="size-3.5 shrink-0" />
-                            {job.postedAgo}
-                          </span>
-                        ) : null}
-                      </div>
-                    </div>
-
-                    {/* Footer: Explore CTA + Verified Graduate indicator */}
-                    <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3.5">
-                      <Link
-                        href={job.href}
-                        tabIndex={isCenter ? 0 : -1}
-                        aria-hidden={!isCenter}
-                        onClick={(e) => {
-                          if (!isCenter) e.preventDefault();
-                        }}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-5 text-sm font-bold text-on-brand no-underline shadow-card transition-colors hover:bg-brand"
-                      >
-                        Explore <span aria-hidden="true">↗</span>
-                      </Link>
-                      <span className="inline-flex items-center gap-1.5 truncate text-xs font-medium text-muted">
-                        <Icon name="shield-check" className="size-3.5 shrink-0 text-brand" />
-                        <span className="truncate">{job.badgeRight ?? "Graduate posted"}</span>
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
             </div>
-            <SlideDots
-              count={jobs.length}
-              active={jobIdx}
-              label="Choose job"
-              running={!jobPaused}
-              onSelect={setJobIdx}
-            />
-          </div>
+
+            <div className="min-w-0 space-y-2.5">
+              <div>
+                <h3 className="line-clamp-2 text-xl leading-snug font-extrabold text-foreground">{item.title}</h3>
+                <p className="mt-1 line-clamp-1 text-sm text-muted">{item.subtitle}</p>
+              </div>
+              <div className="flex flex-col gap-1.5 rounded-xl border border-border/70 bg-background/55 px-3.5 py-2.5 text-xs text-muted">
+                <p className="flex items-center gap-2 font-semibold text-brand">
+                  <Icon name="clock" className="size-3.5 shrink-0" />
+                  <span className="truncate">{item.when ?? item.meta}</span>
+                </p>
+                {item.where ? (
+                  <p className="flex items-center gap-2">
+                    <Icon name="map-pin" className="size-3.5 shrink-0" />
+                    <span className="truncate">{item.where}</span>
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3.5">
+              <Link
+                href={item.href}
+                tabIndex={isCenter ? 0 : -1}
+                aria-hidden={!isCenter}
+                onClick={(e) => {
+                  if (!isCenter) e.preventDefault();
+                }}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-5 text-sm font-bold text-on-brand no-underline shadow-card transition-colors hover:bg-brand"
+              >
+                Explore <span aria-hidden="true">↗</span>
+              </Link>
+              {item.seats ? (
+                <span className="flex items-center gap-1.5 truncate text-xs font-medium text-muted tabular-nums">
+                  <Icon name="users" className="size-3.5 shrink-0 text-brand" />
+                  <span className="truncate">{item.seats}</span>
+                </span>
+              ) : null}
+            </div>
+          </>
         )}
-      </section>
+      />
+
+      <CoverflowPanel
+        id="jobs-panel"
+        tabId="jobs-tab"
+        headingId="latest-jobs-heading"
+        title="Latest jobs"
+        subtitle="Verified openings shared directly by IIUC graduates"
+        noun="Job"
+        allHref="/jobs"
+        allLabel="All jobs"
+        active={activeFeed === "jobs"}
+        inView={inView}
+        reduced={reduced}
+        items={jobs}
+        error={jobsError}
+        errorText="We could not load jobs. Refresh the page to try again."
+        emptyState="No open jobs yet."
+        stageHeightClass="h-[22rem]"
+        cardHeightClass="h-[20.25rem]"
+        tintSeed={(job) => job.company}
+        renderCard={(job, isCenter) => (
+          <>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div className="coverflow-monogram flex size-13 shrink-0 items-center justify-center rounded-2xl border border-brand/30 text-base font-extrabold tracking-tight text-foreground">
+                  {job.initials}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-foreground">{job.company}</p>
+                  <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
+                    <Icon name="map-pin" className="size-3.5 shrink-0 text-brand" />
+                    <span className="truncate">{job.location}</span>
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 rounded-full border border-brand/30 bg-brand/15 px-3 py-1 text-xs font-semibold text-brand-strong">
+                {job.type}
+              </span>
+            </div>
+
+            <div className="min-w-0 space-y-3">
+              <h3 className="line-clamp-2 text-xl leading-snug font-extrabold text-foreground">{job.title}</h3>
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-background/55 px-3.5 py-2.5 text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-brand">
+                  <Icon name="calendar" className="size-3.5 shrink-0" />
+                  {job.postedBy}
+                </span>
+                {job.postedAgo && job.postedAgo !== job.postedBy ? (
+                  <span className="inline-flex items-center gap-1 text-muted">
+                    <Icon name="clock" className="size-3.5 shrink-0" />
+                    {job.postedAgo}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3.5">
+              <Link
+                href={job.href}
+                tabIndex={isCenter ? 0 : -1}
+                aria-hidden={!isCenter}
+                onClick={(e) => {
+                  if (!isCenter) e.preventDefault();
+                }}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-5 text-sm font-bold text-on-brand no-underline shadow-card transition-colors hover:bg-brand"
+              >
+                Explore <span aria-hidden="true">↗</span>
+              </Link>
+              <span className="inline-flex items-center gap-1.5 truncate text-xs font-medium text-muted">
+                <Icon name="shield-check" className="size-3.5 shrink-0 text-brand" />
+                <span className="truncate">{job.badgeRight ?? "Graduate posted"}</span>
+              </span>
+            </div>
+          </>
+        )}
+      />
     </div>
   );
 }
