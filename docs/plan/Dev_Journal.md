@@ -566,3 +566,116 @@ The owner pointed out that the app still showed the old IIUC crest. I had kept t
 ## 2026-12-15 — Final comparison and reconciliation with Minhajul's repository (D-088) and Impeccable UI/a11y polish (D-089)
 
 Compared all 31 commits and 101 changed files in `coder-minhazulalam/iiuc-connect` (`b472475`, diverged from `95026ea`) against `main` (`5a9a016`) and visually inspected his signed-in dashboard and pages at `iiuc-connect-rust.vercel.app`. Confirmed all four previously approved core features (single-gender group chat, profile sessions/events, announcements without comments, Web Push alerts) were already rebuilt on `main`. Implemented all approved non-excluded design upgrades plus the G1–G7 Impeccable audit fixes (D-088, D-089) on `main` (uncommitted): OpenGraph/Twitter metadata, Dashboard stale-session recovery + token-aligned Platform Admin hero + 4-card real KPI grid + organiser waiting events + real-data `EventsAndJobsCarousel` with dots and Pause/Play, Directory pill search bar + upgraded `FilterPanel`, Profile `ProfileCover`, hover-open animated 2-column deduplicated `Explore` menu + direct navbar `Chat` icon + hover-expanding `SignOutButton`, Notifications category badges & `Unread` filter, structured Admin `RecordList`, `PosterSwitch` inline error feedback, logo `sizes`/LCP fixes, and real `prefers-reduced-motion` support closing `C3c` (WCAG 2.2.2). Verified with `21st check` (0 errors, 0 warnings after fixes), `npm run lint`, `npx tsc --noEmit`, `npm test` (40 files, 523 tests), `npm run build` (42/42 routes), `git diff --check`, and live signed-in browser inspection on `http://localhost:3000` across `/dashboard`, `/directory`, `/notifications`, `/profile`, and `/admin/audit` at 1280×800 and 375×812 (0 console errors, 0 HTTP >= 400, 0 overflow, visible Tab focus rings). Committed and pushed to `main` on owner approval. Next: confirm CI & Vercel deploy, then T1.3 after O2.
+
+## 2026-12-17 — Antigravity handoff and Home command center continuation
+
+Who: Codex, following the owner's request to take over Antigravity's work.
+
+Goal: Verify the saved plan and working tree against the available handoff context, then continue from the first unfinished implementation task.
+
+Done:
+- Read `AGENTS.md`, `CLAUDE.md`, `Tasks.md`, `Build_State.md`, `Decision_Log.md`, the UI overhaul plan, and the revised Antigravity PRD. No conversation transcript/archive was present in the repo or linked brain folder.
+- Compared the recorded plan with the actual code. Landing sections and the dedicated admin route tree are present; all plan checkboxes were still open. The dashboard already had the action inbox, sessions, profile strength and event/job sections, but lacked visible group shortcuts, the planned 2×2 pulse, and feed tabs.
+- Added Home group shortcuts and a 2×2 pulse from existing RLS-scoped data; added accessible Events/Jobs tabs. No schema/query changes.
+- Typecheck and focused ESLint pass; Vitest passes 40 files / 523 tests. Public landing page checked in Chrome with reduced motion at emulated 375×812: no horizontal overflow or console errors.
+
+Problems and mistakes:
+- The repository-wide lint check still fails on two `require()` calls in the untracked generated-image build script; one existing thesis note warning remains.
+- The browser-authenticated dashboard could not be inspected: agent-browser was denied access to its session lock under `C:\Users\ASUS\.agent-browser`, and the configured Playwright Chromium binary is absent. A signed-out visit correctly redirects to sign-in. No account or demo data was changed. The working tree already has an unresolved chat-page conflict and numerous handoff changes; none were resolved or reset.
+- TypeScript initially rejected an unsupported icon name in the pulse heading; removed that decoration, then typecheck and focused lint passed.
+
+Decisions: D-090.
+
+Evidence saved: `docs/evidence/2026-12-17_handoff_dashboard.txt`.
+
+Lesson: Treat the plan and archive as claims; confirm each step against saved files and current source before resuming.
+
+Next: Use an existing lasting signed-in test account for a non-destructive `/dashboard` browser check at 375px and desktop, verify tabs and empty/error states and console, then continue Task 5. Do not touch the unresolved chat conflict without its intended resolution.
+
+## 2026-12-17 — Browser foundation and shared-handoff audit
+
+The owner paused Task 5 and further UI design until a reliable authenticated browser workflow and the handoff infrastructure were checked. Found the existing Playwright Chromium cache and used an isolated browser context after restarting the local dev server. The Agent Browser session directory is read only to the sandbox, so its ACL was left intact. Signed in through the app with a lasting test account and captured full-page mobile, tablet and desktop dashboard screenshots plus machine-readable interaction, axe, console, animation and performance observations. Tabs work; axe found two serious accessibility failures, and the tablet hero text is visibly squeezed. The test account showed no group shortcuts; no group data was changed. See `docs/evidence/2026-12-17_browser_infrastructure.md`.
+
+Corrected the previous handoff's missing-archive claim: Antigravity's conversation is in a local SQLite database separate from its brain folder. ProjectMem did not record its final Wave Dock/Task 5 handoff, Graphify's graph was stale, and the shared session log lacks the session. Filled ProjectMem's placeholder map and regenerated its purpose summary; refreshed Graphify from current source, with SQL extraction still incomplete. Investigated the chat `UU` index entry and preserved it. Branch `ui-audit`, HEAD `eb6a372`, no commit; substantial earlier uncommitted work remains plus this session's browser script, screenshots/results, evidence, tracking and ProjectMem/Graphify updates. Next: evaluate the recorded dashboard findings and missing states, then resume Task 5 only when browser verification and the chat conflict preservation strategy are accepted. No UI redesign, data write, release, or conflict resolution was done.
+
+## 2026-12-18 — Recovered product audit after quota interruption
+
+Codex found seven saved artifacts, a PRD ending at §16, a partial inventory and no durable iteration ledger. Reused the research, scorecard and prior reviewer objections. Completed §§17–27, separated the earlier headings, finished the inventory, documented six review rounds and added the roadmap. A further independent review identified the scope sensitivity and the P1 publication dependency. D-092 remains proposed. See [checks and limits](../evidence/2026-12-18_product_audit.md).
+
+Branch `ui-audit` at `eb6a372`, no commit. Audit, glossary, evidence and tracker changes remain local with extensive prior uncommitted work and the unmerged chat index. No application, UI, database or Git resolution work. Next, review the proposal and comparison protocol with the owners, then seek O2 before recruitment. No user validation was performed.
+
+## 2026-12-18 — PRD 1.1 challenge
+
+Rechecked the 100-point ceiling and retained the nine evidence deductions. Independent review found attribution and missing-response errors. Revised the decision rule, written-help permission proposal and staffing sequence. [Synthetic checks](../evidence/2026-12-18_prd_challenge.md) cover seven scenarios and the tie boundary. D-093 is proposed. No implementation or human testing. Branch ui-audit at eb6a372, uncommitted audit and tracking changes alongside existing dirty application files, chat page UU and chat-room MM. Next review the narrower disclosure rule and pilot protocol, then clear O2 before research.
+
+## 2026-12-19 — PRD v2.0 and decision reconciliation
+
+Codex closed 15 rounds and mapped all 165 answers to the [PRD](product-audit/FINAL-PRD.md). Archived v1.1 and its roadmap. [Verification](../evidence/2026-12-19_prd-v2-verification.md) covers document checks and independent review. Corrected double-counted capacity, stale application quota, parallel contact requests, external link revocation and deletion during an investigation. D-094 governs the target. No runtime testing, redesign or product changes. Branch ui-audit at eb6a372, uncommitted planning documents alongside earlier staged, unstaged and untracked work, chat page UU and chat-room MM. Next inventory reusable sources and compare licenses, motion, compatibility, accessibility and performance before any implementation.
+
+## 2026-12-19 — Free component catalogue
+
+Mapped 35 working-tree pages and F01–F23 to [component previews and reuse recommendations](product-audit/COMPONENT-CATALOGUE.md). Reviewed 14 Base templates, alternatives, free terms and licensing limits. [Document checks](../evidence/2026-12-19_component-sourcing.md) only. On `ui-audit` at `eb6a372`, catalogue, evidence and trackers remain uncommitted with earlier staged, unstaged and untracked work, chat page UU and chat-room MM. Next review five previews and decide on proposed D-095 before design. No installs, runtime work or release.
+
+## 2026-12-19 — Version 2 approved and rollout mapped
+
+The owner selected the second interactive directory preview (D-096). Saved [three reference screens and a baseline inventory](../evidence/2026-12-19_network-studio/README.md). Prepared a [route-by-route plan](product-audit/V2-ROLLOUT.md) with navigation continuity, visual rules, PRD scope and future checks. On `ui-audit` at `eb6a372`, these documents and images remain uncommitted with previous staged, unstaged and untracked work. Chat page UU and chat-room MM are unchanged. No product or database work. Next review the rollout and approve preserving and reconciling the baseline before changing shared components.
+
+## 2026-12-22 — Local V2 recovery and accessibility
+
+Reconciled the 19 December notes with the live `ui-audit` tree at `eb6a372`. Preserved the index and existing application changes. Extended the filter tests, corrected the account button name and restored contrast on dashboard cards. [Verification](../evidence/2026-12-22_v2-recovery.md) includes mobile Back navigation, both dashboard themes, typecheck and 523 tests. The logo script still blocks full lint. Next review the chat and admin differences and check pending-member access. All changes remain local.
+
+## 2026-12-22 — Chat and admin parity
+
+Compared the staged and working chat versions and the five differing admin files on `ui-audit` at `eb6a372`. Corrected the local admin guard and count states. [Evidence](../evidence/2026-12-22_v2-parity.md) covers simulated access checks, four viewport widths, focused lint, typecheck and 523 passing tests. The two staged chat paths remain untouched. Next decide how sender deletion should treat message content and verify database policies. No release.
+
+## 2026-12-22 — Page design handoff
+
+Saved [85 prompts](Antigravity_Prompts.md) on `ui-audit` and [checked coverage](../evidence/2026-12-22_prompt-check.md) against the current plan and routes. No prompts were executed. Start with L1.1 when requested.
+
+## 2026-12-22 — L1.1 Landing Hero Still Composition
+
+Who: Antigravity (executing `Page_Design_Plan.md` L1.1 for Maruf)
+Goal: Replace the centered dark-globe hero composition with the L1.1 still layout — recognizable IIUC campus photo, directional forest scrim, locked copy hierarchy, aligned header gutter, and fine mint dotted arc in the rightmost quarter (desktop) / lower third (phone) — without touching L1.2 or other routes.
+Done:
+- Captured baseline screenshots across 1440×820, 1280×800, 768×1024, 375×812, 320×568, and 200% zoom.
+- Updated `app/page.tsx` hero children with locked copy (`IIUC · CSE community`, `Find your people` / mint italic `at IIUC.`, support copy, mint `JoinButton`).
+- Updated `components/shell/site-header.tsx` landing variant with Tailwind utilities for 64px mobile / 72px tablet / 80px desktop height and exact 0px gutter alignment to the 1200px inner span without modifying `app/globals.css`.
+- Extended `lib/landing/globe.ts` with backwards-compatible `sphere` parameter on `drawGlobe` and `heroArcPlacement` helper (preserving `placement()` and adding unit test coverage in `lib/landing/globe.test.ts`).
+- Rebuilt `components/landing/globe-hero.tsx` hero layers with clear `/brand/campus-aerial.webp`, responsive directional `#061713` scrim + top header gradient, seamless mobile mask fade, fine mint arc placement, and in-flow `min-h-svh` + 1300px scroll spacer child.
+Problems and mistakes:
+- Pass 1 added `.glass-nav-landing` to `globals.css` inside `@layer components`, which did not override `.glass-nav` cleanly in dev; reverted `globals.css` and applied utility classes directly on `SiteHeader` landing variant (0px gutter delta across all five viewports, zero global CSS changes).
+- Pass 1 showed a faint horizontal seam at `top-[26%]` on mobile and reduced mobile arc opacity to `0.2` because `scrollHeight > height * 0.95` was true on `min-h-svh`; fixed with CSS vertical mask fade and `scrollHeight > height + 4`.
+- Changing `track` from fixed height to `pb-[1300px]` broke CSS `position: sticky` travel on section 2 (caught by `e2e/landing.py` failing 4 section-2 checks); fixed with an explicit `<div aria-hidden="true" className="h-[1300px]" />` spacer child so `e2e/landing.py` passed 36/36.
+Evidence saved: `docs/evidence/2026-12-22_l1-1-hero/` (17 before/after screenshots + `README.md`).
+Next: Stop and wait for owner's visual approval of L1.1 before starting L1.2.
+
+## 2026-12-25 — Landing Redesign (Centered Globe + TrustStack3D Preserved, L3–L6 Redesigned)
+
+Who: Antigravity (per Maruf's updated landing direction)
+Goal: Restore the original centered-globe `GlobeHero` with Option A 3-line caption, preserve `#globe` and `TrustStack3D` untouched, and redesign L3 (`HowItWorksStage`), L4 (`SearchDemo`, `RequestDemo`, `JobsDemo`, `NotifyDemo`, `PrivacyDemo`), L5 (`AudienceSpotlight`), and L6 (FAQ + `SiteFooter`).
+Done:
+- Restored `globe-hero.tsx`, `site-header.tsx`, `globe.ts`, and `globe.test.ts` to their exact pre-L1.1 centered-globe state while keeping all prior uncommitted work intact.
+- Updated `app/page.tsx` hero copy to `Find your people` / *`at IIUC.`* / `Build what's next.` with full-product support text.
+- Redesigned L3 around one fictional story (Nabil Hasan → Farhana Rahman) with explicit illustrative labels, honest pending state, and balanced 5/7 desktop rows in reduced motion.
+- Redesigned L4 demos and tools bento (consistent Farhana Rahman example, Dhaka closing dates, notification tied to the example request, interactive privacy visibility preview, no infinite loops or 3D tilt on text cards).
+- Redesigned L5 `AudienceSpotlight` and L6 FAQ teaser + `SiteFooter`, keeping `TrustStack3D` completely untouched.
+Problems and mistakes:
+- `Avatar` `size` union (`32 | 40 | 56 | 96`) rejected `44`/`48` during typecheck; aligned to `40`/`56`.
+- First screenshot pass showed L3 reduced-motion desktop left an empty right 7-column area because inline previews rendered inside the 5-column list; fixed with explicit 5/7 grid rows in reduced motion and re-verified visually.
+Evidence saved: `docs/evidence/2026-12-25_landing-redesign/` (12 desktop/mobile screenshots + `README.md`).
+Next: Start full redesign of non-landing pages per `Page_Design_Plan.md` (Public P1–P4, Auth A1–A4, Shell & Member pages).
+
+## 2026-12-25 — Site-Wide Motion Restoration, Section Spacing & Non-Landing Redesign Pass
+
+Who: Antigravity (for Maruf on `ui-audit`)
+Goal: Fix `0/100` animations on Windows 11, restore landing navbar appearance, add purposeful motion and clear section separation across Landing, Public (P1–P4), Auth (A1–A3), Shell (S1), Member pages (M1–M6, T2, J1, E1, C2–C3, X1), and Admin Overview (O1) while keeping Chat fast & minimal and preserving staged `app/(app)/chat/*`.
+Done:
+- Fixed Windows reduced-motion freeze across `primitives.tsx`, `globals.css`, `studio.css`, `network.css`, and `admin/page.tsx`; fixed `.glow-main`/`.glow-accent` CSS shorthand; restored landing L4 demo animations and navbar `.dark-art .glass-nav` styling.
+- Fixed signed-in `NavDirection` `data-entered` MutationObserver that had been killing `.rise-words`, `.slide-title`, `.cascade`, and `.motif *` whenever `<Suspense>` skeletons resolved into real content.
+- Redesigned Public P1–P4 and Auth A1–A3 (`about`, `help`, `privacy`, `rules`, `faq.tsx`, `auth-layout.tsx`, `auth-form.tsx`) with semantic dark/light surfaces, sticky `100svh` campus Ken Burns panel, flush-to-pill light navbar radius, and chapter spacing.
+- Polished Member Shell, Dashboard (`useSlider` Events/Jobs tabs, `Reveal`, `data-glow`), Network (`.campus-spark`, hero separation), Member Detail, Mentoring, Jobs, Events, Profile (light-mode progress track/borders), Announcements (fixed `Announcement/s` mid-word wrap), and Admin Overview (light-mode semantic tokens).
+Problems and mistakes:
+- Visual screenshot inspection caught three real defects automated checks missed: light-mode public `.glass-nav` 40px pill corners flush at top, `/sign-up` left campus panel clipping bottom bullets on 820px viewports, and `Announcements` H1 breaking mid-word into `Announcement` + `s`. All three fixed and re-verified visually.
+- Next.js 16 Turbopack cached `globals.css` edits on Windows until `npm run dev` was restarted; restarting resolved it immediately.
+Evidence saved: `docs/evidence/2026-12-25_public-auth-redesign/` and `docs/evidence/2026-12-25_member-redesign/`.
+Next: Owner visual review of landing + signed-in motion/spacing, live admin session QA, and chat reconciliation decision.

@@ -8,12 +8,17 @@ import { useEffect, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode
  * transform, opacity and clip-path move, and each new move cancels the one before it.
  */
 
+import { reducedNow, useReducedMotion } from "./primitives";
+
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const LAYOUT_MS = 350;
 const EXIT_MS = 200;
 
 /** The card last pressed, so its page can grow out of it even if the data arrives later. */
 let pressed: { path: string; box: DOMRect; at: number } | null = null;
+// Stored only in this tab's memory. On Back, let Next restore scroll and restore the
+// keyboard target only if the authorized list still contains that profile.
+let directoryReturn: { from: string; target: string; returning: boolean } | undefined;
 const DETAIL = /^\/(jobs|events|members)\/[0-9a-f-]{36}$/;
 /** Past this the person has moved on, and growing from the old place would only puzzle. */
 const GROW_WITHIN_MS = 10_000;
@@ -31,22 +36,14 @@ export function NavDirection() {
       const link = (event.target as Element | null)?.closest("a");
       if (!link) return;
       const card = DETAIL.test(link.pathname) ? link.closest("li") : null;
+      if (card?.classList.contains("network-card") && location.pathname === "/directory") {
+        directoryReturn = { from: location.href, target: link.pathname, returning: false };
+      }
       pressed = card ? { path: link.pathname, box: card.getBoundingClientRect(), at: Date.now() } : null;
       const way = link.classList.contains("back-link") ? "back" : (link.dataset.nav ?? (card ? "forward" : ""));
       if (way) root.dataset.nav = way;
       else delete root.dataset.nav;
     };
-    // When data takes a placeholder's place the page has already come in once, so it does not again.
-    const swapped = new MutationObserver((changes) => {
-      for (const change of changes) {
-        const page = change.target instanceof Element ? change.target.closest<HTMLElement>(".page-enter") : null;
-        if (!page) continue;
-        for (const node of change.removedNodes) {
-          if (node instanceof Element && (node.matches(".skeleton") || node.querySelector(".skeleton"))) page.dataset.entered = "";
-        }
-      }
-    });
-    swapped.observe(document.body, { childList: true, subtree: true });
     const back = () => {
       pressed = null;
       delete root.dataset.nav;
@@ -54,12 +51,15 @@ export function NavDirection() {
     // A form's answer (deleted, saved) is not "forward" or "back", whatever was clicked before it.
     document.addEventListener("submit", back, true);
     document.addEventListener("click", click, true);
-    window.addEventListener("popstate", back);
+    const historyChange = () => {
+      back();
+      if (directoryReturn) directoryReturn.returning = directoryReturn.from === location.href;
+    };
+    window.addEventListener("popstate", historyChange);
     return () => {
-      swapped.disconnect();
       document.removeEventListener("submit", back, true);
       document.removeEventListener("click", click, true);
-      window.removeEventListener("popstate", back);
+      window.removeEventListener("popstate", historyChange);
     };
   }, []);
   return null;
@@ -75,7 +75,7 @@ export function Grow({ path, className, children }: { path?: string; className?:
   useLayoutEffect(() => {
     const el = ref.current;
     const from = pressed;
-    if (!el || !from || (path && from.path !== path) || Date.now() - from.at > GROW_WITHIN_MS) return;
+    if (reducedNow() || !el || !from || (path && from.path !== path) || Date.now() - from.at > GROW_WITHIN_MS) return;
     // Later, not now: a second run of this effect (development) must still find it.
     const used = setTimeout(() => (pressed = null));
     // Its own entrance would move it while it is being measured.
@@ -116,6 +116,17 @@ type Spot = { left: number; top: number; width: number; height: number };
 export function MovingList({ className, children, ...rest }: HTMLAttributes<HTMLUListElement>) {
   const ref = useRef<HTMLUListElement>(null);
   const spots = useRef(new Map<HTMLElement, Spot>());
+  const reduced = useReducedMotion();
+
+  useEffect(() => {
+    if (!directoryReturn?.returning || !ref.current?.classList.contains("network-grid")) return;
+    const frame = requestAnimationFrame(() => {
+      if (directoryReturn?.from !== location.href) return;
+      ref.current?.querySelector<HTMLAnchorElement>(`a[href="${directoryReturn.target}"]`)?.focus({ preventScroll: true });
+      directoryReturn = undefined;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   const measure = () => {
     const next = new Map<HTMLElement, Spot>();
@@ -130,6 +141,10 @@ export function MovingList({ className, children, ...rest }: HTMLAttributes<HTML
     const list = ref.current;
     if (!list) return;
     const next = measure();
+    if (reduced) {
+      spots.current = next;
+      return;
+    }
     // Rows wait for a leaving one to fade, so the two are not read on top of each other.
     const leaving = [...spots.current.keys()].some((el) => !el.isConnected);
     for (const [el, at] of next) {
@@ -176,14 +191,14 @@ export function MovingList({ className, children, ...rest }: HTMLAttributes<HTML
   // A turned phone or an opened panel moves rows too; remember the new places without animating.
   useEffect(() => {
     const list = ref.current;
-    if (!list) return;
+    if (!list || reduced) return;
     const observer = new ResizeObserver(() => {
       const next = measure();
       if ([...spots.current.keys()].every((el) => el.isConnected)) spots.current = next;
     });
     observer.observe(list);
     return () => observer.disconnect();
-  }, []);
+  }, [reduced]);
 
   return (
     <ul ref={ref} className={`relative ${className ?? ""}`} {...rest}>

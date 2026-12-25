@@ -22,9 +22,9 @@ export function HelpSettingsForm({ settings }: { settings: { accepting: boolean;
     <form action={formAction} className="form-card">
       <ErrorSummary message={state.message} errors={state.fieldErrors} fields={[["perMonth", `${id}-per`, "Most requests in a month"]]} />
       <div className="form-pad">
-        <div className="grid items-end gap-5 sm:grid-cols-2">
+        <div className="grid items-end gap-4 @[26rem]:grid-cols-2">
           <label className="choice justify-between">
-            I answer written questions
+            <span className="min-w-0 leading-snug">I answer written questions</span>
             <input
               type="checkbox"
               name="accepting"

@@ -5,15 +5,16 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReadingFeedSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { EVENT_TYPE_LABEL, audienceLabel, eventWhen } from "@/lib/events/format";
 import { createClient } from "@/lib/supabase/server";
 import { relativeTime } from "@/lib/ui/format";
 
-import { EVENT_COLUMNS } from "../../events/event-card";
+import { EVENT_COLUMNS } from "@/app/(app)/events/event-card";
 
 import { EventDecisionForm } from "./decision-form";
 
@@ -27,7 +28,7 @@ const NOTICES: Record<string, string> = {
 
 export default function EventQueuePage({ searchParams }: PageProps<"/admin/events">) {
   return (
-    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ReadingFeedSkeleton rows={3} />}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );

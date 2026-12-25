@@ -5,15 +5,16 @@ import { Suspense } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReadingFeedSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { REASONS, splitSnapshot } from "@/lib/moderation/report";
 import { createClient } from "@/lib/supabase/server";
 import { formatDay } from "@/lib/ui/format";
 
-import { NoteForm } from "../../note-form";
+import { NoteForm } from "@/app/(app)/note-form";
 
 import { closeReport, removeMessage } from "./actions";
 
@@ -25,7 +26,7 @@ const COLUMNS =
 
 export default function ReportsPage({ searchParams }: PageProps<"/admin/reports">) {
   return (
-    <Suspense fallback={<Page width="reading"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ReadingFeedSkeleton rows={3} />}>
       <Reports searchParams={searchParams} />
     </Suspense>
   );

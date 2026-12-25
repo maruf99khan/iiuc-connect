@@ -176,16 +176,25 @@ with sync_playwright() as p:
     goto(bina, "/chat")
     send(ana, "A mistake, sorry")
     see(bina, "A mistake, sorry", 15000)
-    check("nobody can delete another's message", bubble(bina, "A mistake, sorry").get_by_role("button").count() == 0)
+    theirs = bubble(bina, "A mistake, sorry")
+    theirs.get_by_role("button", name=re.compile("^Message actions")).click()
+    check("nobody can delete another's message", theirs.get_by_role("button", name="Delete").count() == 0)
+    theirs.get_by_role("button", name="Close message actions").click()
     mine = bubble(ana, "A mistake, sorry")
+    mine.get_by_role("button", name=re.compile("^Message actions")).click()
     mine.get_by_role("button", name="Delete").click()
-    mine.get_by_role("button", name="Keep it").click()
-    check("keeping it keeps it", mine.count() == 1)
+    mine.get_by_role("button", name="Cancel").click()
+    check("cancelling keeps it", mine.count() == 1 and see(ana, "A mistake, sorry"))
+    mine.get_by_role("button", name=re.compile("^Message actions")).click()
     mine.get_by_role("button", name="Delete").click()
     ana.screenshot(path=str(OUT / "chat-delete-375.png"))
     mine.get_by_role("button", name="Yes, delete").click()
-    check("deleting takes it away", gone(ana, "A mistake, sorry"))
-    check("for the others too", gone(bina, "A mistake, sorry", 15000))
+    check("deleting replaces it with a placeholder", gone(ana, "A mistake, sorry") and see(ana, "This message was deleted"))
+    check("a deleted message has nothing left to press", bubble(ana, "This message was deleted").get_by_role("button").count() == 0)
+    check(
+        "and shows the deleted placeholder for others too",
+        gone(bina, "A mistake, sorry", 15000) and see(bina, "This message was deleted", 15000),
+    )
 
     # No connection.
     before = len(faults)
@@ -202,8 +211,14 @@ with sync_playwright() as p:
     check("and the message can be sent then", see(ana, "Written in a lift"))
 
     # Reporting and removing.
-    target = bubble(bina, "The notes are at").get_by_role("link", name="Report").get_attribute("href")
-    check("one's own message cannot be reported", bubble(ana, "The notes are at").get_by_role("link", name="Report").count() == 0)
+    theirs = bubble(bina, "The notes are at")
+    theirs.get_by_role("button", name=re.compile("^Message actions")).click()
+    target = theirs.get_by_role("link", name="Report").get_attribute("href")
+    theirs.get_by_role("button", name="Close message actions").click()
+    own = bubble(ana, "The notes are at")
+    own.get_by_role("button", name=re.compile("^Message actions")).click()
+    check("one's own message cannot be reported", own.get_by_role("link", name="Report").count() == 0)
+    own.get_by_role("button", name="Close message actions").click()
     man.goto(BASE + target)
     man.wait_for_timeout(3000)
     check("the man cannot open the report form for it", "The notes are at" not in text(man) and man.get_by_role("button", name="Send report").count() == 0)

@@ -22,7 +22,7 @@ export function ProfileCover({
       : "Student Profile";
 
   return (
-    <div className="dot-grid relative flex min-h-24 flex-wrap items-end justify-between gap-4 overflow-hidden rounded-2xl border border-white/15 bg-linear-to-r from-forest via-forest-deep to-surface-2 p-5 sm:min-h-32 sm:p-6">
+    <div className="dot-grid relative flex min-h-20 flex-wrap items-end justify-between gap-4 overflow-hidden rounded-2xl border border-white/15 bg-linear-to-r from-forest via-forest-deep to-surface-2 px-5 py-4 sm:min-h-24 sm:px-6">
       <div className="flex flex-col gap-1">
         <span className="text-sm font-bold text-accent">{roleText}</span>
         <p className="text-sm font-semibold text-white/90">

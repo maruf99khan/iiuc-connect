@@ -62,7 +62,7 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
           className="field py-3"
         />
       </Field>
-      <div className="grid items-end gap-5 sm:grid-cols-2">
+      <div className="grid items-end gap-4 @[26rem]:grid-cols-2">
       <Field id={`${id}-max`} label="Most sessions per week" error={err("maxSessions")}>
         <select
           id={`${id}-max`}
@@ -79,7 +79,7 @@ export function MentorProfileForm({ profile }: { profile: Profile }) {
         </select>
       </Field>
       <label className="choice justify-between">
-        I am taking requests
+        <span className="min-w-0 leading-snug">I am taking requests</span>
         <input
           type="checkbox"
           name="accepting"

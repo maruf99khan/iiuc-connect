@@ -1,5 +1,7 @@
 "use client";
 
+import { reducedNow } from "@/components/motion/primitives";
+
 import Image from "next/image";
 import {
   useEffect,
@@ -12,7 +14,7 @@ import {
 import { dragView, drawGlobe, landDots, placement, RADIUS, type Mark } from "@/lib/landing/globe";
 
 /** Spin speeds in degrees a second. */
-const SPIN = { hero: 8, free: 16, hover: 3 };
+const SPIN = { hero: 12, free: 16, hover: 3 };
 
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => {
@@ -56,9 +58,10 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     marks: [] as Mark[],
     speed: SPIN.hero,
     progress: 0,
+    live: false,
     over: false,
     onMark: false,
-    drag: null as { x: number; y: number } | null,
+    drag: null as { id: number; x: number; y: number } | null,
     globe: { x: 0, y: 0, r: 1 },
   });
 
@@ -70,11 +73,23 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     if (!trackEl || !stageEl || !canvasEl || !ctx) return;
 
     const reducedMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let reduceMotion = reducedMedia.matches;
+    let reduceMotion = reducedNow();
     const onReducedChange = () => {
-      reduceMotion = reducedMedia.matches;
+      reduceMotion = reducedNow();
+    };
+    const onBlur = () => {
+      const s = sim.current;
+      if (s.drag && canvasEl.hasPointerCapture?.(s.drag.id)) canvasEl.releasePointerCapture(s.drag.id);
+      s.drag = null;
+      s.over = false;
+      if (s.onMark) {
+        s.onMark = false;
+        setTip(null);
+      }
     };
     reducedMedia.addEventListener("change", onReducedChange);
+    window.addEventListener("displaychange", onReducedChange);
+    window.addEventListener("blur", onBlur);
 
     const dots = landDots();
     let frameId = 0;
@@ -131,8 +146,10 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
         y: mix(place.hero.y, place.section.y, travel),
         r: mix(place.hero.r, place.section.r, travel),
       };
-      const live = p > 0.8;
+      const live = p >= 0.9;
+      s.live = live;
       if (!live) {
+        if (s.drag && canvasEl.hasPointerCapture?.(s.drag.id)) canvasEl.releasePointerCapture(s.drag.id);
         s.over = false;
         s.drag = null;
         if (s.onMark) {
@@ -164,6 +181,8 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     observer.observe(trackEl);
     return () => {
       reducedMedia.removeEventListener("change", onReducedChange);
+      window.removeEventListener("displaychange", onReducedChange);
+      window.removeEventListener("blur", onBlur);
       observer.disconnect();
       cancelAnimationFrame(frameId);
     };
@@ -185,26 +204,50 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
     setTip(null);
   }
 
+  function releaseDrag(el: HTMLCanvasElement | null, id?: number) {
+    const active = sim.current.drag;
+    if (!active || (id !== undefined && active.id !== id)) return;
+    if (el?.hasPointerCapture?.(active.id)) el.releasePointerCapture(active.id);
+    sim.current.drag = null;
+  }
+
   function onPointerDown(e: PointerEvent<HTMLCanvasElement>) {
+    if (!sim.current.live || sim.current.drag || e.button !== 0) return;
     const at = locate(e);
     if (Math.hypot(at.x, at.y) > 1) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     sim.current.over = true;
-    sim.current.drag = { x: e.clientX, y: e.clientY };
+    sim.current.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
     clearTip();
   }
 
   function onPointerMove(e: PointerEvent<HTMLCanvasElement>) {
     const s = sim.current;
+    if (!s.live) {
+      releaseDrag(e.currentTarget);
+      s.over = false;
+      if (s.onMark) clearTip();
+      return;
+    }
     const at = locate(e);
-    s.over = Math.hypot(at.x, at.y) <= 1;
     if (s.drag) {
+      if (s.drag.id !== e.pointerId) return;
+      if (e.pointerType === "mouse" && (e.buttons & 1) === 0) {
+        releaseDrag(e.currentTarget, e.pointerId);
+        s.over = Math.hypot(at.x, at.y) <= 1;
+        return;
+      }
       s.view = dragView(
         s.view,
         (e.clientX - s.drag.x) / at.radius,
         -(e.clientY - s.drag.y) / at.radius,
       );
-      s.drag = { x: e.clientX, y: e.clientY };
+      s.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      return;
+    }
+    s.over = Math.hypot(at.x, at.y) <= 1;
+    if (!s.over) {
+      if (s.onMark) clearTip();
       return;
     }
     const near = s.marks.find((m) => Math.hypot(m.ux - at.x, m.uy - at.y) < 0.04);
@@ -222,7 +265,12 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
   }
 
   function onPointerUp(e: PointerEvent<HTMLCanvasElement>) {
-    sim.current.drag = null;
+    releaseDrag(e.currentTarget, e.pointerId);
+    if (e.pointerType !== "mouse") sim.current.over = false;
+  }
+
+  function onLostPointerCapture(e: PointerEvent<HTMLCanvasElement>) {
+    if (sim.current.drag?.id === e.pointerId) sim.current.drag = null;
     if (e.pointerType !== "mouse") sim.current.over = false;
   }
 
@@ -265,6 +313,7 @@ export function GlobeHero({ hero, about }: { hero: ReactNode; about: ReactNode }
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
           onPointerCancel={onPointerUp}
+          onLostPointerCapture={onLostPointerCapture}
           onPointerLeave={onPointerLeave}
         />
         <div ref={shade} aria-hidden="true" className="hero-shade pointer-events-none absolute inset-0" />

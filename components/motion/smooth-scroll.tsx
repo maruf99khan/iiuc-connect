@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { useReducedMotion } from "./primitives";
 import { approach } from "@/lib/ui/approach";
 import { isNotch, wheelPixels } from "@/lib/ui/wheel";
 
@@ -26,7 +27,9 @@ function scrollsInside(start: EventTarget | null, down: boolean) {
  * any of those, or the page moving by other means, ends the glide at once.
  */
 export function SmoothScroll() {
+  const reduced = useReducedMotion();
   useEffect(() => {
+    if (reduced) return;
     let frame = 0;
     let last = 0;
     let at = 0;
@@ -72,6 +75,6 @@ export function SmoothScroll() {
       window.removeEventListener("pointerdown", stop);
       window.removeEventListener("keydown", stop);
     };
-  }, []);
+  }, [reduced]);
   return null;
 }

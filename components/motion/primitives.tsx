@@ -26,22 +26,21 @@ import { approach } from "@/lib/ui/approach";
  */
 
 /**
- * Respects the visitor's OS reduced-motion preference (reverses D-043 / closes C3c for WCAG 2.2.2).
- * Content stays visible and state transitions remain clear, while continuous motion and reveals settle immediately.
+ * Restored D-043 policy: OS reduced-motion ("Windows animation effects: off") does not freeze the
+ * site's scroll-driven motion, globe spin, reveals, or interactive demos. Motion pauses only when
+ * an explicit site-level `data-motion="reduce"` attribute is set on `<html>`.
  */
-const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
-
-function reducedNow() {
-  return typeof window !== "undefined" && window.matchMedia(REDUCED_QUERY).matches;
+export function reducedNow() {
+  return typeof document !== "undefined" && document.documentElement.dataset.motion === "reduce";
 }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 function watchReduced(onStoreChange: () => void) {
-  if (typeof window === "undefined") return () => {};
-  const media = window.matchMedia(REDUCED_QUERY);
-  media.addEventListener("change", onStoreChange);
-  return () => media.removeEventListener("change", onStoreChange);
+  if (typeof document === "undefined") return () => {};
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-motion"] });
+  return () => observer.disconnect();
 }
 
 /** True when the visitor prefers reduced motion. */
@@ -86,9 +85,15 @@ type RevealProps = Omit<HTMLAttributes<HTMLElement>, "style"> & {
  */
 export function Reveal({ as: Tag = "div", from = "up", delay = 0, style, children, ...rest }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
+  const reduced = useReducedMotion();
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reducedNow()) return;
+    if (!el) return;
+    if (reduced) {
+      if (el.dataset.reveal === "pending") el.dataset.reveal = "in";
+      return;
+    }
+    if (el.dataset.reveal === "in") return;
     if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
     el.dataset.reveal = "pending";
     const observer = new IntersectionObserver(
@@ -101,7 +106,7 @@ export function Reveal({ as: Tag = "div", from = "up", delay = 0, style, childre
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [reduced]);
   return (
     // Without a delay, --d is left to the stylesheet, which staggers neighbouring list items.
     <Tag ref={ref} data-from={from} style={delay ? { "--d": `${delay}ms`, ...style } : style} {...rest}>
@@ -121,10 +126,11 @@ function useScrollVars(
   measure: (el: HTMLElement) => { p: number; draw: number },
   rootMargin: string,
 ) {
+  const reduced = useReducedMotion();
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    if (reducedNow()) {
+    if (reduced) {
       el.style.setProperty("--p", "0.5");
       el.style.setProperty("--draw", "1");
       return;
@@ -171,7 +177,7 @@ function useScrollVars(
       window.removeEventListener("resize", wake);
       cancelAnimationFrame(frame);
     };
-  }, [ref, measure, rootMargin]);
+  }, [ref, measure, rootMargin, reduced]);
 }
 
 function passThrough(el: HTMLElement) {
@@ -271,9 +277,16 @@ export function Tilt({
   max?: number;
   children: ReactNode;
 }) {
+  const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
+  useEffect(() => {
+    if (!reduced || !ref.current) return;
+    ref.current.style.setProperty("--rx", "0deg");
+    ref.current.style.setProperty("--ry", "0deg");
+  }, [reduced]);
   return (
     <div
+      ref={ref}
       className={`tilt ${className ?? ""}`}
       onPointerMove={(event) => {
         if (reduced || event.pointerType !== "mouse") return;
@@ -362,8 +375,9 @@ export function CountUp({ value, duration = 900, fromZero = true }: { value: num
  * lean of the large buttons.
  */
 export function PointerGlow() {
+  const reduced = useReducedMotion();
   useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (reduced || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let frame = 0;
     let last: PointerEvent | null = null;
     // The large buttons also lean a few pixels toward the pointer (D-081, the `translate` transition).
@@ -395,7 +409,8 @@ export function PointerGlow() {
     return () => {
       document.removeEventListener("pointermove", move);
       cancelAnimationFrame(frame);
+      if (magnet) magnet.style.translate = "";
     };
-  }, []);
+  }, [reduced]);
   return null;
 }

@@ -22,22 +22,29 @@ export type MotifName =
 
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` }) satisfies CSSProperties;
 
-/** A line that draws itself; with a track, its dashed route shows first. */
+/** A line that draws itself; with a track, its dashed route stays visible while the live stroke glides over it. */
 function Line({ d, at = 300, track = false }: { d: string; at?: number; track?: boolean }) {
   return (
     <>
       {track ? <path className="m-track" d={d} /> : null}
-      <path className="m-line" d={d} pathLength={1} style={delay(at)} />
+      <path className={track ? "m-line m-line-loop" : "m-line"} d={d} pathLength={1} style={delay(at)} />
     </>
   );
 }
 
-/** A dot that travels a path. The path is given once here and once to the line, from one constant. */
+/** A dot that travels a path smoothly from start to end, rests gently, and repeats. */
 function Rider({ d, at = 300, to = 100 }: { d: string; at?: number; to?: number }) {
   return (
     <span
       className="m-rider"
-      style={{ offsetPath: `path("${d}")`, offsetDistance: `${to}%`, ...delay(at) }}
+      style={
+        {
+          offsetPath: `path("${d}")`,
+          offsetDistance: `${to}%`,
+          "--to": `${to}%`,
+          animationDelay: `${at}ms`,
+        } as CSSProperties
+      }
     />
   );
 }
@@ -84,7 +91,7 @@ const drawings: Record<MotifName, { width: number; height: number; body: React.R
     body: (
       <>
         <Line d={STAIRS} track />
-        <Line d="M148 1 L157 7 L148 13" at={1500} />
+        <path className="m-line" d="M148 1 L157 7 L148 13" pathLength={1} style={delay(1200)} />
       </>
     ),
     dots: <Rider d={STAIRS} />,

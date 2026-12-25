@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Design tokens (D-035): one dark forest theme, taken from the landing page. The IIUC crest keeps
+ * Design tokens (D-035): forest and daylight themes (V2), taken from the landing page. The IIUC crest keeps
  * its own colours in the logo. Every text/background pair is checked by `python scripts/contrast.py`,
  * which holds the same hex values: change them there first, then here.
  */
@@ -17,23 +17,42 @@
   --dur-layout: 350ms;
   --spring: linear(0, 0.35 10%, 0.85 25%, 1.06 40%, 1.03 55%, 0.995 75%, 1);
   color-scheme: dark;
-  --background: #071812;
-  --foreground: #ffffff;
-  --surface: #0d2b1e;
-  --surface-2: #123d29;
-  --border: #25463a;
-  --muted: #b7cdc1;
-  --brand: #4ade80;
-  --brand-strong: #86efac;
-  --on-brand: #06180e;
-  --accent: #22c55e;
-  --ink: #ffffff;
+  --background: #061713;
+  --foreground: #f5fbf6;
+  --surface: #0e251f;
+  --surface-2: #1a352c;
+  --border: #28453b;
+  --muted: #aec7be;
+  --brand: #9bf6bd;
+  --brand-strong: #baffd2;
+  --on-brand: #062419;
+  --accent: #83edab;
+  --ink: #f5fbf6;
   --danger: #fca5a5;
   --warn: #fcd34d;
-  /* Field outlines need 3:1 against the page (WCAG 1.4.11); hairlines do not. */
-  --field-border: #6f8f7f;
+  --field-border: #78998b;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 14px rgb(0 0 0 / 0.3);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.4), 0 14px 32px rgb(0 0 0 / 0.5);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #f2f6ef;
+  --foreground: #0e2e24;
+  --surface: #ffffff;
+  --surface-2: #e2efe6;
+  --border: #c8d9cf;
+  --muted: #415e52;
+  --brand: #006640;
+  --brand-strong: #004c30;
+  --on-brand: #ffffff;
+  --accent: #00744a;
+  --ink: #0e2e24;
+  --danger: #a11e35;
+  --warn: #854900;
+  --field-border: #658376;
+  --shadow-card: 0 2px 16px rgb(12 59 35 / 0.06);
+  --shadow-lift: 0 12px 36px rgb(12 59 35 / 0.14);
 }
 
 @theme inline {
@@ -63,7 +82,7 @@
   --shadow-lift: var(--shadow-lift);
   /* Web font first (self-hosted by next/font); system fonts, including Bangla, as fallback. */
   --font-sans:
-    var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto,
+    var(--font-geist), system-ui, -apple-system, "Segoe UI", Roboto,
     "Noto Sans", "Noto Sans Bengali", "Nirmala UI", "Helvetica Neue", Arial,
     sans-serif;
   /* Every `transition` class glides on the same curve and takes long enough to be seen (D-049). */
@@ -72,7 +91,7 @@
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-geist), system-ui, "Nirmala UI", sans-serif;
   line-height: 1.55;
   text-rendering: optimizeLegibility;
 }
@@ -103,7 +122,8 @@ html {
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    font-family: var(--font-jakarta), system-ui, "Nirmala UI", sans-serif;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
@@ -186,7 +206,8 @@ html {
     color: var(--foreground);
     font-size: 1.0625rem;
     font-weight: 800;
-    letter-spacing: -0.02em;
+    font-family: var(--font-jakarta), system-ui, "Nirmala UI", sans-serif;
+    letter-spacing: -0.035em;
     text-decoration-line: none;
   }
 
@@ -218,7 +239,7 @@ html {
   }
 
   .button-primary {
-    @apply relative isolate overflow-hidden bg-white text-forest hover:bg-white/90;
+    @apply relative isolate overflow-hidden bg-accent text-on-brand hover:bg-brand;
   }
 
   /* One pass of light across the primary button on hover; it does not repeat. */
@@ -237,7 +258,7 @@ html {
   }
 
   .button-quiet {
-    @apply border border-white/35 bg-transparent text-foreground hover:bg-white/10;
+    @apply border border-(--field-border) bg-transparent text-foreground hover:bg-surface-2;
   }
 
   .button-ghost {
@@ -263,7 +284,7 @@ html {
   select.field {
     appearance: none;
     padding-right: 2.75rem;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b7cdc1' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236d9485' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 1rem center;
   }
@@ -329,7 +350,7 @@ html {
   @media (max-width: 47.999rem) {
     .form-card .form-pin {
       position: sticky;
-      bottom: calc(4rem + 1px + env(safe-area-inset-bottom));
+      bottom: calc(67px + env(safe-area-inset-bottom));
       z-index: 20;
       flex-direction: row;
     }
@@ -373,7 +394,7 @@ html {
 
   /* One option of a radio group (or a switch), drawn as a box that fills when chosen. */
   .choice {
-    @apply flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-(--field-border) px-4 py-3 text-sm font-semibold has-checked:border-brand has-checked:bg-surface-2;
+    @apply flex min-h-12 min-w-0 cursor-pointer items-center gap-3 rounded-xl border border-(--field-border) px-4 py-3 text-sm font-semibold has-checked:border-brand has-checked:bg-surface-2;
   }
 
   .choice input {
@@ -464,7 +485,6 @@ html {
 
   .glow {
     position: absolute;
-    animation: 8s ease-in-out infinite;
   }
 
   .glow-main {
@@ -473,7 +493,7 @@ html {
     width: 1080px;
     height: 720px;
     background: radial-gradient(ellipse at 50% 35%, rgb(34 197 94 / 0.2), transparent 65%);
-    animation-name: glow-main;
+    animation: glow-main 8s ease-in-out infinite;
   }
 
   .glow-accent {
@@ -482,15 +502,15 @@ html {
     width: 480px;
     height: 360px;
     background: radial-gradient(ellipse at 50% 50%, rgb(132 204 22 / 0.16), transparent 62%);
-    animation-name: glow-accent;
+    animation: glow-accent 8s ease-in-out infinite;
   }
 
   /* ---- Motion system (D-038) ---------------------------------------------------------------- */
 
   /* A signed-in or account page arrives: its blocks rise in turn, lists a beat after. Short, because
      people are here to do something. Applied by app/(app)/template.tsx and app/(auth)/template.tsx. */
-  .page-enter > * {
-    animation: page-in 560ms var(--ease-out) backwards;
+  .page-enter > :not(.skeleton):not(:has(.skeleton)) {
+    animation: page-in 520ms var(--ease-out) backwards;
   }
   html[data-nav="forward"] {
     --enter-x: 2.5rem;
@@ -909,7 +929,7 @@ html {
   }
   .motif .m-track {
     fill: none;
-    stroke: rgb(255 255 255 / 0.22);
+    stroke: color-mix(in srgb, var(--foreground) 22%, transparent);
     stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 2 8;
@@ -923,6 +943,9 @@ html {
     stroke-dasharray: 1 1;
     animation: route-draw 1200ms cubic-bezier(0.45, 0, 0.2, 1) backwards;
   }
+  .motif .m-line-loop {
+    animation: route-draw-loop 6.4s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+  }
   .motif .m-thick { stroke-width: 3.5; }
   .motif .m-heavy { stroke-width: 6; }
   .motif .m-faint { stroke: rgb(255 255 255 / 0.3); }
@@ -931,7 +954,9 @@ html {
     fill: var(--brand-strong);
     transform-box: fill-box;
     transform-origin: center;
-    animation: node-light 600ms var(--ease-out) backwards;
+    animation:
+      node-light 600ms var(--ease-out) backwards,
+      motif-pulse 4s ease-in-out 1.6s infinite;
   }
   .motif .m-ripple {
     fill: none;
@@ -940,7 +965,9 @@ html {
     opacity: 0.35;
     transform-box: fill-box;
     transform-origin: center;
-    animation: ripple-out 1100ms var(--ease-out) backwards;
+    animation:
+      ripple-out 1100ms var(--ease-out) backwards,
+      motif-ripple-loop 4s ease-out 1.8s infinite;
   }
   .m-rider {
     position: absolute;
@@ -952,7 +979,29 @@ html {
     background: var(--brand-strong);
     box-shadow: 0 0 0 4px rgb(34 197 94 / 0.22), 0 0 16px rgb(74 222 128 / 0.55);
     offset-rotate: 0deg;
-    animation: route-ride 1200ms cubic-bezier(0.45, 0, 0.2, 1) backwards;
+    animation: route-ride-loop 6.4s cubic-bezier(0.45, 0, 0.2, 1) infinite both;
+  }
+
+  @keyframes motif-pulse {
+    0%, 100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.22);
+      opacity: 0.72;
+    }
+  }
+
+  @keyframes motif-ripple-loop {
+    0% {
+      transform: scale(0.9);
+      opacity: 0.5;
+    }
+    70%, 100% {
+      transform: scale(1.18);
+      opacity: 0.15;
+    }
   }
   .m-stumble {
     display: contents;
@@ -1206,9 +1255,60 @@ html {
   }
 }
 
+@keyframes route-draw-loop {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.25;
+  }
+  4% {
+    opacity: 1;
+  }
+  30%, 80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  92%, 100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
 @keyframes route-ride {
   from {
     offset-distance: 0%;
+  }
+}
+
+@keyframes route-ride-loop {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  4% {
+    offset-distance: 0%;
+    opacity: 1;
+    transform: scale(1);
+  }
+  30% {
+    offset-distance: var(--to, 100%);
+    opacity: 1;
+    transform: scale(1);
+  }
+  52% {
+    offset-distance: var(--to, 100%);
+    opacity: 0.9;
+    transform: scale(1.18);
+  }
+  78% {
+    offset-distance: var(--to, 100%);
+    opacity: 1;
+    transform: scale(1);
+  }
+  91%, 100% {
+    offset-distance: var(--to, 100%);
+    opacity: 0;
+    transform: scale(0.75);
   }
 }
 
@@ -1365,9 +1465,8 @@ html {
   background-color: transparent;
 }
 
-/* Respects prefers-reduced-motion (closes C3c / WCAG 2.2.2): stops infinite decorative loops
-   while keeping short state-change feedback transitions intact. */
-@media (prefers-reduced-motion: reduce) {
+/* Explicit site-level reduced motion only (D-043 restored): OS animation-off stays lively. */
+html[data-motion="reduce"] :is(
   .ken-burns,
   .glow,
   .glow-main,
@@ -1378,11 +1477,20 @@ html {
   .badge-pop,
   .notice,
   .beacon,
-  .empty-icon {
-    animation: none !important;
-  }
+  .empty-icon
+) {
+  animation: none !important;
+}
 
-  html {
-    scroll-behavior: auto;
+html[data-motion="reduce"] {
+  scroll-behavior: auto;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

@@ -7,6 +7,7 @@ import { LinkButton } from "@/components/ui/button";
 import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Segmented } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
+import { HeaderCardSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { audienceFilter } from "@/lib/events/audience";
 import { createClient } from "@/lib/supabase/server";
@@ -41,10 +42,29 @@ export default function EventsPage({ searchParams }: PageProps<"/events">) {
 function EventsSkeleton() {
   return (
     <>
-      <PageHeader motif="orbit" title="Events" description={DESCRIPTION} />
-      <div className="grid gap-4 md:grid-cols-2">
+      <HeaderCardSkeleton withAction />
+      <div aria-hidden="true" className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-10 w-16 rounded-full" />
+          <Skeleton className="h-10 w-28 rounded-full" />
+          <Skeleton className="h-10 w-20 rounded-full" />
+          <Skeleton className="h-10 w-18 rounded-full" />
+          <Skeleton className="h-10 w-18 rounded-full" />
+        </div>
+        <Skeleton className="h-4 w-20 rounded-md" />
+      </div>
+      <div aria-hidden="true" className="grid gap-5 md:grid-cols-2">
         {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-56 rounded-2xl" />
+          <div key={i} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6">
+            <div className="flex gap-2">
+              <Skeleton className="h-6 w-20 rounded-full" />
+              <Skeleton className="h-6 w-24 rounded-full" />
+            </div>
+            <Skeleton className="h-5 w-52 rounded-md" />
+            <Skeleton className="h-6 w-3/4 rounded-md" />
+            <Skeleton className="h-4 w-2/3 rounded-md" />
+            <Skeleton className="h-4 w-1/2 rounded-md" />
+          </div>
         ))}
       </div>
     </>
@@ -99,14 +119,21 @@ async function Events({ searchParams }: Pick<PageProps<"/events">, "searchParams
         <VerifyFirst title="Events are for verified members" description="Verify your IIUC affiliation to see, join and create events." />
       ) : (
         <>
-          <Segmented
-            label="Which events"
-            options={(Object.keys(VIEWS) as View[]).map((key) => ({
-              label: VIEWS[key].label,
-              href: key === "all" ? "/events" : `/events?show=${key}`,
-              active: view === key,
-            }))}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Segmented
+              label="Which events"
+              options={(Object.keys(VIEWS) as View[]).map((key) => ({
+                label: VIEWS[key].label,
+                href: key === "all" ? "/events" : `/events?show=${key}`,
+                active: view === key,
+              }))}
+            />
+            {data ? (
+              <p className="text-sm font-semibold text-muted tabular-nums">
+                {data.length} {data.length === 1 ? "event" : "events"}
+              </p>
+            ) : null}
+          </div>
           {!data || data.length === 0 ? (
             <EmptyState
               icon="calendar"
@@ -125,7 +152,7 @@ async function Events({ searchParams }: Pick<PageProps<"/events">, "searchParams
           ) : (
             <section aria-label={VIEWS[view].label}>
               <h2 className="sr-only">{VIEWS[view].label}</h2>
-              <MovingList className="cascade grid gap-4 md:grid-cols-2">
+              <MovingList className="cascade grid gap-5 md:grid-cols-2">
                 {data.map((event) => (
                   <EventCard key={event.id} event={event} mine={state.get(event.id)} />
                 ))}

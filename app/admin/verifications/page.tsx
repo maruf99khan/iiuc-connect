@@ -6,10 +6,11 @@ import { Suspense } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ReadingFeedSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentAdmin } from "@/lib/auth/admin";
 import { type DirectoryMatch, compareWithDirectory } from "@/lib/groups/match";
 import { sectionCode } from "@/lib/groups/section";
@@ -34,7 +35,7 @@ export default function VerificationRequestsPage({
   searchParams,
 }: PageProps<"/admin/verifications">) {
   return (
-    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ReadingFeedSkeleton width="form" rows={3} />}>
       <Queue searchParams={searchParams} />
     </Suspense>
   );

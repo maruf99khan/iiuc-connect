@@ -1,0 +1,60 @@
+# Adversarial review and decision record
+
+17–18 December 2026 · [Fixed rubric](PRODUCT-SCORECARD.md) · [Alternatives and sources](PRODUCT-STRATEGY-COMPARISON.md) · [Validation protocol](IMPLEMENTATION-ROADMAP.md)
+
+## How this review was conducted
+
+The original research, feature and AI agents independently objected to aspects of the first proposal. Their messages survived the interruption. A separate reviewer on 18 December examined the scoring, comparison and first 16 PRD sections. The ten lenses below are a synthesis, including simulated role critiques. They do not represent ten independent people, a stakeholder vote or evidence of adoption. The full-document consistency checks belong to the resumed audit. Scores are design judgments.
+
+## Iteration log
+
+The first rounds reconstruct the surviving drafts, messages and score rows. The saved matrix uses the final interpretation of the same tests for all candidates. Earlier provisional judgments are explained separately. No participant trials occurred in any round.
+
+| Round | Claim, attack and evidence | Revision, rescore and remaining objection |
+|---|---|---|
+| 0 · baseline | Original November design 54. Current broad product 60. A broad network might give more reasons to return. [Home and workflow evidence](PRODUCT-AUDIT.md) shows multiple destinations and weak evidence that a user can find an available graduate. | Challenge the premise that breadth is the primary benefit. Jobs 73 and community 54. Neither has evidence of sustained inventory or moderation staffing. Retain them as alternatives. |
+| 1 · route by need | The first strategy draft gave three simultaneous options 82. Research review challenged U4 and T1. The same person can supply all three, and an integrated selector does not exist. Several equal starts cost W1 and C2/4, and private writing costs W2. | Applying the locked tests deducts 3 + 2 + 3 + 4 + 3. Choice scores 67. Drop automatic coordination. Three routes remain accessible independently. A single staffed option might still leave urgent needs unanswered. |
+| 2 · specialize | A short private answer could save time, supported as a mechanism by Denison and Ohio State. Inventory review found written help defaults off, decline consumes capacity, and a private requester must widen profile visibility. Workshop eligibility does not require that profile change. | Written alone 76 versus Workshop alone 79. A group is unsuitable for personal material, and a scheduled session can miss a deadline. The shared topic and willingness to attend must be tested. |
+| 3 · early fallback | A reviewed, dated answer can help even when a seat is unavailable. Reuse the notice and event paths. The AI reviewer observed that one topic has no meaningful matching problem and that registrations cannot validate outcomes. | Resource alone 70 under the original minimal design. Written plus guidance 79. Workshop plus guidance 82. Require usable material at intake, no forwarding, a manual outcome measure and no new router. |
+| 4 · attack the winner | Independent reread found unequal scope, a P1 dependency on P2 notice publication and an unnecessarily weak resource comparator. Serving useful advice in an existing group might explain the entire effect. | Promote F13 to P1. Strengthen Resource with capped effort and aggregate feedback, 75 or 78 with independent fallback. Score the selected pilot 82, or 79 across retained writing paths. Test the channel and clinic separately. No increase for elaborating the specification. |
+| 5 · operational failure | Remove the host, deny visibility expansion, lose the notice or let approval exceed the deadline. A waiting list cannot repair any of these. Apply [PRD §§13,18,21–23](FINAL-PRD.md) to each case. | No host means no advertised clinic. No current answer loses U4 and yields 79 at most. No timely access counts as an unserved attempt. No safe operator means no launch. The 82 design score is conditional. Prefer a simpler staffed alternative when tied. |
+
+## Ten attempts to reject the proposal
+
+| Lens | Strongest challenge | Response, residual uncertainty and kill test |
+|---|---|---|
+| Chief Product Officer | A club could publish the same guidance for free. Why maintain a platform? | Compare identical approved material through an existing channel. If outcomes and access are equal at lower effort, use that channel for distribution and retain the engineering demonstration separately. |
+| Skeptical student | My interview is tomorrow. Verification plus a seven-day wait is worthless. | Measure from first attempt, include the personal deadline and offer only genuinely available help. If urgent users routinely miss it, drop the urgent-use proposition. |
+| Busy alumnus | A “short” clinic includes preparation, messages and administration. | Count every minute across roles. Secure a limited commitment and backup. Stop expansion on overload or no voluntary repeat host. |
+| University administrator | Students graduate and leave sensitive data and unattended complaints. | Require two operators, a functioning appeal address, succession, restore and containment rehearsal. Without them keep the demonstration isolated. |
+| UX researcher | People completing task cards may still be unable to resolve a real decision. | Keep SUS and task completion separate from on-time help. Include no-match, private-mode exits, unknown and missed deadlines. No claim of demonstrated benefit from scripts. |
+| AI specialist | A single available offer needs no ranking. Embeddings could simply add delay. | Show all offers in the trial. Require independently judged, held-out gains over lexical plus aliases and a direct list before expanding. Remove AI from the live path if gates fail. |
+| Software architect | A new workflow spanning notices and events will drift when one changes. | Use ordinary records, one responsible publisher and manual pre-intake verification. Test deletion and cancellation in both orders. If coordination costs more than it saves, keep only the resource or clinic. |
+| Privacy reviewer | A “private” question requires community visibility, and an eight-person workshop can identify a speaker. | Expose the trade before typing, never change visibility implicitly or republish private advice. Withhold identifiable aggregates even above the threshold. Stop on disclosure. No claim of group confidentiality. |
+| Thesis evaluator | New success metrics or a broader PRD could move the academic goalposts. | Preserve the original task cards, search benchmark and database tests. Report the descriptive pilot separately only when authorized. Missing approvals mean no human claims. |
+| Independent critic | The winner receives more detailed safeguards and an easier path than the incumbent. | Apply shared controls and the same fallback counterfactual to competitors. A three-point lead is fragile. A resource, a consenting writer or a familiar group can win on observed cost and outcome. |
+
+## Major decisions and falsification conditions
+
+Evidence references point to observed mechanisms. Confidence concerns the recommendation under existing constraints. Local user benefit remains unverified.
+
+| Claim and evidence | Alternatives, advantage and sacrifice | Objection, test and confidence |
+|---|---|---|
+| Require affiliation before peer access, separate group placement. F01–03 and F15, D-060. | Public access is faster. Self-declared groups are cheaper. Independent placement preserves audience integrity at a review cost. | Excludes disconnected users. Measure denial and delay from entry. Revisit unnecessary fields if materially blocking participants. High on boundaries, low on conversion. |
+| One reviewed resource and one staffed clinic for a repeated need. F05/06/13/18, Penn and Northwestern. | Advice alone saves host minutes. Private calls fit sensitive topics. A clinic shares scarce time and allows clarification. | No local evidence of shared demand. Compare equivalent material with and without the clinic. Use the simpler route if it performs as well. Medium on feasibility, low on superiority. |
+| Expose real availability before submitting. F04/07–09, directory flag and separate SQL limits. | A general list is cheaper. Automatic matching requires more data. Explicit states avoid false promises at the cost of fresh checks. | Availability changes during entry. Simulate concurrent full and expired cases and measure failed attempts. High. |
+| Keep separate written and session limits with simple entry. D-077 and current state machines. | A combined cap is easier to explain but cannot represent monthly writing and weekly slots. Multiple limits add confusion. | Users can approach one graduate on both paths. Track combined human burden, declines and repeat approaches. Reopen limits if overload persists. Medium. |
+| One source per obligation and opt-in return alerts. F10/14, unread window and delivery evidence. | A universal inbox duplicates state. Removing alerts burdens infrequent members. Links preserve authority but depend on reliable destinations. | Test older unread, signed-out return and revoked access. If delivery is unreliable, rely on scheduled manual checks. High on ownership, medium on return. |
+| Keep jobs secondary and constrain files. F11 and CV policy. | Careers partnership could scale better. Existing applications provide decisions but cost cleanup and operator time. | Reopen jobs-first with recurrent relevant vacancies and better useful decisions per staff hour. Block unsafe CV handling. Medium. |
+| Preserve bounded chat and moderation without new social surfaces. F12/15/16 and D-088. | Existing chat groups are more convenient. In-product eligibility is enforceable but needs moderation. | Measure legitimate use and incident load. No eligible cohort or moderator means no promotion. Deletion contract must pass independently. Medium. |
+| Keep deterministic discovery and a gated retrieval trial. F17 and [AI evaluation](AI-OPPORTUNITY-ANALYSIS.md). | A relevance service could bridge terms, but exact matches, low cost and recoverability matter. | Evaluate false suggestions and recall on held-out intents, with no relaxed permissions. No measured gain means no live model. High on deferral. |
+
+## Stop decision
+
+The strongest defensible **experiment** is a repeated non-sensitive topic with a current, reviewed answer and an optional staffed clinic. The recommendation does not depend on a new product build. Remaining decisive disagreements are empirical, including whether anyone needs the clinic or the platform. The [roadmap](IMPLEMENTATION-ROADMAP.md) gives lower-cost comparisons, owners, disqualifiers and rollback decisions. There is no evidence-backed reason for another design iteration before those observations. A real service remains blocked until the safety and operating gates pass. No claim of global optimality or consensus.
+
+## Round 6 · challenge to the ceiling, 18 December
+
+An independent reviewer found two false positives in the proposed comparison. A friend could resolve every problem attributed by the decision rule to a better-performing cohort. A missing comparator response could also erase the lead without reversing it. Require separate outcomes by assigned route, confirmed additional clinic value and strict leads even after the missing-data check. [Seven synthetic cases](../../evidence/2026-12-18_prd_challenge.md) demonstrate why.
+
+Challenging W2 also changes the ranking. Giving a verified requester control over one recipient removes the need for community-wide visibility. A scoped identity check introduces a separate authorization cost. Reject it if the operator cannot enforce the expiry, consent and reporting contract. Apply the same improvement to the strongest competing design. Written plus guidance then ties workshop plus guidance at 82. Offer the reusable answer first, allocate live time only to a demonstrated gap and test the need for the platform itself. The quota of 18 unobserved points remains unchanged. No finite set of these comparisons rules out future superior designs.

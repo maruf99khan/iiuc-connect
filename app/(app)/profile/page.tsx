@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { ProfileCover } from "@/components/profile/profile-cover";
 import { CountUp } from "@/components/motion/primitives";
-import { Portrait } from "@/components/ui/avatar";
+import { Avatar, Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { LinkButton } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -22,13 +22,55 @@ import { createClient } from "@/lib/supabase/server";
 import { isVerified } from "@/lib/verification/status";
 
 import { ProfileForm } from "./profile-form";
-import { YourSessionsAndEvents } from "./yours";
 
 export const metadata: Metadata = { title: "Your profile" };
 
+function ProfileSkeleton() {
+  return (
+    <div aria-hidden="true" className="flex flex-col gap-6">
+      <Skeleton className="min-h-20 rounded-2xl sm:min-h-24" />
+      <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
+        <Skeleton className="aspect-[10/11] max-w-36 rounded-tr-[2.75rem] sm:max-w-48 lg:max-w-none" />
+        <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-3 border-b border-border/65 pb-4">
+              <Skeleton className="h-9 w-56 rounded-lg" />
+              <div className="flex flex-wrap gap-2">
+                <Skeleton className="h-7 w-24 rounded-full" />
+                <Skeleton className="h-7 w-40 rounded-full" />
+              </div>
+              <div className="flex gap-3">
+                <Skeleton className="h-11 w-32 rounded-full" />
+                <Skeleton className="h-11 w-48 rounded-md" />
+              </div>
+            </div>
+            <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface p-6">
+              <div className="flex justify-between">
+                <Skeleton className="h-6 w-36 rounded-md" />
+                <Skeleton className="h-5 w-24 rounded-md" />
+              </div>
+              <Skeleton className="h-2.5 w-full rounded-full" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Skeleton className="h-20 rounded-2xl" />
+                <Skeleton className="h-20 rounded-2xl" />
+                <Skeleton className="h-20 rounded-2xl" />
+                <Skeleton className="h-20 rounded-2xl" />
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-col gap-6">
+            <Skeleton className="h-56 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ProfilePage({ searchParams }: PageProps<"/profile">) {
   return (
-    <Suspense fallback={<Page width="wide"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<ProfileSkeleton />}>
       <Profile searchParams={searchParams} />
     </Suspense>
   );
@@ -68,6 +110,15 @@ async function Profile({
               : undefined
           }
         />
+        <div className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-4">
+          <Avatar id={profile.id} name={profile.full_name} size={56} />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold tracking-wider text-muted uppercase">Saved profile</p>
+            <p className="font-bold">{profile.full_name}</p>
+            {profile.headline && <p className="text-sm text-muted">{profile.headline}</p>}
+            <p className="text-sm text-brand">{VISIBILITY_LABELS[visibilityOf(profile.visibility)].title}</p>
+          </div>
+        </div>
         {/* Keyed on the save time so the form remounts with the saved values. */}
         <ProfileForm
           key={profile.updated_at}
@@ -95,7 +146,6 @@ async function Profile({
   const filled = details.filter((d) => d.value);
   const missing = details.filter((d) => !d.value);
   const ratio = filled.length / details.length;
-  const graduate = profile.affiliation === "alumni";
   const visibility = VISIBILITY_LABELS[visibilityOf(profile.visibility)];
   const { data: groups, error: groupsError } = verified
     ? await supabase.rpc("my_groups").maybeSingle()
@@ -110,28 +160,46 @@ async function Profile({
         affiliation={profile.affiliation}
         isAdmin={profile.role === "admin"}
       />
-    <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <Portrait id={profile.id} name={profile.full_name} className="max-w-36 sm:max-w-48 lg:max-w-none" />
 
-      <div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="flex min-w-0 flex-col gap-8">
         {params.saved === "1" ? <Alert tone="success">Profile saved.</Alert> : null}
 
         <div className="flex flex-col gap-3">
-          <PageHeader motif="ring" title={profile.full_name || "Your profile"} />
+          <PageHeader bare motif="ring" title={profile.full_name || "Your profile"} />
           {verified ? (
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="brand" icon="shield-check">
                 Verified
               </Badge>
+              {missing.length === 0 ? (
+                <Badge tone="brand" icon="check">
+                  Profile complete
+                </Badge>
+              ) : (
+                <Badge tone="warn" icon="alert">
+                  Profile incomplete · {missing.length} needed
+                </Badge>
+              )}
               <p className="text-muted">{memberLine(profile)}</p>
             </div>
           ) : (
-            <Alert tone="info" title="Others cannot find you yet">
+            <Alert tone="info" title="Account not verified yet">
               Other members can find you once your IIUC affiliation is verified.{" "}
               <Link href="/verify">Verify your affiliation</Link>
             </Alert>
           )}
+          {verified && missing.length > 0 ? (
+            <p className="text-sm text-muted">
+              <span className="font-semibold text-warn">Needs:</span>{" "}
+              {missing.map((m) => m.label).join(", ")}.{" "}
+              <Link href="/profile?edit=1" className="font-semibold text-brand">
+                Complete now
+              </Link>
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-center gap-4">
             <LinkButton href="/profile?edit=1">Edit profile</LinkButton>
             {verified ? (
@@ -154,7 +222,7 @@ async function Profile({
             aria-valuemin={0}
             aria-valuemax={details.length}
             aria-valuenow={filled.length}
-            className="h-2.5 overflow-hidden rounded-full bg-white/10"
+            className="h-2.5 overflow-hidden rounded-full bg-border/65"
           >
             <div
               style={{ transform: `scaleX(${ratio})` }}
@@ -165,7 +233,7 @@ async function Profile({
             <ul className="cascade grid gap-3 sm:grid-cols-2">
               {missing.slice(0, 6).map((item) => (
                 <Card as="li" key={item.label} interactive padded={false} className="flex items-start gap-3 bg-background p-4">
-                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-white/25">
+                  <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-border">
                     <Icon name="plus" className="size-4" />
                   </span>
                   <div className="min-w-0">
@@ -245,9 +313,7 @@ async function Profile({
           </Card>
         ) : null}
 
-        {verified ? <YourSessionsAndEvents userId={user.id} /> : null}
-
-        <ul className="cascade grid gap-4 md:grid-cols-3 xl:grid-cols-1">
+        <ul className="cascade grid gap-4 md:grid-cols-2 xl:grid-cols-1">
           <Card as="li" className="flex flex-col gap-2">
             <Icon name="user" className="size-6 text-brand" />
             <h2 className="text-lg font-bold">Who can find you</h2>
@@ -257,37 +323,19 @@ async function Profile({
               Change this
             </Link>
           </Card>
-          <Card as="li" className="flex flex-col gap-2">
-            <Icon name="shield-check" className="size-6 text-brand" />
-            <h2 className="text-lg font-bold">Verification</h2>
-            <p className="font-semibold">{verified ? "Verified" : "Not verified yet"}</p>
-            <p className="text-sm text-muted">
-              {verified
-                ? "Your name, department and batch come from your verified details."
-                : "Send your details and a document, and an admin will check them."}
-            </p>
-            <Link href="/verify" className="mt-auto pt-2 text-sm">
-              {verified ? "See your verification" : "Verify your affiliation"}
-            </Link>
-          </Card>
-          <Card as="li" className="flex flex-col gap-2">
-            <Icon name="calendar" className="size-6 text-brand" />
-            <h2 className="text-lg font-bold">Mentoring</h2>
-            <p className="font-semibold">{!verified ? "After verification" : graduate ? "Offer your time" : "Ask for advice"}</p>
-            <p className="text-sm text-muted">
-              {!verified
-                ? "Mentoring opens once you are verified."
-                : graduate
-                  ? "Set weekly time windows so students can ask for a session."
-                  : "Pick a graduate marked Open to mentor and ask for 15, 20 or 30 minutes."}
-            </p>
-            <Link
-              href={!verified ? "/verify" : graduate ? "/sessions" : "/directory"}
-              className="mt-auto pt-2 text-sm"
-            >
-              {!verified ? "Verify first" : graduate ? "Open Mentoring" : "Find a mentor"}
-            </Link>
-          </Card>
+          {!verified ? (
+            <Card as="li" className="flex flex-col gap-2">
+              <Icon name="shield-check" className="size-6 text-brand" />
+              <h2 className="text-lg font-bold">Verification</h2>
+              <p className="font-semibold">Not verified yet</p>
+              <p className="text-sm text-muted">
+                Send your details and a document, and an admin will check them.
+              </p>
+              <Link href="/verify" className="mt-auto pt-2 text-sm">
+                Verify your affiliation
+              </Link>
+            </Card>
+          ) : null}
         </ul>
         <p className="border-t border-border pt-4 text-sm xl:hidden">
           <Link href="/profile/delete" className="inline-flex min-h-11 items-center">Delete your account</Link>

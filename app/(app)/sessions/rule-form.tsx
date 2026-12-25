@@ -18,9 +18,9 @@ export function RuleForm() {
   const err = (f: MentorshipField) => state.fieldErrors?.[f]?.[0];
 
   return (
-    <form action={formAction} className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
+    <form action={formAction} className="flex flex-col gap-4">
       {state.message ? (
-        <p role="alert" className="col-span-full text-sm leading-6 text-danger">
+        <p role="alert" className="text-sm leading-6 text-danger">
           {state.message}
         </p>
       ) : null}
@@ -39,12 +39,13 @@ export function RuleForm() {
           ))}
         </select>
       </Field>
-        <Field id={`${id}-from`} label="From" hint="Bangladesh time" hintBelow error={err("startTime")}>
+      <div className="grid grid-cols-2 gap-4">
+        <Field id={`${id}-from`} label="From" error={err("startTime")}>
           <select
             id={`${id}-from`}
             name="startTime"
             defaultValue={state.values?.startTime ?? "09:00"}
-            {...aria(`${id}-from`, err("startTime"), true)}
+            {...aria(`${id}-from`, err("startTime"), false)}
             className="field"
           >
             {TIME_OPTIONS.map((t) => (
@@ -54,12 +55,12 @@ export function RuleForm() {
             ))}
           </select>
         </Field>
-        <Field id={`${id}-to`} label="To" hint="Bangladesh time" hintBelow error={err("endTime")}>
+        <Field id={`${id}-to`} label="To" error={err("endTime")}>
           <select
             id={`${id}-to`}
             name="endTime"
             defaultValue={state.values?.endTime ?? "11:00"}
-            {...aria(`${id}-to`, err("endTime"), true)}
+            {...aria(`${id}-to`, err("endTime"), false)}
             className="field"
           >
             {TIME_OPTIONS.map((t) => (
@@ -69,9 +70,13 @@ export function RuleForm() {
             ))}
           </select>
         </Field>
-      <button type="submit" disabled={pending} className="button button-primary whitespace-nowrap lg:mt-7">
-        {pending ? "Adding…" : "Add this window"}
-      </button>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <p className="text-xs text-muted">All times are Bangladesh time.</p>
+        <button type="submit" disabled={pending} className="button button-primary whitespace-nowrap">
+          {pending ? "Adding…" : "Add this window"}
+        </button>
+      </div>
     </form>
   );
 }

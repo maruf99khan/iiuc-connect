@@ -13,6 +13,7 @@ import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
 import { Icon } from "@/components/ui/icons";
 import { Segmented } from "@/components/ui/nav";
 import { PageHeader } from "@/components/ui/page-header";
+import { HeaderCardSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { dhakaToday, notPastClosing, takesApplications } from "@/lib/jobs/closing";
 import { JOB_TYPE_LABEL } from "@/lib/jobs/schemas";
@@ -55,14 +56,34 @@ export default function JobsPage({ searchParams }: PageProps<"/jobs">) {
 function JobsSkeleton() {
   return (
     <>
-      <PageHeader motif="stairs" title="Jobs" description={DESCRIPTION} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-40 rounded-2xl" />
+      <HeaderCardSkeleton withAction />
+      <div aria-hidden="true" className="flex flex-col gap-5">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-7 w-32 rounded-lg" />
+          <Skeleton className="h-4 w-16 rounded-md" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Skeleton className="h-10 w-20 rounded-full" />
+          <Skeleton className="h-10 w-28 rounded-full" />
+          <Skeleton className="h-10 w-28 rounded-full" />
+          <Skeleton className="h-10 w-28 rounded-full" />
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="flex gap-5 rounded-2xl border border-border bg-surface p-5">
+              <Skeleton className="h-24 w-20 shrink-0 rounded-xl rounded-tr-3xl sm:w-24" />
+              <div className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-6 w-3/4 rounded-md" />
+                <Skeleton className="h-4 w-1/2 rounded-md" />
+                <div className="mt-1 flex flex-wrap gap-2">
+                  <Skeleton className="h-6 w-20 rounded-full" />
+                  <Skeleton className="h-5 w-24 rounded-md" />
+                  <Skeleton className="h-5 w-28 rounded-md" />
+                </div>
+              </div>
+            </div>
           ))}
         </div>
-        <Skeleton className="h-64 rounded-2xl" />
       </div>
     </>
   );
@@ -126,84 +147,80 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
   const mineJobs = mine.data ?? [];
   const applied = applications.data ?? [];
 
-  const panel = (
+  const hasPanel = applied.length > 0 || mineJobs.length > 0 || Boolean(applications.error);
+
+  const howPopover = verified ? (
+    <details className="group relative max-md:open:w-full">
+      <summary
+        aria-label="How applying works"
+        title="How applying works"
+        className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-border bg-surface text-muted transition-colors marker:hidden hover:text-foreground [&::-webkit-details-marker]:hidden"
+      >
+        <Icon name="info" className="size-4" />
+      </summary>
+      <div className="mt-2 w-80 max-w-full rounded-2xl border border-border bg-surface p-4 text-sm shadow-lift md:absolute md:left-0 md:z-30 md:w-80 md:max-w-[45vw]">
+        <p className="font-bold text-foreground">How applying works</p>
+        <ol className="mt-2.5 flex list-decimal flex-col gap-1.5 pl-4 text-xs leading-relaxed text-muted">
+          <li>Open a job and read it through.</li>
+          <li>Add a short message and a PDF CV (both optional, up to 2 MB).</li>
+          <li>Only the graduate who posted it sees your message and CV.</li>
+          <li>You are told in Notifications when shortlisted or not taken forward.</li>
+        </ol>
+      </div>
+    </details>
+  ) : null;
+
+  const panel = hasPanel ? (
     <>
-      <section aria-labelledby="applied-heading">
-        <h2 id="applied-heading" className="text-lg font-bold">
-          Your applications
-        </h2>
-        {applications.error ? (
-          <div className="mt-3">
-            <Alert tone="danger">{LOAD_ERROR}</Alert>
-          </div>
-        ) : applied.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">You have not applied to a job yet.</p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-3">
-            {applied.map((a) => {
-              const state = APPLICATION[a.status] ?? { text: a.status, tone: "neutral" as Tone };
-              return (
-                <li key={a.id} className="flex flex-col gap-2 rounded-xl bg-background p-3">
-                  {a.job ? (
-                    <Link
-                      href={`/jobs/${a.job.id}`}
-                      className="text-sm font-semibold break-words text-foreground"
-                    >
-                      {a.job.title} at {a.job.company}
-                    </Link>
-                  ) : (
-                    <p className="text-sm font-semibold">A job that is no longer open</p>
-                  )}
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge tone={state.tone}>{state.text}</Badge>
-                    {a.status === "submitted" || a.status === "shortlisted" ? (
-                      <form action={withdrawApplication}>
-                        <input type="hidden" name="applicationId" value={a.id} />
-                        <button type="submit" className="button button-quiet min-h-11 px-4 text-sm">
-                          Withdraw
-                        </button>
-                      </form>
-                    ) : null}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
-
-      {verified ? (
-        <section aria-labelledby="how-apply-heading" className="border-t border-border pt-6">
-          <h2 id="how-apply-heading" className="text-lg font-bold">
-            How applying works
+      {applications.error || applied.length > 0 ? (
+        <section aria-labelledby="applied-heading">
+          <h2 id="applied-heading" className="text-lg font-bold">
+            Your applications
           </h2>
-          <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5 text-sm text-muted">
-            <li>Open a job and read it through.</li>
-            <li>Add a short message and a PDF CV (both optional, CV up to 2 MB).</li>
-            <li>The person who posted it sees your name, message and profile. Only they can open your CV.</li>
-            <li>You are told in Notifications when it is shortlisted or not taken forward.</li>
-          </ol>
-        </section>
-      ) : null}
-
-      {canPost && mineJobs.length === 0 ? (
-        <section aria-labelledby="post-first-heading" className="border-t border-border pt-6">
-          <h2 id="post-first-heading" className="text-lg font-bold">
-            Hiring?
-          </h2>
-          <p className="mt-2 text-sm text-muted">
-            Post a job or internship for IIUC students and graduates. You choose who to shortlist.
-          </p>
-          <div className="mt-3">
-            <LinkButton href="/jobs/new" variant="quiet" icon="plus">
-              Post a job
-            </LinkButton>
-          </div>
+          {applications.error ? (
+            <div className="mt-3">
+              <Alert tone="danger">{LOAD_ERROR}</Alert>
+            </div>
+          ) : (
+            <ul className="mt-3 flex flex-col gap-3">
+              {applied.map((a) => {
+                const state = APPLICATION[a.status] ?? { text: a.status, tone: "neutral" as Tone };
+                return (
+                  <li key={a.id} className="flex flex-col gap-2 rounded-xl bg-background p-3">
+                    {a.job ? (
+                      <Link
+                        href={`/jobs/${a.job.id}`}
+                        className="text-sm font-semibold break-words text-foreground"
+                      >
+                        {a.job.title} at {a.job.company}
+                      </Link>
+                    ) : (
+                      <p className="text-sm font-semibold">A job that is no longer open</p>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge tone={state.tone}>{state.text}</Badge>
+                      {a.status === "submitted" || a.status === "shortlisted" ? (
+                        <form action={withdrawApplication}>
+                          <input type="hidden" name="applicationId" value={a.id} />
+                          <button type="submit" className="button button-quiet min-h-11 px-4 text-sm">
+                            Withdraw
+                          </button>
+                        </form>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
       ) : null}
 
       {mineJobs.length > 0 ? (
-        <section aria-labelledby="posted-heading" className="border-t border-border pt-6">
+        <section
+          aria-labelledby="posted-heading"
+          className={applied.length > 0 || applications.error ? "border-t border-border pt-6" : ""}
+        >
           <h2 id="posted-heading" className="text-lg font-bold">
             Jobs you posted
           </h2>
@@ -225,13 +242,15 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
         </section>
       ) : null}
     </>
-  );
+  ) : null;
 
   return (
     <>
-      <PageHeader motif="stairs"
+      <PageHeader
+        motif="stairs"
         title="Jobs"
         description={DESCRIPTION}
+        info={howPopover}
         actions={
           canPost ? (
             <LinkButton href="/jobs/new" icon="plus">
@@ -246,94 +265,103 @@ async function Jobs({ searchParams }: Pick<PageProps<"/jobs">, "searchParams">) 
         <Alert tone="danger">That did not work. Reload the page and try again.</Alert>
       ) : null}
 
-      <SidePanelLayout panel={panel} panelLabel="Your activity">
-        <section aria-labelledby="open-heading" className="flex flex-col gap-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="open-heading" className="text-xl font-bold">
-              Open jobs
-            </h2>
-            {verified && !open.error ? (
-              <p className="text-sm font-semibold text-muted tabular-nums">{shown.length} open</p>
+      {(() => {
+        const openSection = (
+          <section aria-labelledby="open-heading" className="flex flex-col gap-6">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="open-heading" className="text-xl font-bold">
+                Open jobs
+              </h2>
+              {verified && !open.error ? (
+                <p className="text-sm font-semibold text-muted tabular-nums">{shown.length} open</p>
+              ) : null}
+            </div>
+            {verified && !open.error && kinds.length > 1 ? (
+              <Segmented
+                label="Job type"
+                options={[
+                  { label: "All", href: "/jobs", active: kind === null, count: jobs.length },
+                  ...kinds.map((k) => ({
+                    label: JOB_TYPE_LABEL[k.key],
+                    href: `/jobs?type=${k.key}`,
+                    active: kind === k.key,
+                    count: k.count,
+                  })),
+                ]}
+              />
             ) : null}
-          </div>
-          {verified && !open.error && kinds.length > 1 ? (
-            <Segmented
-              label="Job type"
-              options={[
-                { label: "All", href: "/jobs", active: kind === null, count: jobs.length },
-                ...kinds.map((k) => ({
-                  label: JOB_TYPE_LABEL[k.key],
-                  href: `/jobs?type=${k.key}`,
-                  active: kind === k.key,
-                  count: k.count,
-                })),
-              ]}
-            />
-          ) : null}
-          {open.error ? (
-            <Alert tone="danger">{LOAD_ERROR}</Alert>
-          ) : !verified ? (
-            <VerifyFirst title="Jobs are for verified members" description="Verify your IIUC affiliation to see and apply to jobs." />
-          ) : shown.length === 0 ? (
-            <EmptyState
-              icon="briefcase"
-              title={kind ? "No jobs of this type" : "No open jobs yet"}
-              description={kind ? "Try another type, or see all jobs." : "Graduates post jobs as they hear of them. Check again soon."}
-              action={kind ? <LinkButton href="/jobs" variant="quiet">See all jobs</LinkButton> : undefined}
-            />
-          ) : (
-            <MovingList className="flex flex-col gap-3">
-              {shown.map((job) => (
-                <Reveal as="li" from="rise" key={job.id}>
-                <div
-                  data-glow=""
-                  className="glow-card group relative flex gap-5 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-300 hover:border-brand/50 hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
-                >
-                  {/* Portrait fills its box, so the box sets the size. */}
-                  <div className="w-20 shrink-0 self-start sm:w-24">
-                    <Portrait
-                      id={job.company}
-                      name={job.company}
-                      className="rounded-tr-3xl [&_span]:text-2xl"
-                    />
-                  </div>
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <h3 className="text-xl leading-snug font-extrabold break-words">
-                      <Link
-                        href={`/jobs/${job.id}`}
-                        className="font-extrabold text-foreground no-underline after:absolute after:inset-0 group-hover:underline"
-                      >
-                        {job.title}
-                      </Link>
-                    </h3>
-                    <p className="break-words text-muted">{job.company}</p>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
-                      <Badge tone="ink">{JOB_TYPE_LABEL[job.job_type]}</Badge>
-                      {job.location ? (
+            {open.error ? (
+              <Alert tone="danger">{LOAD_ERROR}</Alert>
+            ) : !verified ? (
+              <VerifyFirst title="Jobs are for verified members" description="Verify your IIUC affiliation to see and apply to jobs." />
+            ) : shown.length === 0 ? (
+              <EmptyState
+                icon="briefcase"
+                title={kind ? "No jobs of this type" : "No open jobs yet"}
+                description={kind ? "Try another type, or see all jobs." : "Graduates post jobs as they hear of them. Check again soon."}
+                action={kind ? <LinkButton href="/jobs" variant="quiet">See all jobs</LinkButton> : undefined}
+              />
+            ) : (
+              <MovingList className={hasPanel ? "flex flex-col gap-3" : "grid gap-4 md:grid-cols-2"}>
+                {shown.map((job) => (
+                  <Reveal as="li" from="rise" key={job.id}>
+                  <div
+                    data-glow=""
+                    className="listing-card glow-card group relative flex h-full gap-5 rounded-2xl border border-border bg-surface p-4 transition-[border-color,box-shadow] duration-300 hover:border-brand/50 hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand sm:p-5"
+                  >
+                    {/* Portrait fills its box, so the box sets the size. */}
+                    <div className="w-20 shrink-0 self-start sm:w-24">
+                      <Portrait
+                        id={job.company}
+                        name={job.company}
+                        className="rounded-tr-3xl [&_span]:text-2xl"
+                      />
+                    </div>
+                    <div className="flex min-w-0 flex-col gap-1">
+                      <h3 className="text-xl leading-snug font-extrabold break-words">
+                        <Link
+                          href={`/jobs/${job.id}`}
+                          className="font-extrabold text-foreground no-underline after:absolute after:inset-0 group-hover:underline"
+                        >
+                          {job.title}
+                        </Link>
+                      </h3>
+                      <p className="break-words text-muted">{job.company}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+                        <Badge tone="ink">{JOB_TYPE_LABEL[job.job_type]}</Badge>
+                        {job.location ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Icon name="map-pin" className="size-4" />
+                            {job.location}
+                          </span>
+                        ) : null}
                         <span className="inline-flex items-center gap-1">
-                          <Icon name="map-pin" className="size-4" />
-                          {job.location}
+                          <Icon name="clock" className="size-4" />
+                          Posted {relativeTime(job.created_at)}
                         </span>
-                      ) : null}
-                      <span className="inline-flex items-center gap-1">
-                        <Icon name="clock" className="size-4" />
-                        Posted {relativeTime(job.created_at)}
-                      </span>
-                      {job.closes_on ? (
-                        <span className="inline-flex items-center gap-1">
-                          <Icon name="calendar" className="size-4" />
-                          Apply by {formatDay(job.closes_on)}
-                        </span>
-                      ) : null}
+                        {job.closes_on ? (
+                          <span className="inline-flex items-center gap-1 font-semibold text-brand">
+                            <Icon name="calendar" className="size-4" />
+                            Apply by {formatDay(job.closes_on)}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
-                </div>
-                </Reveal>
-              ))}
-            </MovingList>
-          )}
-        </section>
-      </SidePanelLayout>
+                  </Reveal>
+                ))}
+              </MovingList>
+            )}
+          </section>
+        );
+        return panel ? (
+          <SidePanelLayout panel={panel} panelLabel="Your activity">
+            {openSection}
+          </SidePanelLayout>
+        ) : (
+          openSection
+        );
+      })()}
     </>
   );
 }

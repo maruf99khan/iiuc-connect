@@ -1,7 +1,10 @@
+import "./network.css";
 import Link from "next/link";
 
 import { Reveal } from "@/components/motion/primitives";
-import { Portrait } from "@/components/ui/avatar";
+import { ArrowUpRight } from "lucide-react";
+import { avatarTint } from "@/lib/ui/avatar";
+import { Avatar, Portrait } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { workLine } from "@/lib/directory/format";
 import { cn } from "@/lib/ui/cn";
@@ -30,19 +33,23 @@ const SHOWN_SKILLS = 3;
 export function MemberCard({
   member,
   mentoring = false,
+  query = "",
   row = false,
 }: {
   member: Member;
   mentoring?: boolean;
+  query?: string;
   row?: boolean;
 }) {
-  const work = workLine(member);
+  const work = workLine(row ? member : { ...member, location: null });
   const alumni = member.affiliation === "alumni";
   const batch = [member.department, member.batch ? `batch ${member.batch}` : null]
     .filter(Boolean)
     .join(" · ");
+  const match = member.skills.find((skill) => query.trim() && skill.toLowerCase() === query.trim().toLowerCase());
+  const skills = match ? [match, ...member.skills.filter((s) => s !== match)] : member.skills;
   const open = mentoring ? (
-    <span className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold text-forest">
+    <span className="inline-flex rounded-full border border-brand/40 bg-brand/15 px-3 py-1 text-xs font-bold text-brand-strong">
       Open to mentor
     </span>
   ) : null;
@@ -90,17 +97,27 @@ export function MemberCard({
       </div>
     </Reveal>
   ) : (
-    <Reveal as="li" from="rise">
-      <div className={cn(frame, "flex flex-col items-start gap-1 rounded-md rounded-tr-[2.75rem]")}>
-        <Portrait
-          id={member.id}
-          name={member.full_name}
-          className="transition-[translate,box-shadow] duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lift"
-        >
-          {open}
-        </Portrait>
-        {details}
+    <li className="network-card" data-glow="" data-tint={avatarTint(member.id)}>
+      <Avatar id={member.id} name={member.full_name} size={56} className="network-avatar" />
+      <div className="min-w-0">
+        <h3>
+          <Link href={`/members/${member.id}`} prefetch={false}>{member.full_name}</Link>
+        </h3>
+        <p>{member.headline || work}</p>
+        {member.headline && work && !member.headline.toLowerCase().includes(work.toLowerCase()) && <p className="text-muted">{work}</p>}
+        <p className="text-[.84rem] text-muted">{[batch, member.location].filter(Boolean).join(" · ")}</p>
       </div>
-    </Reveal>
+      {skills.length > 0 && (
+        <div className="network-skills">
+          {skills.slice(0, SHOWN_SKILLS).map((skill) => (
+            <span key={skill} data-match={skill === match}>{skill}</span>
+          ))}
+        </div>
+      )}
+      <div className="network-card-footer">
+        <span className="text-muted">{mentoring ? <><i /> Open to mentor</> : alumni ? "Graduate" : "Student"}</span>
+        <span className="inline-flex items-center gap-1 font-semibold text-brand">View profile <ArrowUpRight size={16} /></span>
+      </div>
+    </li>
   );
 }

@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       announcement_posters: {
@@ -20,6 +45,7 @@ export type Database = {
           added_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string | null
@@ -32,9 +58,16 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "announcement_posters_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "announcement_posters_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -48,6 +81,7 @@ export type Database = {
           id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string
           body: string
@@ -77,6 +111,7 @@ export type Database = {
           batch: string
           body: string
           created_at: string
+          deleted_at: string | null
           department: string
           id: string
           removed_at: string | null
@@ -89,6 +124,7 @@ export type Database = {
           batch: string
           body: string
           created_at?: string
+          deleted_at?: string | null
           department: string
           id?: string
           removed_at?: string | null
@@ -100,6 +136,7 @@ export type Database = {
           batch?: string
           body?: string
           created_at?: string
+          deleted_at?: string | null
           department?: string
           id?: string
           removed_at?: string | null
@@ -769,6 +806,7 @@ export type Database = {
           id: string
           kind: Database["public"]["Enums"]["notification_kind"]
           link: string
+          pushed_at: string | null
           read_at: string | null
           user_id: string
         }
@@ -781,6 +819,7 @@ export type Database = {
           id?: string
           kind: Database["public"]["Enums"]["notification_kind"]
           link: string
+          pushed_at?: string | null
           read_at?: string | null
           user_id: string
         }
@@ -792,6 +831,7 @@ export type Database = {
           id?: string
           kind?: Database["public"]["Enums"]["notification_kind"]
           link?: string
+          pushed_at?: string | null
           read_at?: string | null
           user_id?: string
         }
@@ -1002,6 +1042,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth_key: string
           created_at?: string
@@ -1505,6 +1546,16 @@ export type Database = {
           link: string
         }[]
       }
+      claim_pushes: {
+        Args: { p_limit?: number; p_secret: string }
+        Returns: {
+          auth_key: string
+          endpoint: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          link: string
+          p256dh: string
+        }[]
+      }
       close_report: {
         Args: { p_note: string; p_report: string }
         Returns: undefined
@@ -1540,6 +1591,7 @@ export type Database = {
         Args: { p_approve: boolean; p_event: string; p_note?: string }
         Returns: undefined
       }
+      delete_chat_message: { Args: { p_id: string }; Returns: undefined }
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: string }
       directory_differences: {
         Args: Record<PropertyKey, never>
@@ -1561,6 +1613,10 @@ export type Database = {
           field: string
           value: string
         }[]
+      }
+      drop_push_subscription: {
+        Args: { p_endpoint: string; p_secret: string }
+        Returns: undefined
       }
       event_people: {
         Args: { p_event: string }
@@ -1944,6 +2000,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       affiliation: ["student", "alumni"],

@@ -3,10 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Segmented } from "@/components/ui/nav";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { ChatSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { chatHref, parseKind, readers } from "@/lib/chat/chat";
 import { createClient } from "@/lib/supabase/server";
@@ -19,14 +20,7 @@ export const metadata: Metadata = { title: "Chat" };
 
 export default function ChatPage({ searchParams }: PageProps<"/chat">) {
   return (
-    <Suspense
-      fallback={
-        <Page width="reading">
-          <PageHeader title="Chat" />
-          <Skeleton className="h-96 rounded-2xl" />
-        </Page>
-      }
-    >
+    <Suspense fallback={<ChatSkeleton />}>
       <Chat searchParams={searchParams} />
     </Suspense>
   );
@@ -73,19 +67,21 @@ async function Chat({ searchParams }: Pick<PageProps<"/chat">, "searchParams">) 
 
   return (
     <Page width="reading">
-      <PageHeader title="Chat" />
-      <Segmented
-        label="Your groups"
-        options={[
-          { label: `Section ${section_letter}`, href: chatHref("section"), active: kind === "section" },
-          {
-            label: `Batch ${batch}, ${section_gender === "F" ? "women" : "men"}`,
-            href: chatHref("batch"),
-            active: kind === "batch",
-          },
-        ]}
-      />
-      <p className="-mt-1 text-sm text-muted">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <PageHeader title="Chat" />
+        <Segmented
+          label="Your groups"
+          options={[
+            { label: `Section ${section_letter}`, href: chatHref("section"), active: kind === "section" },
+            {
+              label: `Batch ${batch}, ${section_gender === "F" ? "women" : "men"}`,
+              href: chatHref("batch"),
+              active: kind === "batch",
+            },
+          ]}
+        />
+      </div>
+      <p className="-mt-2 text-xs text-muted">
         Only {readers(kind, group)} can read this. An admin reads a message only when someone reports it.
       </p>
       {first.error ? (

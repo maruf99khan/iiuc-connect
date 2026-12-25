@@ -2,65 +2,23 @@ import type { Metadata } from "next";
 
 import { faqGroups } from "@/components/content/faq-data";
 import { FaqList } from "@/components/ui/faq";
+import { AudienceSpotlight } from "@/components/landing/audience-spotlight";
 import { JobsDemo, NotifyDemo, PrivacyDemo, RequestDemo, SearchDemo } from "@/components/landing/demos";
 import { GlobeHero } from "@/components/landing/globe-hero";
+import { HowItWorksStage } from "@/components/landing/how-it-works-stage";
 import { RouteLink } from "@/components/landing/route-link";
-import { Headline, Live, PinnedScene, Reveal, Scene, Tilt } from "@/components/motion/primitives";
+import { TrustStack3D } from "@/components/landing/trust-stack-3d";
+import { Headline, Live, Reveal, Scene, Tilt } from "@/components/motion/primitives";
 import { JoinButton } from "@/components/shell/account-link";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
 import { SkipLink } from "@/components/shell/skip-link";
 import { LinkButton } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icons";
 
 export const metadata: Metadata = {
   description:
     "A verified network for students and graduates of International Islamic University Chittagong: find people by skill, book a 30-minute mentorship session, see jobs.",
 };
-
-const steps = [
-  {
-    title: "Prove you belong",
-    body: "Sign up, confirm your email, then send your IIUC details and a document that shows them. An admin reviews it before other members can find you.",
-  },
-  {
-    title: "Find the right person",
-    body: "Search by name, skill, company or department. Results are ranked best match first, and a small typo still finds them.",
-  },
-  {
-    title: "Book a short session",
-    body: "Pick a free time from a graduate, choose 15, 20 or 30 minutes, send a short request, and get a meeting link when they accept.",
-  },
-] as const;
-
-const audiences = [
-  {
-    title: "For students",
-    lead: "Ask someone who has been where you are going.",
-    points: [
-      "Search graduates by skill, company or department",
-      "Request a 15, 20 or 30 minute session",
-      "Apply to jobs, with an optional CV",
-      "Verify with your student ID card",
-    ],
-  },
-  {
-    title: "For graduates",
-    lead: "Be found, and be useful.",
-    points: [
-      "Choose who sees your profile",
-      "Offer weekly time windows, with a weekly limit",
-      "Post jobs and shortlist the people who apply",
-      "Verify with a certificate or transcript: no IIUC mailbox needed",
-    ],
-  },
-] as const;
-
-const trust = [
-  { icon: "shield-check", title: "Checked by a person", body: "An admin compares your document with your details before other members can find you." },
-  { icon: "clock", title: "Recorded permanently", body: "Every change of verification status is written to a log that nobody can edit." },
-  { icon: "building", title: "Built into the database", body: "The rules about who can see what are part of the database itself, not only of the screens." },
-] as const;
 
 const TEASER = [
   "Who can use IIUC Connect?",
@@ -70,14 +28,14 @@ const TEASER = [
 ];
 const teaser = faqGroups.flatMap((group) => group.items).filter((item) => TEASER.includes(item.q));
 
-/** Glass tile used by the closing bento. `data-glow` gives it the pointer spotlight. */
-const tile = "glow-card rounded-2xl border border-white/12 bg-white/[0.04] p-6 sm:p-8";
+/** Scoped editorial card surface used by the landing tools bento. `data-glow` adds pointer spotlight. */
+const tile = "glow-card rounded-2xl border border-border bg-surface/75 p-6 shadow-card sm:p-8";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-1 flex-col bg-background">
+    <div className="dark-art flex flex-1 flex-col bg-background">
       <SkipLink />
-      <SiteHeader />
+      <SiteHeader landing />
       {/* The page's one heading is in the hero, so the hero is part of the main content. */}
       <main id="main">
         <GlobeHero
@@ -88,15 +46,15 @@ export default function HomePage() {
                 Verified IIUC community
               </p>
               <h1 className="text-4xl leading-[1.04] font-extrabold text-white [text-shadow:0_2px_24px_rgb(6_26_16/0.9)] sm:text-6xl lg:text-7xl">
-                Connect with
+                Find your people
                 <br />
-                <span className="text-leaf">IIUC alumni.</span>
+                <span className="display-script">at IIUC.</span>
                 <br />
                 Build what&apos;s next.
               </h1>
-              <p className="max-w-xl text-base text-white [text-shadow:0_1px_12px_rgb(6_26_16/0.95)] sm:text-lg">
-                A verified network for students and graduates of International Islamic University
-                Chittagong. Find people by skill, book a mentor and see jobs.
+              <p className="max-w-xl text-pretty text-base text-white [text-shadow:0_1px_12px_rgb(6_26_16/0.95)] sm:text-lg">
+                Verified CSE students and graduates for mentoring, opportunities, and lifelong
+                community.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 <JoinButton
@@ -136,212 +94,151 @@ export default function HomePage() {
         />
 
         <div className="overflow-x-clip">
-          {/*
-            Below the globe the page keeps its themes: places joined by a route. The line that links
-            the three steps draws itself as you scroll (--draw, set by Scene), and each step lights as
-            the line reaches it. The same dots-and-routes language as the globe, at page scale.
-          */}
-          <PinnedScene
-            pin={260}
-            aria-labelledby="how-heading"
-            className="parallax-dots relative bg-forest"
-          >
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-0 h-40 bg-linear-to-b from-forest-deep to-transparent" />
-            <div className="relative z-10 px-[max(1rem,calc((100%-72rem)/2+1.5rem))]">
-              <Headline id="how-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
-                How it works
-              </Headline>
-              <ol className="mt-10 grid gap-6 md:mt-12 md:grid-cols-3">
-                {steps.map((step, i) => (
-                  <Reveal
-                    as="li"
-                    key={step.title}
-                    delay={i * 110}
-                    style={{ "--k": i }}
-                    className="route-step relative rounded-2xl border p-4 sm:p-7"
-                  >
-                    {i < steps.length - 1 ? <span aria-hidden="true" className="route-seg" /> : null}
-                    <span className="route-node flex size-10 items-center justify-center rounded-full text-lg font-extrabold tabular-nums sm:size-12 sm:text-xl" aria-hidden="true">
-                      {i + 1}
-                    </span>
-                    <h3 className="mt-3 text-lg font-bold sm:mt-4 sm:text-xl">{step.title}</h3>
-                    <p className="route-body mt-2 text-base text-muted sm:text-lg">{step.body}</p>
-                  </Reveal>
-                ))}
-              </ol>
-              <p aria-hidden="true" className="pin-hint mt-8 flex items-center gap-2 text-sm font-semibold text-muted">
-                <Icon name="chevron-down" className="size-5 animate-bounce" />
-                Keep scrolling and the line follows
-              </p>
-            </div>
-          </PinnedScene>
+          <div aria-hidden="true" className="h-10 bg-forest-deep sm:h-16" />
 
-          <div className="bg-linear-to-b from-forest to-background">
+          <HowItWorksStage />
+
+          <div className="bg-linear-to-b from-surface/55 via-background/80 to-background py-8 sm:py-14">
             <RouteLink />
           </div>
 
           {/*
-            Two small working models, each doing what the words beside it describe: a misspelt search
-            that still finds people, and a time chosen and a request sent. Each plays once on arrival.
+            L4.1: Two alternating 5/7 rows on desktop (heading -> purpose -> example on phones),
+            sharing the same fictional graduate across discovery and mentoring.
           */}
-          <Scene className="scene drift page-glow py-20 sm:py-28">
-            <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 sm:px-6">
-              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-                <Reveal from="left">
-                  <Headline className="text-3xl font-extrabold sm:text-4xl">People you can trust</Headline>
-                  <p className="mt-4 max-w-lg text-lg text-muted">
-                    Every member has sent proof of their IIUC affiliation, and an admin has checked it.
-                    Search puts the best match first and forgives small typos, so a misspelt skill still
-                    finds the people who have it.
+          <Scene className="scene drift page-glow py-20 sm:py-32">
+            <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col gap-24 px-4 sm:gap-36 sm:px-6">
+              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                <Reveal from="left" className="lg:col-span-5">
+                  <p className="text-sm font-semibold tracking-[0.06em] text-brand">Member search</p>
+                  <Headline className="mt-2 text-3xl font-extrabold sm:text-4xl">
+                    Find verified people by skill
+                  </Headline>
+                  <p className="mt-3 max-w-md text-base text-muted sm:text-lg">
+                    Search by skill, company, or role. Results rank verified matches first and still
+                    find the right graduate when a word is slightly misspelt.
                   </p>
                 </Reveal>
-                <Reveal from="right" delay={120}>
+                <Reveal from="right" delay={100} className="lg:col-span-7">
                   <SearchDemo />
                 </Reveal>
               </div>
 
-              <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-                <Reveal from="scale" className="order-2 lg:order-1">
-                  <RequestDemo />
-                </Reveal>
-                <Reveal from="up" delay={120} className="order-1 lg:order-2">
-                  <Headline className="text-3xl font-extrabold sm:text-4xl">Mentorship that fits a busy week</Headline>
-                  <p className="mt-4 max-w-lg text-lg text-muted">
-                    Graduates publish the times they are free. You choose a time and say what you want to
-                    talk about. They accept with a meeting link, and after the session each side can leave
-                    feedback.
+              <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+                <Reveal from="up" className="order-1 lg:order-2 lg:col-span-5">
+                  <p className="text-sm font-semibold tracking-[0.06em] text-brand">Mentoring</p>
+                  <Headline className="mt-2 text-3xl font-extrabold sm:text-4xl">
+                    Book a short slot that fits your week
+                  </Headline>
+                  <p className="mt-3 max-w-md text-base text-muted sm:text-lg">
+                    Pick an open Dhaka time window, send a concise topic, and wait for the graduate
+                    to confirm with a meeting link.
                   </p>
+                </Reveal>
+                <Reveal from="scale" delay={100} className="order-2 lg:order-1 lg:col-span-7">
+                  <RequestDemo />
                 </Reveal>
               </div>
             </div>
           </Scene>
 
-          <RouteLink shape="tick" />
+          <div className="py-8 sm:py-14">
+            <RouteLink shape="tick" />
+          </div>
 
-          {/* The rest of the product as one bento: three tiles of different weight, each with a live model. */}
-          <section aria-labelledby="also-heading" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-            <Headline id="also-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
-              And the rest of what a network needs
-            </Headline>
-            <div className="mt-12 grid gap-4 md:grid-cols-6">
-              <Tilt className="md:col-span-4">
-              <Reveal from="left" data-glow="" className={`${tile} h-full`}>
-                <Live className="grid h-full gap-6 lg:grid-cols-2 lg:content-center lg:items-center">
-                  <div>
-                    <h3 className="text-xl font-bold">A jobs board</h3>
-                    <p className="mt-2 text-lg text-muted">
-                      Graduates post openings. Verified members apply with an optional message and CV, and the
-                      graduate who posted the job shortlists or turns down each application.
-                    </p>
-                  </div>
-                  <JobsDemo />
-                </Live>
-              </Reveal>
-              </Tilt>
-              <Tilt className="md:col-span-2">
-              <Reveal from="right" delay={100} data-glow="" className={`${tile} h-full`}>
-                <Live className="flex h-full flex-col gap-5">
-                  <div>
-                    <h3 className="text-xl font-bold">Notifications</h3>
-                    <p className="mt-2 text-lg text-muted">
-                      You are told when a request is answered, a session is confirmed or an application
-                      changes.
-                    </p>
-                  </div>
-                  <NotifyDemo />
-                </Live>
-              </Reveal>
-              </Tilt>
-              <Tilt className="md:col-span-6">
-              <Reveal from="up" delay={60} data-glow="" className={`${tile} h-full`}>
-                <div className="grid gap-6 lg:grid-cols-2 lg:items-center lg:gap-12">
-                  <div>
-                    <h3 className="text-xl font-bold">Privacy you control</h3>
-                    <p className="mt-2 max-w-lg text-lg text-muted">
-                      Choose who sees your profile: verified IIUC members, or only you. Your student
-                      ID and verification documents are never shown to other members.
-                    </p>
-                  </div>
-                  <PrivacyDemo />
-                </div>
-              </Reveal>
-              </Tilt>
-            </div>
-          </section>
-
-          <RouteLink shape="merge" />
-
-          {/* Who it is for: two panels that answer "what is in it for me" for each kind of member. */}
-          <section aria-labelledby="who-heading" className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 sm:pb-28">
-            <Headline id="who-heading" className="max-w-2xl text-3xl font-extrabold sm:text-4xl">
-              Whichever side you are on
-            </Headline>
-            <div className="mt-12 grid gap-4 lg:grid-cols-2">
-              {audiences.map((who, i) => (
-                <Tilt key={who.title}>
-                  <Reveal
-                    from={i === 0 ? "left" : "right"}
-                    delay={i * 100}
-                    data-glow=""
-                    className="glow-card group h-full rounded-2xl border border-white/12 bg-white/[0.04] p-6 sm:p-10"
-                  >
-                    <h3 className="text-2xl font-extrabold sm:text-3xl">{who.title}</h3>
-                    <p className="mt-3 text-lg text-muted">{who.lead}</p>
-                    <ul className="mt-8 flex flex-col gap-1">
-                      {who.points.map((point) => (
-                        <li
-                          key={point}
-                          className="flex gap-3 rounded-xl px-3 py-3 text-lg transition-[background-color,transform] duration-300 [transition-timing-function:var(--ease-out)] hover:translate-x-1 hover:bg-white/[0.06]"
-                        >
-                          <Icon name="check" className="mt-1.5 size-5 shrink-0 text-brand" />
-                          <span>{point}</span>
-                        </li>
-                      ))}
-                    </ul>
+          {/* L4.2: Tools bento — Jobs 4/6, Notifications 2/6, Privacy full row on a distinct tonal band. */}
+          <section
+            aria-labelledby="also-heading"
+            className="border-y border-border/75 bg-surface/35 py-20 sm:py-32"
+          >
+            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+              <p className="text-sm font-semibold tracking-[0.06em] text-brand">Built for everyday use</p>
+              <Headline id="also-heading" className="mt-2 max-w-2xl text-3xl font-extrabold sm:text-4xl">
+                Opportunities, updates, and privacy controls
+              </Headline>
+              <div className="mt-10 grid gap-5 md:grid-cols-6">
+                <Tilt className="md:col-span-4">
+                  <Reveal from="left" data-glow="" className={`${tile} h-full`}>
+                    <Live className="grid h-full gap-6 lg:grid-cols-12 lg:content-center lg:items-center">
+                      <div className="lg:col-span-5">
+                        <h3 className="text-xl font-bold text-foreground">Alumni jobs board</h3>
+                        <p className="mt-2 text-base text-muted">
+                          Graduates share real openings with clear Dhaka deadlines. Apply with a short
+                          note and optional PDF CV.
+                        </p>
+                      </div>
+                      <div className="lg:col-span-7">
+                        <JobsDemo />
+                      </div>
+                    </Live>
                   </Reveal>
                 </Tilt>
-              ))}
-            </div>
-          </section>
 
-          {/* Why the check can be trusted: three plain facts, each one true of the product today. */}
-          <section aria-labelledby="trust-heading" className="border-y border-white/10 bg-forest px-4 py-20 sm:px-6 sm:py-28">
-            <div className="mx-auto w-full max-w-6xl">
-              <Headline id="trust-heading" className="max-w-3xl text-3xl font-extrabold sm:text-4xl">
-                Checked by people, recorded permanently
-              </Headline>
-              <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-12">
-                {trust.map((fact, i) => (
-                  <Reveal as="li" key={fact.title} delay={i * 110} className="border-t-2 border-accent pt-5">
-                    <Icon name={fact.icon} className="size-8 text-brand" />
-                    <h3 className="mt-4 text-xl font-bold">{fact.title}</h3>
-                    <p className="mt-2 text-lg text-muted">{fact.body}</p>
+                <Tilt className="md:col-span-2">
+                  <Reveal from="right" delay={100} data-glow="" className={`${tile} h-full`}>
+                    <Live className="flex h-full flex-col justify-between gap-5">
+                      <div>
+                        <h3 className="text-xl font-bold text-foreground">Notifications</h3>
+                        <p className="mt-2 text-base text-muted">
+                          In-app updates when a mentoring request or job application changes.
+                        </p>
+                      </div>
+                      <NotifyDemo />
+                    </Live>
                   </Reveal>
-                ))}
-              </ul>
-              <Reveal delay={200} className="mt-12">
-                <LinkButton href="/about" variant="quiet" icon="arrow-right" className="rounded-full">
-                  How verification works
-                </LinkButton>
-              </Reveal>
+                </Tilt>
+
+                <Tilt className="md:col-span-6">
+                  <Reveal from="up" delay={60} data-glow="" className={`${tile} h-full`}>
+                    <div className="grid gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
+                      <div className="lg:col-span-5">
+                        <h3 className="text-xl font-bold text-foreground">Privacy you control</h3>
+                        <p className="mt-2 max-w-lg text-base text-muted">
+                          Switch between verified IIUC members and Only me at any time. Your student ID
+                          and verification proof are never shown to other members.
+                        </p>
+                      </div>
+                      <div className="lg:col-span-7">
+                        <PrivacyDemo />
+                      </div>
+                    </div>
+                  </Reveal>
+                </Tilt>
+              </div>
             </div>
           </section>
 
-          {/* The questions people ask before they sign up, answered in place. */}
-          <section aria-labelledby="faq-heading" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
-            <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
-              <div>
-                <Headline id="faq-heading" className="text-3xl font-extrabold sm:text-4xl">
+          <div className="py-8 sm:py-14">
+            <RouteLink shape="merge" />
+          </div>
+
+          <AudienceSpotlight />
+
+          <div aria-hidden="true" className="h-8 bg-background sm:h-16" />
+
+          <TrustStack3D />
+
+          {/* L6: FAQ teaser — heading and Help link left, expandable answers right. */}
+          <section
+            aria-labelledby="faq-heading"
+            className="mx-auto w-full max-w-6xl px-4 py-24 sm:px-6 sm:py-36"
+          >
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+              <div className="lg:col-span-4">
+                <p className="text-sm font-semibold tracking-[0.06em] text-brand">Questions</p>
+                <Headline id="faq-heading" className="mt-2 text-3xl font-extrabold sm:text-4xl">
                   Before you sign up
                 </Headline>
-                <Reveal delay={120} className="mt-4 flex flex-col items-start gap-5">
-                  <p className="text-lg text-muted">The short answers. The rest are on the help page.</p>
+                <Reveal delay={100} className="mt-4 flex flex-col items-start gap-5">
+                  <p className="text-base text-muted sm:text-lg">
+                    Short answers to the essentials. Read every topic on the help page.
+                  </p>
                   <LinkButton href="/help" variant="quiet" icon="arrow-right" className="rounded-full">
                     All questions
                   </LinkButton>
                 </Reveal>
               </div>
-              <Reveal delay={100}>
+              <Reveal delay={80} className="lg:col-span-8">
                 <FaqList items={teaser} />
               </Reveal>
             </div>

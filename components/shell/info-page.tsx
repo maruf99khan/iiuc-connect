@@ -28,13 +28,15 @@ export function InfoPage({
       <Ambient />
       <SiteHeader />
       <main id="main" className="page-glow flex-1 overflow-x-clip">
-        <div className="mx-auto w-full max-w-6xl px-4 pt-32 pb-20 sm:px-6 sm:pt-40 sm:pb-28">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-24 pb-16 sm:px-6 sm:pt-28 sm:pb-24">
           <header className="page-enter max-w-3xl">
-            <h1 className="text-4xl leading-[1.05] font-extrabold text-ink sm:text-6xl">
-              <span className="wipe-title">{title}</span>
-            </h1>
-            {motif ? <Motif name={motif} className="mt-5" /> : null}
-            {intro ? <p className="mt-5 max-w-2xl text-lg text-muted sm:text-xl">{intro}</p> : null}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <h1 className="text-3xl leading-[1.08] font-extrabold text-ink sm:text-5xl">
+                <span className="wipe-title">{title}</span>
+              </h1>
+              {motif ? <Motif name={motif} className="origin-left scale-[0.72]" /> : null}
+            </div>
+            {intro ? <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{intro}</p> : null}
           </header>
           {children}
         </div>

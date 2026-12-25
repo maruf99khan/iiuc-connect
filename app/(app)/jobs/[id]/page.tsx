@@ -55,11 +55,37 @@ function JobSkeleton() {
   return (
     <>
       <Grow>
-        <Skeleton className="h-36 rounded-2xl" />
+        <div aria-hidden="true" className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
+          <Skeleton className="size-24 shrink-0 rounded-full" />
+          <div className="flex flex-1 flex-col gap-2.5">
+            <Skeleton className="h-9 w-2/3 rounded-lg" />
+            <Skeleton className="h-5 w-44 rounded-md" />
+            <div className="flex flex-wrap gap-3">
+              <Skeleton className="h-6 w-20 rounded-full" />
+              <Skeleton className="h-5 w-28 rounded-md" />
+              <Skeleton className="h-5 w-44 rounded-md" />
+            </div>
+          </div>
+        </div>
       </Grow>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-10">
-        <Skeleton className="h-64 rounded-2xl" />
-        <Skeleton className="h-48 rounded-2xl" />
+      <div aria-hidden="true" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-10">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-6">
+            <Skeleton className="h-6 w-36 rounded-md" />
+            <Skeleton className="h-4 w-full rounded-md" />
+            <Skeleton className="h-4 w-5/6 rounded-md" />
+            <div className="mt-3 grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+              <Skeleton className="h-10 w-36 rounded-md" />
+              <Skeleton className="h-10 w-36 rounded-md" />
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 rounded-2xl rounded-tr-[2.75rem] border border-border bg-surface p-6">
+          <Skeleton className="h-6 w-24 rounded-md" />
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-20 w-full rounded-xl" />
+          <Skeleton className="h-11 w-36 rounded-full" />
+        </div>
       </div>
     </>
   );
@@ -127,30 +153,34 @@ async function Job({
 
   const header = (
     <Grow path={`/jobs/${job.id}`}>
-    <Card className="flex flex-col gap-5 sm:flex-row sm:items-start">
-      <Avatar id={job.company} name={job.company} size={96} />
-      <div className="flex min-w-0 flex-col gap-3">
-        <div>
-          <h1 className="text-3xl font-extrabold break-words sm:text-4xl">
-            <span className="slide-title block">{job.title}</span>
-          </h1>
-          <Motif name="stairs" className="mt-2" />
-          <p className="mt-1 text-lg break-words text-muted">{job.company}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
-          <Badge tone="ink">{JOB_TYPE_LABEL[job.job_type]}</Badge>
-          {open ? null : <Badge tone="warn">Closed</Badge>}
-          {job.location ? (
+    <Card className="studio-header-card flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-start">
+        <Avatar id={job.company} name={job.company} size={96} />
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <div>
+            <h1 className="text-3xl font-extrabold break-words sm:text-4xl">
+              <span className="slide-title block">{job.title}</span>
+            </h1>
+            <p className="mt-1 text-lg break-words text-muted">{job.company}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+            <Badge tone="ink">{JOB_TYPE_LABEL[job.job_type]}</Badge>
+            {open ? null : <Badge tone="warn">Closed</Badge>}
+            {job.location ? (
+              <span className="inline-flex items-center gap-1">
+                <Icon name="map-pin" className="size-4" />
+                {job.location}
+              </span>
+            ) : null}
             <span className="inline-flex items-center gap-1">
-              <Icon name="map-pin" className="size-4" />
-              {job.location}
+              <Icon name="user" className="size-4" />
+              Posted by {job.poster?.full_name || "a verified graduate"}, {relativeTime(job.created_at)}
             </span>
-          ) : null}
-          <span className="inline-flex items-center gap-1">
-            <Icon name="user" className="size-4" />
-            Posted by {job.poster?.full_name || "a verified graduate"}, {relativeTime(job.created_at)}
-          </span>
+          </div>
         </div>
+      </div>
+      <div className="shrink-0 max-md:hidden">
+        <Motif name="stairs" className="origin-right scale-[0.88]" />
       </div>
     </Card>
     </Grow>

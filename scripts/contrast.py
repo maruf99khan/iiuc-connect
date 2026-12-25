@@ -4,11 +4,15 @@ The hex values here are the source of truth for the tokens in app/globals.css.
 """
 import sys
 
-FOREST = dict(bg="#071812", fg="#ffffff", surface="#0d2b1e", surface2="#123d29", border="#25463a",
-              field="#6f8f7f", muted="#b7cdc1", brand="#4ade80", brand_strong="#86efac",
-              on_brand="#06180e", accent="#22c55e", ink="#ffffff", danger="#fca5a5", warn="#fcd34d",
-              forest="#0d2b1e", white="#ffffff",
-              graduate_tint="#16462d")  # brand at 15% over surface
+FOREST = dict(bg="#061713", fg="#f5fbf6", surface="#0e251f", surface2="#1a352c", border="#28453b",
+              field="#78998b", muted="#aec7be", brand="#9bf6bd", brand_strong="#baffd2",
+              on_brand="#062419", accent="#83edab", ink="#f5fbf6", danger="#fca5a5", warn="#fcd34d",
+              forest="#0d2b1e", white="#ffffff", graduate_tint="#234436")
+
+LIGHT = dict(bg="#f2f6ef", fg="#0e2e24", surface="#ffffff", surface2="#e2efe6", border="#c8d9cf",
+             field="#658376", muted="#415e52", brand="#006640", brand_strong="#004c30",
+             on_brand="#ffffff", accent="#00744a", ink="#0e2e24", danger="#a11e35", warn="#854900",
+             forest="#0d2b1e", white="#ffffff", graduate_tint="#d9e8e2")
 
 # (foreground, background, minimum ratio, what it is)
 PAIRS = [
@@ -42,7 +46,7 @@ def ratio(a, b):
 
 def check():
     bad = 0
-    for name, pal in (("forest", FOREST),):
+    for name, pal in (("forest", FOREST), ("light", LIGHT)):
         for f, b, need, what in PAIRS:
             r = ratio(pal[f], pal[b])
             ok = r >= need

@@ -1015,3 +1015,109 @@ Alternatives considered: Keeping D-043's ignored reduced-motion policy (leaves C
 Trade-offs accepted: On devices with OS animations turned off (including the owner's laptop), the landing globe and coverflow carousels stay still by default (manual drag and Prev/Next/dot buttons remain fully interactive).
 Source: Owner approval in chat ("yesss to all"), 15 December 2026.
 Status: Accepted, committed and pushed to `main` on 15 December 2026 on owner approval.
+
+---
+
+Decision #: D-090
+Date: 2026-12-17
+Module: UI/UX overhaul, landing, admin, Home and member pages
+Decision: Continue the in-repo UI/UX overhaul plan route group by route group on `ui-audit`. Keep the Dark Forest design system and current database-backed behavior; do not add fabricated feed items or schema changes. On Home, use the existing real counts for a 2×2 Network Pulse, expose the current member's existing section and batch group chats as shortcuts, and present real events and jobs through accessible tabs.
+Rationale: The owner explicitly asked Codex to continue Antigravity's work. The revised PRD and implementation plan are saved in the Antigravity brain folder and repository, while the chat transcript itself was unavailable. Reusing the existing queries avoids changing data access while completing the missing Home pieces identified in Task 4.
+Alternatives considered: Rebuild existing Home sections or add new database queries and feed data.
+Trade-offs accepted: The group and pulse cards depend on existing RLS-visible query results; authenticated browser verification remains required before this task is marked done.
+Source: Owner handoff request (17 December 2026), `docs/superpowers/plans/2026-12-16-ui-ux-overhaul.md`, and Antigravity's revised PRD.
+Status: Accepted for implementation on `ui-audit`; uncommitted and not released.
+
+---
+
+Decision #: D-091
+Date: 2026-12-17
+Module: Browser verification and shared handoff
+Decision: Pause Task 5 and visual changes while using isolated, read-only Playwright contexts with the existing lasting test account for authenticated dashboard checks. Keep the Agent Browser directory ACL unchanged and preserve the unmerged Git index until the three conflict versions and working file can be compared. Treat ProjectMem as selective memory, Graphify as a source graph, and the local Antigravity SQLite database as the complete conversation source for this handoff.
+Rationale: Playwright Chromium works from an existing browser cache, while Agent Browser cannot write its lock inside the sandbox. Authenticated screenshots revealed accessibility and tablet layout defects, and the prior handoff missed the separate Antigravity conversation archive. The shared session log had no Antigravity work-session entry.
+Alternatives considered: Change the Agent Browser ACL, install another Chromium copy, stage the current chat file as an implicit conflict resolution, or assume ProjectMem/Graphify contain the full transcript.
+Trade-offs accepted: Browser runs require authorized local loopback access; the current script exits nonzero for real axe findings. SQL is not yet represented in the refreshed Graphify graph because its optional parser is absent.
+Source: Owner request to establish the browser and handoff foundation before UI work; `docs/evidence/2026-12-17_browser_infrastructure.md`.
+Status: Local investigation only on `ui-audit`; uncommitted, no release or production-data change.
+
+---
+
+Decision #: D-092
+Date: 2026-12-18
+Module: Product priorities and evaluation
+Decision: Propose one recurring CSE decision with a dated, graduate-reviewed answer and an optional staffed workshop. Preserve private questions and short sessions. Use an existing-channel comparison, then test the incremental benefit of a clinic. Gate semantic retrieval on separate evaluation.
+Rationale: Availability, rapid guidance and genuine help matter more than surface density. No local evidence yet proves demand or superiority. The 82-point pilot design falls to 79 under a wider visibility test.
+Alternatives considered: General community, career board, written-only, clinic-only, simultaneous routing and reviewed guidance alone.
+Trade-offs accepted: A group cannot handle sensitive personal needs. Staffing, consent and content expiry can stop the trial. Retain the cheaper approach if additional effort produces no benefit.
+Source: Owner's product investigation and recovery requests, docs/plan/product-audit/FINAL-PRD.md, ADVERSARIAL-REVIEW.md and PRODUCT-SCORECARD.md.
+Status: Proposed. D-064, D-071 and D-091 remain in force. No implementation or release approval.
+
+---
+
+Decision #: D-093
+Date: 2026-12-18
+Module: Product scope, requester privacy and pilot evaluation
+Decision: Refine D-092 by offering a reviewed worked example first, scheduling a clinic only when a shared need remains, and proposing recipient-specific identity disclosure for written help. Require separate measures of timely resolution, contribution of the assigned route and added value from attending a clinic.
+Rationale: A requester should not have to join the public member listing for a two-person exchange. A response from a friend or one missing comparator answer could incorrectly justify more staffing.
+Alternatives considered: Keep the community-visibility prerequisite, anonymous messages, schedule every clinic in advance or count any timely answer as service impact.
+Trade-offs accepted: Request-scoped identification needs new authorization controls, explicit consent and independent approval before implementation. A conservative pilot rule may postpone genuine improvements in small cohorts.
+Source: Owner request for honest improvement under the fixed rubric. See docs/evidence/2026-12-18_prd_challenge.md and docs/plan/product-audit/FINAL-PRD.md.
+Status: Proposed. No approval to implement, change permissions, begin research or release.
+
+---
+
+Decision #: D-094
+Date: 2026-12-19
+Module: Master product definition and defense scope
+Decision: Adopt [PRD v2.0](product-audit/FINAL-PRD.md) after 15 owner rounds. Supersede the D-092/D-093 proposals, the D-064 calendar freeze and earlier product exclusions where they conflict with this specification. Preserve D-071 isolation, O2, O6 and separate authorization for changes. Target pre-defense on 16 January 2027.
+Rationale: One verified CSE network supports professional discovery, contact, guidance, opportunities, progress and graduate continuity. Published professional information supports ordinary and intelligent search by default. Pairwise blocks, private records and consent to contact remain separate. Matching under scarce capacity is the focused CS contribution. A staffed clinic and formal research questions are conditional.
+Alternatives considered: Single-topic clinic, separate profile and AI visibility settings, independent mentorship quotas, broad AI portfolio and a formal multi-question thesis.
+Trade-offs accepted: Wider scope has less implemented evidence. Preserve existing work and stage complete journeys. Minimal incremental AI cost, no approved spending. Reconciliation defaults are documented in the PRD and [verification](../evidence/2026-12-19_prd-v2-verification.md).
+Source: Owner acceptance through Q165 and explicit direction to finalize and verify, with later replies taking precedence. [Decision register](product-audit/DECISION-REGISTER.md) and [comparison](product-audit/BEFORE-AFTER.md).
+Status: Accepted for product planning. No implementation, migration, UI work, human testing or release. Component and motion sourcing comes next.
+
+---
+
+Decision #: D-095
+Date: 2026-12-19
+Module: Free component sourcing
+Decision: Propose shadcn Base UI patterns for searchable filters, a phone sheet and evidence disclosure. Retain local controls and CSS/Web Animations API motion. Compare grouped search and a single optional path in How it works during design review.
+Rationale: The current tree already supplies sliding highlights, moving lists, a command palette and landing scenes. Additional engines duplicate those effects. D-094 governs accessibility, including reduced motion.
+Alternatives considered: Motion Primitives, Animate UI, Motion, Magic UI, React Bits, Aceternity and the coss example on 21st.dev.
+Trade-offs accepted: Adapting patterns requires checking local button APIs, theme roles, focus management and performance. Reconsider a single engine only if a measured gap emerges.
+Source: [Page catalogue and original sources](product-audit/COMPONENT-CATALOGUE.md) and [verification limits](../evidence/2026-12-19_component-sourcing.md).
+Status: Proposed. Review the first five previews before design. No code or installation authorized.
+
+---
+
+Decision #: D-096
+Date: 2026-12-19
+Module: Version 2 visual direction across IIUC Connect
+Decision: Adopt the second directory study as the visual reference. Use deep forest, bright mint, a coordinated light theme, an expressive heading, campus imagery, illustrated profiles in the study and motion that follows user actions. Keep the globe and stacked scenes. Carry the hierarchy and controls into everyday tasks with less decorative motion.
+Rationale: The owner chose the more expressive iteration after asking for a livelier alternative. The approved study makes the network visible and puts member discovery first.
+Alternatives considered: The first directory study with initial avatars, an inset photo and simpler transitions.
+Trade-offs accepted: The prototype has fictional data, local-only bookmarks and image-heavy demo assets. Reuse requires permission checks, static fallbacks, responsive media and measured performance. D-095 remains guidance on sources. Component imports and dependencies still need an implementation decision.
+Source: Owner selection of Version 2, [screens and provenance](../evidence/2026-12-19_network-studio/README.md) and [proposed rollout](product-audit/V2-ROLLOUT.md).
+Status: Accepted for visual direction. The rollout, implementation and release are separate from this decision.
+
+---
+
+Decision #: D-097
+Date: 2026-12-22 (record recovered)
+Module: Local Version 2 implementation
+Decision: Reuse existing controls, CSS motion, member initials and actual authorized data. Keep decorative campus nodes separate from real member links. Preserve canonical routes and permission checks.
+Rationale: Bring the selected directory direction into the product while keeping member discovery and navigation functional.
+Alternatives considered: Importing prototype dependencies or persisting demo bookmarks.
+Trade-offs accepted: No new dependencies or durable saves under this decision. Pilot and deployment remain separate.
+Source: Recovered project memory D-097 and [local verification](../evidence/2026-12-22_v2-recovery.md).
+Status: Local implementation in progress.
+
+22 December implementation note · [Admin parity](../evidence/2026-12-22_v2-parity.md) keeps the existing cached role check, individual page and action checks, and distinct unknown counts. Chat deletion and storage policy remain undecided. This note grants no migration or release approval.
+
+22 December handoff note · The [prompt collection](Antigravity_Prompts.md) divides the [design plan](Page_Design_Plan.md) into individually reviewable assignments. One writer handles each pass. Future capabilities receive planning prompts only. This handoff does not authorize implementation or release.
+
+22 December L1.1 note · Implemented L1.1 still hero composition locally on `ui-audit` per `Page_Design_Plan.md`: left-aligned copy lock, directional `#061713` scrim over `/brand/campus-aerial.webp`, mint primary `JoinButton` (`#9bf6bd` / `#062419`) aligned to House Style, right-quarter/lower-third fine mint dotted arc (`drawGlobe` `sphere = 0` + `heroArcPlacement`) preserving `placement()` and section-2 interactive globe, and landing-only `GlassBar` utility overrides with zero global CSS changes. Waiting for owner visual approval before L1.2 ([evidence](../evidence/2026-12-22_l1-1-hero/README.md)).
+
+25 December landing scope revision · Owner directed keeping the original centered-globe `GlobeHero` (hero + `#globe`) and the 3-layer hover `TrustStack3D` unchanged, updating only the hero caption to Option A (`Find your people` / `at IIUC.` / `Build what's next.` + full-product support copy), redesigning the remaining landing sections (L3, L4, L5 Audience, L6), and proceeding with the full redesign of all non-landing pages per `Page_Design_Plan.md`. Landing pass completed and verified locally ([evidence](../evidence/2026-12-25_landing-redesign/README.md)).
+
+25 December site-wide motion & spacing pass · Owner reported all animations frozen (`0/100`) on Windows 11 (OS Animation effects OFF) and requested lively, working motion across Landing and non-landing pages (keeping Chat fast and minimal with FX0 transcript) plus clearer vertical breathing room between scrolled sections. Restored explicit `html[data-motion="reduce"]` opt-in (D-043 behavior), fixed Tailwind v4 `.glow` animation shorthand, removed `NavDirection`'s `data-entered` skeleton animation kill-switch so signed-in entrances/motifs/cascades run cleanly, enabled `.campus-spark` on Windows, and completed Public (P1–P4), Auth (A1–A3), Shell (S1), Member (M1–M6, T2, J1, E1, C2–C3, X1), and Admin Overview (O1) theme/spacing/motion polish while preserving staged `app/(app)/chat/*` untouched ([Public/Auth evidence](../evidence/2026-12-25_public-auth-redesign/README.md), [Member/Motion evidence](../evidence/2026-12-25_member-redesign/README.md)).

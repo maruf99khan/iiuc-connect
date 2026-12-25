@@ -26,10 +26,10 @@ export function Card({
     <Tag
       data-glow={interactive ? "" : undefined}
       className={cn(
-        "relative rounded-2xl border border-border bg-surface",
+        "relative rounded-2xl border border-border bg-surface shadow-card",
         padded && "p-5 sm:p-6",
         interactive &&
-          "glow-card transition-[box-shadow,border-color] duration-200 hover:border-white/25 hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+          "glow-card transition-[box-shadow,border-color,transform] duration-200 hover:border-brand/50 hover:shadow-lift has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
         className,
       )}
     >

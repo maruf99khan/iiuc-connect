@@ -4,9 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { LinkButton } from "@/components/ui/button";
-import { Alert, EmptyState, Skeleton } from "@/components/ui/feedback";
+import { Alert, EmptyState } from "@/components/ui/feedback";
 import { Page } from "@/components/ui/page";
 import { PageHeader } from "@/components/ui/page-header";
+import { FormPageSkeleton } from "@/components/ui/page-skeletons";
 import { getCurrentUser } from "@/lib/auth/session";
 import { idSchema } from "@/lib/help/schemas";
 import { dhakaMonthStart } from "@/lib/help/status";
@@ -19,7 +20,7 @@ export const metadata: Metadata = { title: "Ask for help" };
 
 export default function AskPage({ params }: PageProps<"/members/[id]/ask">) {
   return (
-    <Suspense fallback={<Page width="form"><Skeleton className="h-96 rounded-2xl" /></Page>}>
+    <Suspense fallback={<FormPageSkeleton width="form" sections={2} />}>
       <Ask params={params} />
     </Suspense>
   );

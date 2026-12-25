@@ -2,7 +2,7 @@
 
     FILTERS_EMAIL=... FILTERS_PASSWORD=... python e2e/filters.py     # against a server on :3000
 
-Needs a temporary verified, onboarded account, seeded with SQL and deleted afterwards, and the
+Needs a verified, onboarded test account and the
 demo members from supabase/demo/ (more than 20 of them in Chattogram, so that it pages).
 It does not cover JavaScript being off: streamed page bodies are not shown then, on any page.
 """
@@ -13,7 +13,7 @@ from urllib.parse import parse_qs, urlparse
 
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:3000"
+BASE = os.environ.get("BASE_URL", "http://localhost:3000")
 EMAIL, PASSWORD = os.environ["FILTERS_EMAIL"], os.environ["FILTERS_PASSWORD"]
 failed = []
 
@@ -54,15 +54,33 @@ def member_links(page):
 
 
 def panel(page):
-    return page.locator("main form[aria-label='Filters']").first
+    return page.locator("main form[aria-label='Filters']:visible").first
 
 
 def open_panel(page):
-    summary = page.locator("main summary:visible", has_text="Filters").first
     if not panel(page).is_visible():
-        summary.click()
+        page.locator("main button[aria-haspopup=dialog]:visible", has_text="Filters").first.click()
     panel(page).wait_for(state="visible", timeout=10000)
     page.wait_for_timeout(1200)  # the panel grows open
+
+
+def clipped_controls(controls):
+    # The page can fit while an overflow-hidden ancestor crops a control.
+    # Vertical scrolling inside the sheet is intentional.
+    return controls.evaluate_all("""els => els.flatMap(el => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') return [];
+        const label = el.name || el.getAttribute('aria-label') || el.innerText;
+        if (r.left < -1 || r.right > document.documentElement.clientWidth + 1) return [label];
+        for (let p = el.parentElement; p; p = p.parentElement) {
+            if (getComputedStyle(p).overflowX !== 'visible') {
+                const left = p.getBoundingClientRect().left + p.clientLeft;
+                if (r.left < left - 1 || r.right > left + p.clientWidth + 1) return [label];
+            }
+            if (p.matches(':modal')) break;
+        }
+        return [];
+    })""")
 
 
 def sign_in(page):
@@ -116,10 +134,12 @@ with sync_playwright() as p:
         str(len(second_page)),
     )
 
-    page.locator("main a:visible", has_text=re.compile(r"^Graduates$")).first.click()
+    panel(page).get_by_role("radio", name="Everyone").press("ArrowDown")
     page.wait_for_url(re.compile(r"who=alumni"), timeout=20000)
     settle(page)
-    check("the Graduates pill keeps the filter", params(page) == {"location": "Chattogram", "who": "alumni"}, page.url)
+    check("the Graduates radio keeps the filter", params(page) == {"location": "Chattogram", "who": "alumni"}, page.url)
+    graduate = panel(page).get_by_role("radio", name="Graduates")
+    check("keyboard focus stays on Graduates after results update", graduate.is_checked() and graduate.evaluate("el => el === document.activeElement"))
     graduates = total(page)
 
     box = page.locator("main input[name=q]:not([type=hidden]):visible").first
@@ -128,7 +148,7 @@ with sync_playwright() as p:
     page.wait_for_url(re.compile(r"q=engineer"), timeout=20000)
     settle(page)
     check(
-        "a new search keeps the filter and the pill",
+        "a new search keeps the filter and the member type",
         params(page) == {"q": "engineer", "location": "Chattogram", "who": "alumni"},
         page.url,
     )
@@ -137,7 +157,6 @@ with sync_playwright() as p:
     goto(page, "/directory?q=cse&location=Dhaka")
     open_panel(page)
     panel(page).locator("input[name=mentoring]").check()
-    panel(page).get_by_role("button", name="Apply filters").click()
     page.wait_for_url(re.compile(r"mentoring=1"), timeout=20000)
     settle(page)
     check("open to mentor keeps the words and other filters", params(page).get("q") == "cse" and params(page).get("location") == "Dhaka", page.url)
@@ -153,7 +172,7 @@ with sync_playwright() as p:
     page.locator("main a:visible", has_text="Clear filters").first.click()
     page.wait_for_function("!location.search.includes('location')", timeout=20000)
     settle(page)
-    check("Clear filters keeps the words and the pill", params(page) == {"q": "engineer", "who": "alumni"}, page.url)
+    check("Clear filters keeps the words and the member type", params(page) == {"q": "engineer", "who": "alumni"}, page.url)
 
     goto(page, "/directory")
     open_panel(page)
@@ -182,6 +201,33 @@ with sync_playwright() as p:
               .filter(e => e.offsetParent && e.getBoundingClientRect().height < 44).length"""
     )
     check("filter controls are at least 44 px tall", small == 0, str(small))
+    zoom = page.add_style_tag(content="html { font-size: 32px !important; }")
+    dialog = page.get_by_role("dialog", name="Member filters")
+    clipped = clipped_controls(dialog.locator("input, select, button"))
+    check("dialog controls fit at 200% text", not clipped, clipped)
+    page.keyboard.press("Escape")
+    dialog.wait_for(state="hidden")
+    trigger = page.locator("main button[aria-haspopup=dialog]:visible", has_text="Filters").first
+    check("Escape returns focus to Filters", trigger.evaluate("el => el === document.activeElement"))
+    clipped = clipped_controls(page.locator("main input[type=search], main button, main summary"))
+    check("directory controls fit at 200% text", not clipped, clipped)
+    zoom.evaluate("el => el.remove()")
+
+    goto(page, "/directory?q=engineer&who=alumni&location=Chattogram")
+    address, results = page.url, member_links(page)
+    link = cards(page).locator("a[href^='/members/']").last
+    link.focus()
+    destination = link.get_attribute("href")
+    scroll = page.evaluate("scrollY")
+    link.press("Enter")
+    page.wait_for_url(BASE + destination)
+    settle(page)
+    page.go_back()
+    settle(page)
+    check("Back restores the filtered list", page.url == address and member_links(page) == results)
+    check("Back restores the member link focus", page.evaluate("document.activeElement.getAttribute('href')") == destination)
+    check("Back restores the list position", abs(page.evaluate("scrollY") - scroll) <= 1)
+
     if os.environ.get("FILTERS_SHOTS"):
         goto(page, "/directory?location=Chattogram&mentoring=1")
         open_panel(page)
